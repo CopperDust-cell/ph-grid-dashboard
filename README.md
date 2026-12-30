@@ -1,5 +1,7 @@
 # Philippine Grid Dashboard
 
+**Live page:** https://copperdust-cell.github.io/ph-grid-dashboard/
+
 A dark, map-first dashboard of the Luzon, Visayas and Mindanao power grids: demand and supply outlook, power plants by energy type, planned projects and their sites, transmission lines, undersea cables, and the companies behind them.
 
 Designed by Aldrich Fenix and assisted by Claude Code.
