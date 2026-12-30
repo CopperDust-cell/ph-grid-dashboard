@@ -1,2 +1,79 @@
-# ph-grid-dashboard
-Philippine Grid system dashboard
+# Philippine Grid Dashboard
+
+A dark, map-first dashboard of the Luzon, Visayas and Mindanao power grids: demand and supply outlook, power plants by energy type, planned projects and their sites, transmission lines, undersea cables, and the companies behind them.
+
+Designed by Aldrich Fenix and assisted by Claude Code.
+
+> This is an independent project. It is not a publication of DOE, NGCP or IEMOP, and nothing on it is a live meter reading.
+
+## Run it
+
+It is a static site with no build step. It needs an internet connection, because D3 loads from a CDN, and a web server, because browsers block data files on pages opened by double-clicking.
+
+```bash
+python -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Publish it with GitHub Pages
+
+1. In the repository, open **Settings → Pages**.
+2. Under **Build and deployment**, choose **Deploy from a branch**, then `main` and `/ (root)`, and save.
+
+After a minute or two, this repository's page appears at https://copperdust-cell.github.io/ph-grid-dashboard/. A fork gets its own address in the same form.
+
+## What is in here
+
+| Path | What it does |
+|---|---|
+| `index.html` | The page |
+| `css/styles.css` | All styles |
+| `js/app.js` | Derived tables, charts, map and controls |
+| `js/dash.js` | Loads the data files and redraws the page |
+| `js/geo.js` | Island outlines |
+| `data/datasets.json` | Every data file, with its title, description and source link |
+| `data/*.json` | The data, one row per line |
+| `data/sites/` | Planned project sites, split into three files |
+| `scripts/project_sites.py` | Project, plant and company lists, edited by hand |
+| `scripts/build_sites.py` | Turns those lists into `data/sites/`, `stations.json` and `infra.json` |
+| `scripts/check_data.py` | Checks totals against DOE's printed figures |
+
+## Update the data
+
+- **New DOE weekly outlook:** add a row to `data/doe_weeks.json`. The page uses the newest `week_start`.
+- **New NGCP daily outlook:** add rows to `data/readings.json`. Readings typed into the page itself are saved in that browser only.
+- **Projects or plants:** edit `scripts/project_sites.py`, then run:
+
+  ```bash
+  pip install -r scripts/requirements.txt
+  python scripts/build_sites.py
+  ```
+
+- **After any change:** run `python scripts/check_data.py`, and update the date in `data/lastcheck.json`.
+
+## The clock estimate is off by default
+
+The page can estimate demand every 5 minutes and replay past days. Both need files made from IEMOP's market data. IEMOP's terms ask for written consent before its data is reproduced, so those files are not in this repository. Without them, the page shows the highest demand DOE expected for the week.
+
+If you have permission, put these in `data/market/` and the estimate and replay switch on by themselves:
+
+| File | One row per | Fields |
+|---|---|---|
+| `shape.json` | day type and 5-minute slot | `daytype` (weekday, saturday, sunday), `slot` (0 to 287), `luz`, `vis`, `min` as a share of the weekday afternoon high |
+| `estfit.json` | file (one row) | `avg_error_pct`, `luz_ratio`, `vis_ratio`, `min_ratio` (usual evening high divided by afternoon high) |
+| `rtd.json` | day and 5-minute slot | `day`, `slot`, `luz`, `vis`, `min`, `total`, `gen`, `cut`, `gen_*`, `cut_*`, `luz_to_vis`, `min_to_vis`, in MW |
+
+`data/market/` is in `.gitignore`. When the files are absent, the browser console shows three harmless 404 messages.
+
+## Known limits
+
+- Capacity totals are from DOE's list at 30 April 2026. Luzon plants on the map follow the 30 September 2026 list.
+- Committed and indicative projects come from lists with different dates, so a project can be in both. Don't add the two together.
+- The split of committed solar, wind, hydro and biomass between Luzon and Visayas was worked out from DOE's July 2026 Luzon list, and could be off by a few hundred MW.
+- Mapped sites cover 88% of committed MW in Luzon, 56% in Visayas and 52% in Mindanao. For indicative projects it is 83%, 91% and 90%.
+- Site positions are approximate: most are placed by town, and offshore wind farms by hand.
+- Transmission lines are drawn straight between substations.
+- Parent company groups, and operators in Visayas and Mindanao, were matched by hand.
+
+See [DATA_SOURCES.md](DATA_SOURCES.md) for where each file comes from and which licenses apply.
