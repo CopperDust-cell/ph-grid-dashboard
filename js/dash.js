@@ -66,8 +66,8 @@
       }
     }));
     raw.set('saved', {status: 'ok', data: readingStore.all()});
-    // Without the optional market files, the page shows DOE's weekly outlook instead of the clock estimate.
-    document.documentElement.classList.toggle('no-market', !['shape', 'estfit', 'rtd'].every((id) => data(id).data.length));
+    // The "Past day" view needs the optional market file, so it stays hidden without one.
+    document.documentElement.classList.toggle('no-market', !data('rtd').data.length);
     loaded = true;
     drawAll();
   }

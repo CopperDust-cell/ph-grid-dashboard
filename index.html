@@ -15,8 +15,7 @@
   <header class="wl-top" id="top">
     <div class="wl-name">
       <h1 class="wl-h1">Philippine Grid</h1>
-      <span class="wl-chip needs-market" data-view="now">Estimated, not metered</span>
-      <span class="wl-chip no-market-only">DOE outlook, not metered</span>
+      <span class="wl-chip" data-view="now">Estimated, not metered</span>
       <span class="wl-chip" data-view="replay" hidden>Dispatch schedule, <span data-draw="chip-day" data-source="rtd">—</span></span>
     </div>
     <div><span class="wl-clock" data-draw="clock">—</span> <span class="wl-date"><span data-draw="clock-date">—</span>, Manila</span></div>
@@ -73,15 +72,14 @@
     <div class="wl-side">
       <section class="pg-card" id="now">
         <div class="wl-head">
-          <div class="wl-hero"><div class="wl-lab" data-view="now"><span class="needs-market"><span data-draw="isle-1">—</span> is using about this much at <span data-draw="r-time" data-source="estimate">—</span></span><span class="no-market-only"><span data-draw="isle-1">—</span>: highest demand DOE expected for the week</span></div><div class="wl-lab" data-view="replay" hidden><span data-draw="isle-3">—</span>: demand in the market’s schedule at <span data-draw="r-time2" data-source="rtd">—</span></div><span class="wl-big" data-draw="r-total" data-source="estimate rtd" data-field="total">—</span><span>GW</span></div>
+          <div class="wl-hero"><div class="wl-lab" data-view="now"><span data-draw="isle-1">—</span> is using about this much at <span data-draw="r-time" data-source="estimate">—</span></div><div class="wl-lab" data-view="replay" hidden><span data-draw="isle-3">—</span>: demand in the market’s schedule at <span data-draw="r-time2" data-source="rtd">—</span></div><span class="wl-big" data-draw="r-total" data-source="estimate rtd" data-field="total">—</span><span>GW</span></div>
           <div data-view="now"><div class="wl-lab">DOE’s supply, at least</div><div class="wl-num"><span data-draw="n-supply" data-source="week">—</span> <small>GW</small></div></div>
           <div data-view="now"><div class="wl-lab">Spare, at least</div><div class="wl-num"><span data-draw="n-spare" data-source="week estimate">—</span> <small>GW</small></div></div>
           <div data-view="replay" hidden><div class="wl-lab">Generation scheduled</div><div class="wl-num"><span data-draw="r-gen" data-source="rtd" data-field="gen">—</span> <small>GW</small></div></div>
           <div data-view="replay" hidden><div class="wl-lab">Demand left unserved</div><div class="wl-num"><span data-draw="r-cut" data-source="rtd" data-field="cut">—</span> <small>MW</small></div></div>
           <div><div class="wl-lab">Spot price, Nov 2026</div><div class="wl-num">₱<span data-draw="r-price" data-source="iemop" data-field="price_php_kwh">—</span> <small>/kWh</small></div></div>
         </div>
-        <p class="wl-say needs-market" data-view="now">Worked out from DOE’s outlook for <b data-draw="n-week" data-source="week">—</b> and the usual shape of a <b data-draw="n-type">—</b>. It could be off by 5 to 10%.</p>
-        <p class="wl-say no-market-only">From DOE’s outlook for <b data-draw="n-week" data-source="week">—</b>. This is a forecast for the week, not a live reading.</p>
+        <p class="wl-say" data-view="now">Worked out from DOE’s outlook for <b data-draw="n-week" data-source="week">—</b> and NGCP’s hourly demand on <b data-draw="n-type">—</b>, <span data-draw="n-years" data-source="fit_year">—</span>. It could be off by 5 to 10%.</p>
         <p class="wl-say" data-say="in" hidden>Visayas was scheduled to bring in <b data-draw="r-visin" data-source="rtd">—</b> MW from its neighbours, <b data-draw="r-vispct" data-source="rtd">—</b> of its demand.</p>
         <p class="wl-say" data-say="out" hidden>Visayas was scheduled to send a net <b data-draw="r-visout" data-source="rtd">—</b> MW to its neighbours.</p>
       </section>
@@ -93,8 +91,9 @@
         <p class="wl-cap" style="margin-left:0">Shares leave out storage, which holds power rather than making it.</p>
       </section>
 
-      <section class="pg-card needs-market" id="day">
+      <section class="pg-card" id="day">
         <h2 class="pg-h2">Demand through the day, <span data-draw="isle-5">—</span></h2>
+        <p class="pg-sub" data-view="now">Today’s estimate, hour by hour. Drag the slider to see another time.</p>
         <div class="pg-chart" data-draw="daychart" data-source="estimate rtd" style="min-height:170px"></div>
         <input class="wl-range" id="slot" type="range" min="0" max="287" step="1" aria-label="Time of day">
         <div class="wl-ctl">
@@ -198,9 +197,9 @@
 
   <section class="pg-card" id="live-status">
     <h2 class="pg-h2">How current this is</h2>
-    <p class="pg-sub no-market-only">No agency gives the public a meter reading that this page can load. Demand here is the highest DOE expected for the week in its newest outlook.</p>
-    <p class="pg-sub needs-market">No agency gives the public a meter reading that this page can load. “Now” is an estimate that follows the clock. “Past day, dispatched” plays back IEMOP’s 5-minute dispatch schedule. The market sets it from a demand forecast just before each interval, so it isn’t meter data either.</p>
-    <p class="pg-sub needs-market">Tested against August’s dispatch schedules, the hourly method was off by <b data-draw="t-err" data-source="estfit" data-field="avg_error_pct" data-row="0">—</b> on average when the week’s true highs were known. DOE’s outlook adds its own error, and its Visayas figure looks high next to NGCP’s. Unserved demand on the past day is what the schedule left out, not a count of brownouts.</p>
+    <p class="pg-sub">No agency gives the public a meter reading that this page can load, so the demand shown is an estimate that follows the clock. It takes the usual hours for this month and kind of day from NGCP’s “Hourly Demand per Grid” file, then scales them to the highs in DOE’s newest weekly outlook.</p>
+    <p class="pg-sub needs-market">“Past day, dispatched” plays back IEMOP’s 5-minute dispatch schedule. The market sets it from a demand forecast just before each interval, so it isn’t meter data either. Unserved demand is what the schedule left out, not a count of brownouts.</p>
+    <p class="pg-sub">Tested against NGCP’s demand for <span data-draw="t-year" data-source="fit_year">—</span>, the method was off by <b data-draw="t-err" data-source="fit_year" data-field="avg_error_pct" data-row="0">—</b> on average when the week’s true highs were known. DOE’s outlook adds its own error, and its Visayas figure looks high next to NGCP’s.</p>
     <p class="pg-sub">Last checked for new DOE and NGCP figures: <b data-draw="last-check" data-source="lastcheck">—</b>.</p>
   </section>
 
@@ -350,7 +349,7 @@
 
   <footer class="pg-foot" id="notes">
     <p>An independent page, not a publication of DOE, NGCP or IEMOP. NGCP runs the transmission grid and IEMOP the spot market. The November averages, NGCP’s daily outlooks, alert counts and some 2026 records are official figures as reported by news sites or uplift.gov.ph, named in Sources. The weekly and 2027 outlooks come from DOE’s own site.</p>
-    <p><span class="needs-market">The 5-minute files came from a public GitHub copy of IEMOP’s downloads. </span>The planned project totals reached this page through RenewableEnergy.ph, Mindanao Times and the indexed text of DOE’s own lists. Running plants in Luzon follow DOE’s September 2026 list; the rest mix DOE’s 2026 lists with an older open database. Town positions are from GeoNames. DOE’s 2025 monthly tables were read from their indexed text, and each row was checked against its printed yearly total. Natural gas is Luzon’s, so any gas burned elsewhere counts under coal and oil. Figures by island are DOE’s and NGCP’s; Mindanao’s grid totals and the 2025 split for Visayas and Mindanao are worked out by subtracting the other islands from the national totals. All site positions are approximate. Transmission lines follow OpenStreetMap’s list of NGCP lines (© OpenStreetMap contributors), with some cable connections and eastern Mindanao added by hand. Map outline: Natural Earth.</p>
+    <p>NGCP’s hourly demand was read from a copy of its file in a public GitHub project. <span class="needs-market">The 5-minute file came from a public GitHub copy of IEMOP’s downloads. </span>The planned project totals reached this page through RenewableEnergy.ph, Mindanao Times and the indexed text of DOE’s own lists. Running plants in Luzon follow DOE’s September 2026 list; the rest mix DOE’s 2026 lists with an older open database. Town positions are from GeoNames. DOE’s 2025 monthly tables were read from their indexed text, and each row was checked against its printed yearly total. Natural gas is Luzon’s, so any gas burned elsewhere counts under coal and oil. Figures by island are DOE’s and NGCP’s; Mindanao’s grid totals and the 2025 split for Visayas and Mindanao are worked out by subtracting the other islands from the national totals. All site positions are approximate. Transmission lines follow OpenStreetMap’s list of NGCP lines (© OpenStreetMap contributors), with some cable connections and eastern Mindanao added by hand. Map outline: Natural Earth.</p>
   </footer>
 </div>
 

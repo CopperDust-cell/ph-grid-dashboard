@@ -23,6 +23,8 @@ Figures from DOE, NGCP and IEMOP belong to those agencies. Some were read from D
 | `data/alerts.json` | Visayas grid alerts, 2026. NGCP count of generation-related alerts, January to November 2026, as reported by Malaya Business Insight. | [Link](https://malaya.com.ph/special-features/the-visayas52-megawatt-margin/) |
 | `data/cables.json` | Undersea power cables. Transfer capacity from NGCP's Transmission Development Plan 2026 to 2050; landing points from NGCP and PIA where stated, otherwise approximate. | [Link](https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf) |
 | `data/capacity.json` | Installed capacity, 2025. DOE 2025 Power Statistics: nameplate capacity in MW by technology, nationwide. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/annex-2_installed-and-dependable-capacity-per-grid-and-per-technology-2003-2025-pdf) |
+| `data/day_fit.json` | Fit and test of the hourly pattern. The usual evening high divided by the afternoon high, from the same NGCP file, and the average error when a pattern from 2023 and 2024 was tested on 2025. | [Link](https://www.ngcp.ph/Attachment-Uploads/operations/Hourly%20Demand%20per%20Grid.xlsx) |
+| `data/day_pattern.json` | Usual hourly demand by month and kind of day. Medians worked out from NGCP's Hourly Demand per Grid file, 2023 to 2025: demand at 00:00 to 24:00 as a share of the week's usual weekday afternoon high. | [Link](https://www.ngcp.ph/Attachment-Uploads/operations/Hourly%20Demand%20per%20Grid.xlsx) |
 | `data/doe_capacity.json` | DOE capacity by grid. DOE List of Existing Power Plants at 30 September 2026, in MW. | [Link](https://d24qbtp4vooyzi.cloudfront.net/api/media/file/DOE-EPIMB_LoEPP%20as%20of%20September%202026_LVM%20Summary.pdf?prefix=dev%2Fmedia) |
 | `data/doe_weeks.json` | DOE weekly outlooks. Supply and demand by grid from DOE's weekly assessments. Add a row for each new week. | See description |
 | `data/generation.json` | Monthly generation, 2025. DOE 2025 Power Statistics: gross generation in MWh, nationwide, with natural gas from the Luzon table. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/01_2025-monthly-grid-off-grid-gross-generation-per-technology-pdf) |
@@ -44,6 +46,14 @@ Figures from DOE, NGCP and IEMOP belong to those agencies. Some were read from D
 | `data/sites/` | Planned project sites. Committed and indicative projects with company, town, MW and target year, from DOE and NGCP lists dated 2025 to July 2026. Phases are merged; positions are approximate. | [Link](https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf) |
 | `data/stations.json` | Larger power stations. Luzon plants and operators from DOE's list at 30 September 2026. Visayas and Mindanao mix DOE's 2026 lists with the WRI database, with operators matched by hand. | [Link](https://d24qbtp4vooyzi.cloudfront.net/api/media/file/DOE-EPIMB_LoEPP%20as%20of%20September%202026_Luzon%20Grid.pdf?prefix=dev%2Fmedia) |
 
+## About NGCP's hourly demand
+
+- `day_pattern.json` and `day_fit.json` hold averages worked out for this page, not NGCP's own figures. The Excel file itself is not copied here.
+- NGCP's site couldn't be opened while building this, so the file was read from the copy in [jstnphlp/css142p-luzon-demand-simulation](https://github.com/jstnphlp/css142p-luzon-demand-simulation). Its checksum matches the one that project recorded when it downloaded the file from NGCP (SHA-256 `c7b22f60df84a00065d73217a946e222236a5fc1a3fb5adfac319517926f199b`).
+- NGCP labels the hours 1 to 24 without saying which clock time each one means. They are read as 01:00 to 24:00, which lined up best with the daily rise and fall in IEMOP's published schedules. That one check is the only use made of them.
+- NGCP's operations page says "All rights reserved" and gives no terms for reusing its data. Ask NGCP before using it commercially.
+- In the test, weeks with fewer than two ordinary weekdays were left out.
+
 ## Not included
 
-The three files made from IEMOP's 5-minute dispatch schedules (`shape.json`, `estfit.json`, `rtd.json`) are left out. See the README.
+IEMOP's 5-minute dispatch schedules (`rtd.json`) are left out, and no figure in this repository is worked out from them. See the README.

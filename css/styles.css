@@ -6,9 +6,8 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#0a1216}
 .dash-select{font:inherit}
-/* needs-market shows only when the optional market files are present, no-market-only when they are not */
+/* needs-market shows only when the optional market file is present */
 html.no-market .needs-market{display:none!important}
-html:not(.no-market) .no-market-only{display:none!important}
 #load-error{margin:0;padding:12px 16px;background:#3a1d1d;color:#ffd9d9;font:14px/1.5 system-ui,sans-serif}
 .pg{--color-bg:#0a1216;--color-panel:#0f1a1f;--color-fg:#ecf1f2;--color-fg-muted:#9db0b6;--color-border-line:#22343c;--color-warn:#fbb315;--color-bad:#f07a7b;
 --ui-text-secondary:#9db0b6;--ui-chart-grid:#1f3038;--ui-chart-reference:#5d7680;--ui-surface-popover:#16252c;--ui-border:#33505b;--ui-shadow-popover:0 6px 20px rgba(0,0,0,.5);

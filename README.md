@@ -2,7 +2,7 @@
 
 **Live page:** https://copperdust-cell.github.io/ph-grid-dashboard/
 
-A dark, map-first dashboard of the Luzon, Visayas and Mindanao power grids: demand and supply outlook, power plants by energy type, planned projects and their sites, transmission lines, undersea cables, and the companies behind them.
+A dark, map-first dashboard of the Luzon, Visayas and Mindanao power grids: estimated demand hour by hour, supply outlook, power plants by energy type, planned projects and their sites, transmission lines, undersea cables, and the companies behind them.
 
 Designed by Aldrich Fenix and assisted by Claude Code.
 
@@ -39,6 +39,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `data/sites/` | Planned project sites, split into three files |
 | `scripts/project_sites.py` | Project, plant and company lists, edited by hand |
 | `scripts/build_sites.py` | Turns those lists into `data/sites/`, `stations.json` and `infra.json` |
+| `scripts/build_day_pattern.py` | Turns NGCP's hourly demand file into `data/day_pattern.json` and `data/day_fit.json` |
 | `scripts/check_data.py` | Checks totals against DOE's printed figures |
 
 ## Update the data
@@ -54,22 +55,34 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 
 - **After any change:** run `python scripts/check_data.py`, and update the date in `data/lastcheck.json`.
 
-## The clock estimate is off by default
+## How the hourly estimate works
 
-The page can estimate demand every 5 minutes and replay past days. Both need files made from IEMOP's market data. IEMOP's terms ask for written consent before its data is adopted, modified or reproduced, so those files are not in this repository. Without them, the page shows the highest demand DOE expected for the week.
+The page shows estimated demand for the current time in Manila. It is not a meter reading.
 
-If you have permission, put these in `data/market/` and the estimate and replay switch on by themselves:
+1. **The shape of the day** comes from NGCP's *Hourly Demand per Grid* file. `scripts/build_day_pattern.py` takes the newest three years, 2023 to 2025, and works out the usual demand at each hour for every month, separately for weekdays, Saturdays, and Sundays or holidays.
+2. **The size** comes from DOE's weekly outlook. The shape is scaled so that its afternoon and evening highs match DOE's for each grid.
+3. The page draws a straight line between hours to fill in every 5 minutes.
 
-| File | One row per | Fields |
-|---|---|---|
-| `shape.json` | day type and 5-minute slot | `daytype` (weekday, saturday, sunday), `slot` (0 to 287), `luz`, `vis`, `min` as a share of the weekday afternoon high |
-| `estfit.json` | file (one row) | `avg_error_pct`, `luz_ratio`, `vis_ratio`, `min_ratio` (usual evening high divided by afternoon high) |
-| `rtd.json` | day and 5-minute slot | `day`, `slot`, `luz`, `vis`, `min`, `total`, `gen`, `cut`, `gen_*`, `cut_*`, `luz_to_vis`, `min_to_vis`, in MW |
+To test it, a pattern built from 2023 and 2024 was compared with every hour of 361 days in 2025. It was off by 2.9% on average, and by 5.5% or less on nine days in ten. That test used each week's true highs. DOE's outlook is a forecast, so expect the page to be off by more, perhaps 5 to 10%.
 
-`data/market/` is in `.gitignore`. When the files are absent, the browser console shows three harmless 404 messages.
+When NGCP adds a newer year, download the Excel file from https://www.ngcp.ph/operations and run:
+
+```bash
+pip install -r scripts/requirements.txt
+python scripts/build_day_pattern.py "Hourly Demand per Grid.xlsx"
+```
+
+## The past-day replay is off by default
+
+The page can also replay past days from IEMOP's 5-minute dispatch schedules. IEMOP's terms ask for written consent before its data is adopted, modified or reproduced, so that file is not in this repository, and the estimate above doesn't use IEMOP data.
+
+If you have permission, save the file as `data/market/rtd.json` and the replay switches on by itself. It has one row per day and 5-minute slot, with `day`, `slot` (0 to 287), `luz`, `vis`, `min`, `total`, `gen`, `cut`, `gen_*`, `cut_*`, `luz_to_vis` and `min_to_vis` in MW.
+
+`data/market/` is in `.gitignore`. When the file is absent, the browser console shows one harmless 404 message.
 
 ## Known limits
 
+- The hourly estimate doesn't know about storms, brownouts or holidays declared for one year only.
 - Capacity totals, and the Luzon plants on the map, follow DOE's list at 30 September 2026. Visayas and Mindanao plants on the map mix DOE's earlier 2026 lists with an older open database.
 - Committed and indicative projects come from lists with different dates, so a project can be in both. Don't add the two together.
 - The split of committed solar, wind, hydro and biomass between Luzon and Visayas was worked out from DOE's July 2026 Luzon list, and could be off by a few hundred MW.
