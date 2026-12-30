@@ -117,6 +117,34 @@
     "link": "https://prod-cms.doe.gov.ph/documents/d/guest/annex-9_2025-monthly-electricity-sales-and-power-consumption-data-pdf"
   },
   {
+    "id": "microgrids",
+    "file": "microgrids.json",
+    "title": "Community microgrids",
+    "description": "DOE's open microgrid file, read on 30 December 2026. Single-use systems such as solar pumps are left out, kW leaves out batteries, and a few place names were corrected.",
+    "link": "https://doe.gov.ph/api/open/v1/microgrids.csv"
+  },
+  {
+    "id": "offgrid_areas",
+    "file": "offgrid_areas.json",
+    "title": "Main off-grid islands",
+    "description": "Island names with DOE's June 2026 supply and demand figures where it gave them.",
+    "link": "https://doe.gov.ph/news/press-releases/3530103--doe-secures-more-reliable-power-supply-in-off-grid-areas-additional-capacities-to-benefit-island-communities"
+  },
+  {
+    "id": "offgrid_plants",
+    "file": "offgrid_plants.json",
+    "title": "Off-grid power plants",
+    "description": "Main plants on off-grid islands. Not a full list: DOE's March 2026 list was read in part through its indexed text, with gaps filled from ERC and DOE endorsement lists and DMCI's website. Each row names its source.",
+    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/6-list-of-existing-power-plants-off-grid-as-of-31-march-2026-pdf"
+  },
+  {
+    "id": "offgrid_totals",
+    "file": "offgrid_totals.json",
+    "title": "Off-grid capacity totals",
+    "description": "DOE's installed and dependable MW for off-grid Luzon, Visayas and Mindanao at 31 March 2026.",
+    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/6-list-of-existing-power-plants-off-grid-as-of-31-march-2026-pdf"
+  },
+  {
     "id": "outlook",
     "file": "outlook.json",
     "title": "DOE outlook for 2027",
@@ -179,8 +207,8 @@
   {
     "id": "stations",
     "file": "stations.json",
-    "title": "Larger power stations",
-    "description": "Luzon plants and operators from DOE's list at 30 September 2026. Visayas and Mindanao mix DOE's 2026 lists with the WRI database, with operators matched by hand.",
+    "title": "Power stations on the main grids",
+    "description": "Plants of 40 MW or more in Luzon from DOE's list at 30 September 2026. Smaller plants, Visayas and Mindanao mostly from a public copy of DOE's 2024 list, kept where they fit DOE's September 2026 totals. Each row names its source.",
     "link": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/DOE-EPIMB_LoEPP%20as%20of%20September%202026_Luzon%20Grid.pdf?prefix=dev%2Fmedia"
   }
 ]
