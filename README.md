@@ -96,4 +96,8 @@ If you have permission, save the file as `data/market/rtd.json` and the replay s
 - Transmission lines are drawn straight between substations.
 - Parent company groups, and operators in Visayas and Mindanao, were matched by hand.
 
-See [DATA_SOURCES.md](DATA_SOURCES.md) for where each file comes from and which licenses apply.
+## License
+
+The code is under the [MIT License](LICENSE): the page, styles, scripts and the code that draws the map.
+
+The data is not. Files in `data/`, the map outline in `js/geo.js`, and the plant and project lists in `scripts/` keep the terms of the people who published them, such as DOE, NGCP, IEMOP and OpenStreetMap. See [DATA_SOURCES.md](DATA_SOURCES.md) for where each file comes from and which licenses apply.

@@ -1,5 +1,7 @@
 # Data sources
 
+The MIT License in this repository covers the code only, not the data below.
+
 Every file is listed below with its source. The same list, with links, is in `data/datasets.json`.
 
 ## Open data that needs credit
