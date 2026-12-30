@@ -7,9 +7,9 @@ dash.calc('isle_cap', {inputs: ['isle_capacity'], title: 'Installed capacity by 
       return fuels.map((fuel) => ({key: isle + ' ' + fuel, isle, fuel, mw: pick(isle, fuel), share_pct: fuel === 'Storage' ? null : Math.round(1000 * pick(isle, fuel) / t) / 10}));
     });
   }});
-dash.calc('owners', {inputs: ['stations', 'sites'], title: 'Mapped capacity by company group', description: 'MW at the mapped sites for each company group and island. Shared plants count in full for each owner.',
-  fn: (stations, sites) => {
-    const rows = [...stations.map((r) => ({...r, status: 'running'})), ...sites], names = [...new Set(rows.flatMap((r) => r.groups ? r.groups.split('; ') : []))];
+dash.calc('owners', {inputs: ['stations', 'sites', 'offgrid_plants'], title: 'Mapped capacity by company group', description: 'MW at the mapped sites for each company group and island. Shared plants count in full for each owner.',
+  fn: (stations, sites, offgrid_plants) => {
+    const rows = [...[...stations, ...offgrid_plants].map((r) => ({...r, status: 'running'})), ...sites], names = [...new Set(rows.flatMap((r) => r.groups ? r.groups.split('; ') : []))];
     return ['all', 'luz', 'vis', 'min'].flatMap((isle) => names.map((group) => {
       const mw = (st) => Math.round(rows.filter((r) => r.status === st && (isle === 'all' || r.grid === isle) && r.groups.split('; ').includes(group)).reduce((a, r) => a + r.mw, 0));
       return {key: isle + ' ' + group, isle, group, running: mw('running'), committed: mw('committed'), indicative: mw('indicative')};
@@ -32,6 +32,17 @@ dash.calc('isle_mix', {inputs: ['isle_gen'], title: '2025 generation by island',
     const r = isle_gen.filter((x) => isle === 'all' || x.grid === isle), s = (k) => r.reduce((a, x) => a + x[k], 0), c = s('coal_oil_mwh'), g = s('gas_mwh'), n = s('renewables_mwh'), t = c + g + n, p = (v) => Math.round(1000 * v / t) / 10;
     return {isle, total_twh: Math.round(t / 1e5) / 10, coal_oil_pct: p(c), gas_pct: p(g), renewables_pct: p(n)};
   })});
+dash.calc('offgrid_isle', {inputs: ['offgrid_totals', 'microgrids'], title: 'Off-grid capacity and microgrids by island group',
+  description: 'DOE’s off-grid MW at 31 March 2026, and the number of community microgrids in DOE’s file with the homes they serve.',
+  fn: (offgrid_totals, microgrids) => ['all', 'luz', 'vis', 'min'].map((isle) => {
+    const mine = (r) => isle === 'all' || r.grid === isle, t = offgrid_totals.filter(mine), m = microgrids.filter(mine), run = m.filter((r) => r.status === 'running');
+    return {isle, installed_mw: Math.round(d3.sum(t, (r) => r.installed_mw)), dependable_mw: Math.round(d3.sum(t, (r) => r.dependable_mw)), running: run.length, coming: m.length - run.length, homes: d3.sum(run, (r) => r.homes)};
+  })});
+dash.calc('offgrid_list', {inputs: ['offgrid_areas', 'offgrid_plants'], title: 'Main off-grid islands', description: 'The plants found for each island, largest first. This is not every plant.',
+  fn: (offgrid_areas, offgrid_plants) => offgrid_areas.map((a) => {
+    const plants = offgrid_plants.filter((r) => r.island === a.island).sort((x, y) => y.mw - x.mw);
+    return {island: a.island, grid: a.grid, note: a.note, fuel: plants[0].fuel, mw: d3.sum(plants, (r) => r.mw), plants: plants.map((r) => ({name: r.name, mw: r.mw})), companies: [...new Set(plants.map((r) => r.company))].join(', ')};
+  }).sort((a, b) => b.mw - a.mw)});
 dash.calc('isle_grid', {inputs: ['gridsize'], title: 'Transmission grid by island', description: 'NGCP line length, substations and transformer capacity.',
   fn: (gridsize) => ['all', 'luz', 'vis', 'min'].map((isle) => {
     const r = gridsize.filter((x) => isle === 'all' || x.grid === isle), s = (k) => r.reduce((a, x) => a + x[k], 0);
@@ -346,7 +357,7 @@ document.querySelectorAll('#reading-form').forEach((form) => {
 
 // ---- replay state: which 5 minutes of which day the wall is showing
 const SLOTS = 288, LIVE = [];
-const state = {isle: 'all', plan: 'committed', layer: 'running', co: null, more: false, fuel: null, view: 'now', day: null, slot: 0, mode: 'clock', timer: null};
+const state = {isle: 'all', plan: 'committed', layer: 'running', co: null, more: false, micro: 'running', moreMicro: false, moreOff: false, fuel: null, view: 'now', day: null, slot: 0, mode: 'clock', timer: null};
 let cacheOf = null, cache = new Map();
 function days() {
   const g = dash.data('rtd');
@@ -394,7 +405,7 @@ live('r-time', (r) => hhmm(r.slot));
 const NAMES = {all: 'The whole grid', luz: 'Luzon', vis: 'Visayas', min: 'Mindanao'}, GRID = {all: 'System', luz: 'Luzon', vis: 'Visayas', min: 'Mindanao'};
 const demand = (r) => state.isle === 'all' ? r.total : r[state.isle], byIsle = (r, k) => state.isle === 'all' ? r[k] : r[k + '_' + state.isle];
 const short = (mw) => mw >= 9950 ? gw(mw) : gw2(mw);
-[1, 2, 3, 4, 5, 6, 7, 8, 9].forEach((n) => { LIVE.push('isle-' + n); dash.draw('isle-' + n, (el) => { el.textContent = n === 1 || n === 3 ? NAMES[state.isle] : state.isle === 'all' ? 'nationwide' : NAMES[state.isle]; }); });
+[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach((n) => { LIVE.push('isle-' + n); dash.draw('isle-' + n, (el) => { el.textContent = n === 1 || n === 3 ? NAMES[state.isle] : state.isle === 'all' ? 'nationwide' : NAMES[state.isle]; }); });
 function putIsle(name, src, get) {
   LIVE.push(name);
   dash.draw(name, (el) => { const g = dash.data(src), r = g.status === 'ok' && g.data ? g.data.find((x) => x.isle === state.isle) : null; el.textContent = r ? get(r) : '—'; });
@@ -450,6 +461,9 @@ putIsle('pl-now', 'planned_totals', (r) => f1(r.running_gw));
 putIsle('pl-com', 'planned_totals', (r) => f1(r.committed_gw));
 putIsle('pl-ind', 'planned_totals', (r) => f1(r.indicative_gw));
 putIsle('pl-re', 'planned_totals', (r) => f0(r[state.plan + '_re_pct']) + '%');
+putIsle('off-mw', 'offgrid_isle', (r) => f0(r.installed_mw));
+putIsle('off-dep', 'offgrid_isle', (r) => f0(r.dependable_mw));
+putIsle('off-n', 'offgrid_isle', (r) => f0(r.running));
 putIsle('m-twh', 'isle_mix', (r) => f1(r.total_twh));
 putIsle('m-coal', 'isle_mix', (r) => f1(r.coal_oil_pct) + '%');
 putIsle('m-gas', 'isle_mix', (r) => f1(r.gas_pct) + '%');
@@ -465,6 +479,12 @@ function controls() {
   each('[data-isle]', (p) => { p.hidden = !p.getAttribute('data-isle').split(' ').includes(state.isle); });
   each('[data-isle-pick]', (b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-isle-pick') === state.isle)));
   each('[data-plan]', (b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-plan') === state.plan)));
+  each('[data-micro]', (b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-micro') === state.micro)));
+  each('#more-off .more', (x) => { x.hidden = state.moreOff; });
+  each('#more-off .less', (x) => { x.hidden = !state.moreOff; });
+  each('#more-off', (x) => { x.hidden = ['vis', 'min'].includes(state.isle); });
+  each('#more-micro .more', (x) => { x.hidden = state.moreMicro; });
+  each('#more-micro .less', (x) => { x.hidden = !state.moreMicro; });
   each('[data-layer]', (b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-layer') === state.layer)));
   each('[data-layer-note]', (p) => { p.hidden = p.getAttribute('data-layer-note') !== state.layer; });
   each('#only', (p) => { p.hidden = !state.co && !state.fuel; });
@@ -498,8 +518,12 @@ each('#view-now', (b) => b.addEventListener('click', () => view('now')));
 each('#view-replay', (b) => b.addEventListener('click', () => view('replay')));
 each('[data-isle-pick]', (b) => b.addEventListener('click', () => { state.isle = b.getAttribute('data-isle-pick'); go(); }));
 each('[data-plan]', (b) => b.addEventListener('click', () => { state.plan = b.getAttribute('data-plan'); state.more = false; controls(); ['plan-rows', 'pl-re', 'site-rows', 'site-count'].forEach((n) => dash.draw(n)); }));
-const SHOW = ['map', 'only-name', 'energy', 'site-rows', 'site-count', 'own-rows'], refilter = () => { controls(); SHOW.forEach((n) => dash.draw(n)); };
+const SHOW = ['map', 'only-name', 'energy', 'site-rows', 'site-count', 'own-rows', 'off-rows', 'micro-rows', 'micro-count'], refilter = () => { controls(); SHOW.forEach((n) => dash.draw(n)); };
 const toMap = () => document.getElementById('map').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+each('[data-micro]', (b) => b.addEventListener('click', () => { state.micro = b.getAttribute('data-micro'); state.moreMicro = false; refilter(); }));
+each('#more-micro', (b) => b.addEventListener('click', () => { state.moreMicro = !state.moreMicro; refilter(); }));
+each('#more-off', (b) => b.addEventListener('click', () => { state.moreOff = !state.moreOff; refilter(); }));
+each('#map-off', (b) => b.addEventListener('click', () => { state.layer = 'offgrid'; refilter(); toMap(); }));
 each('[data-layer]', (b) => b.addEventListener('click', () => { state.layer = b.getAttribute('data-layer'); refilter(); }));
 each('#only-clear', (b) => b.addEventListener('click', () => { state.co = null; state.fuel = null; refilter(); }));
 each('#more-sites', (b) => b.addEventListener('click', () => { state.more = !state.more; refilter(); }));
@@ -594,6 +618,31 @@ dash.draw('site-rows', (tb) => {
     return tr;
   }));
 });
+LIVE.push('off-rows', 'micro-rows', 'micro-count');
+const mwText = (v) => v < 20 ? d3.format('.1~f')(v) : f0(v), kwText = (v) => v == null ? 'not stated' : v < 100 ? d3.format('.1~f')(v) : f0(v);
+const lines3 = (tr, fuel, name, small) => {
+  const box = document.createElement('div'), d = document.createElement('span'); d.append(name);
+  small.filter(Boolean).forEach((t) => { const s = document.createElement('small'); s.textContent = t; d.append(s); });
+  box.append(mark(fuel), d); cell(tr, '').append(box);
+};
+dash.draw('off-rows', (tb) => {
+  const g = dash.data('offgrid_list'), rows = g.status === 'ok' ? g.data.filter((r) => state.isle === 'all' || r.grid === state.isle) : [];
+  tb.replaceChildren(...rows.slice(0, state.moreOff ? 400 : 6).map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = r.island;
+    lines3(tr, r.fuel, r.island, [r.plants.map((p) => p.name + ' (' + mwText(p.mw) + ')').join(', '), r.companies, r.note]); cell(tr, mwText(r.mw));
+    return tr;
+  }));
+});
+const microRows = () => { const g = dash.data('microgrids'); return g.status === 'ok' ? g.data.filter((r) => (r.status === 'running') === (state.micro === 'running') && (state.isle === 'all' || r.grid === state.isle)).sort((a, b) => (b.kw || 0) - (a.kw || 0)) : []; };
+dash.draw('micro-count', (el) => { const r = microRows(), h = d3.sum(r, (d) => d.homes); el.textContent = f0(r.length) + (state.micro === 'running' ? ' running' : ' being built or awarded') + (h ? ', for at least ' + f0(h) + ' homes' : ''); });
+dash.draw('micro-rows', (tb) => {
+  tb.replaceChildren(...microRows().slice(0, state.moreMicro ? 400 : 6).map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = r.id;
+    lines3(tr, r.fuel, r.name, [r.place + ' · ' + r.company, [r.tech, r.battery_kwh ? 'battery ' + f0(r.battery_kwh) + ' kWh' : '', r.homes ? f0(r.homes) + ' homes' : '', {building: 'being built', awarded: 'awarded'}[r.status]].filter(Boolean).join(' · ')]);
+    cell(tr, kwText(r.kw));
+    return tr;
+  }));
+});
 dash.draw('own-rows', (tb) => {
   const g = dash.data('owners'), rows = g.status === 'ok' ? g.data.filter((r) => r.isle === state.isle && r.running + r.committed + r.indicative > 0).sort((a, b) => b.running - a.running || b.committed - a.committed || b.indicative - a.indicative) : [];
   tb.replaceChildren(...rows.map((r) => {
@@ -624,8 +673,10 @@ dash.draw('cable-rows', (tb) => {
 });
 
 // ---- the map
-const TINT = {L: '#24505f', V: '#2f6b6a', M: '#3a5470', O: '#28333a'}, LAND = {luz: 'L', vis: 'V', min: 'M'};
+const TINT = {L: '#24505f', V: '#2f6b6a', M: '#3a5470', O: '#28333a', X: '#5b4d7d'}, LAND = {luz: 'L', vis: 'V', min: 'M'};
 const VIEW = {all: [[116.9, 4.9], [127.0, 19.2]], luz: [[119.4, 12.2], [124.6, 19.2]], vis: [[121.6, 8.75], [126.0, 12.8]], min: [[121.6, 5.3], [126.8, 10.05]]};
+const OFFVIEW = {all: [[116.9, 4.45], [127.0, 20.95]], luz: [[116.9, 7.7], [126.0, 20.95]], vis: [[121.1, 8.75], [126.0, 12.8]], min: [[118.1, 4.45], [126.9, 10.05]]};
+const OFFPLACES = [['Batanes', 122.2, 20.35, 0], ['Polillo', 122.2, 14.75, 0], ['Catanduanes', 123.9, 14.4, 0], ['Marinduque', 122.02, 13.6, 0], ['Mindoro', 120.2, 13.0, 1], ['Romblon', 122.75, 12.62, 0], ['Masbate', 124.1, 12.35, 0], ['Coron', 119.75, 12.2, 1], ['Palawan', 119.15, 9.2, 0], ['Siquijor', 123.75, 9.0, 0], ['Basilan', 122.4, 6.45, 0], ['Sulu', 121.5, 5.85, 0], ['Tawi-Tawi', 120.2, 4.95, 0]];
 const PLACES = {
   luz: [['Laoag', 120.50, 18.2, 1], ['Manila', 121.02, 14.69, 0], ['Naga', 123.3, 13.72, 0], ['Tuguegarao', 121.83, 17.61, 0]],
   vis: [['Panay', 122.42, 11.28, 2], ['Negros', 122.72, 9.72, 2], ['Cebu', 124.1, 10.6, 0], ['Bohol', 124.2, 9.86, 2], ['Leyte', 124.93, 10.75, 0], ['Samar', 125.25, 11.98, 2]],
@@ -633,44 +684,48 @@ const PLACES = {
 };
 const KV = {500: ['#dfe8ea', 2.4], 350: ['var(--flow)', 1.8], 230: ['#93a9b1', 1.5], 138: ['#7c929a', .9], 115: ['#7c929a', .9]};
 const LABEL = {'Luzon to Visayas': [-1, 0], 'Mindanao to Visayas': [-1, 0], 'Leyte to Cebu': [0, -1], 'Cebu to Negros, north': [-1, -.35], 'Cebu to Negros, south': [1, .5], 'Negros to Panay': [1, -.6], 'Cebu to Bohol': [1, 1], 'Leyte to Bohol': [1, .8]};
-const SRC = ['stations', 'sites', 'infra', 'lines', 'cables'];
+const SRC = ['stations', 'sites', 'infra', 'lines', 'cables', 'offgrid_plants', 'microgrids'];
 const shown = (d) => (!state.fuel || d.fuel === state.fuel) && (!state.co || (d.groups || '').split('; ').includes(state.co));
 function buildMap(el) {
   el.replaceChildren();
-  const isle = state.isle, all = isle === 'all', W = Math.max(280, el.clientWidth), proj = d3.geoMercator().center([122.05, 12.25]).scale(1).translate([0, 0]);
-  const [lo, hi] = VIEW[isle], a = proj(lo), b = proj(hi), k = W / (b[0] - a[0]), H = Math.round((a[1] - b[1]) * k);
+  const isle = state.isle, all = isle === 'all', off = state.layer === 'offgrid', W = Math.max(280, el.clientWidth), proj = d3.geoMercator().center([122.05, 12.25]).scale(1).translate([0, 0]);
+  const [lo, hi] = (off ? OFFVIEW : VIEW)[isle], a = proj(lo), b = proj(hi), k = W / (b[0] - a[0]), H = Math.round((a[1] - b[1]) * k);
   proj.scale(k).translate([-a[0] * k, -b[1] * k]);
   const u = W < 460 ? 1 : Math.min(1.3, W / 460), z = all ? 1 : 1.5, mine = (g) => all || g === isle;
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
-    .attr('aria-label', 'Map of ' + (all ? 'the Luzon, Visayas and Mindanao grids' : NAMES[isle]) + ' with power stations, transmission lines and undersea cables');
+    .attr('aria-label', 'Map of ' + (all ? 'the Luzon, Visayas and Mindanao grids' : NAMES[isle]) + (off ? ' with off-grid plants and microgrids' : ' with power stations, transmission lines and undersea cables'));
   svg.append('g').selectAll('path').data(window.PHGEO || []).join('path').attr('d', ([, c]) => {
     let s = ''; for (let i = 0; i < c.length; i += 2) { const p = proj([c[i], c[i + 1]]); s += (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); } return s + 'Z';
-  }).style('fill', ([g]) => all || g === LAND[isle] ? TINT[g] : TINT.O).style('stroke', '#081014').style('stroke-width', .6);
+  }).style('fill', ([g]) => off ? (g === 'O' ? TINT.X : TINT.O) : all || g === LAND[isle] ? TINT[g] : TINT.O).style('stroke', '#081014').style('stroke-width', .6);
   const get = (id) => { const g = dash.data(id); return g.status === 'ok' ? g.data : []; };
   const path = d3.line().x((p) => proj(p)[0]).y((p) => proj(p)[1]);
   const lines = [...get('lines')].sort((x, y) => (x.kv === 350 ? 300 : x.kv) - (y.kv === 350 ? 300 : y.kv));
   svg.append('g').selectAll('path').data(lines).join('path').attr('d', (d) => path(d.pts)).style('fill', 'none').style('stroke-linejoin', 'round').style('stroke-linecap', 'round')
-    .style('stroke', (d) => (KV[d.kv] || KV[138])[0]).style('stroke-width', (d) => (KV[d.kv] || KV[138])[1] * (all ? .8 : 1.15) * u).style('opacity', (d) => mine(d.grid) ? .9 : .25);
+    .style('stroke', (d) => (KV[d.kv] || KV[138])[0]).style('stroke-width', (d) => (KV[d.kv] || KV[138])[1] * (all ? .8 : 1.15) * u).style('opacity', (d) => off ? .2 : mine(d.grid) ? .9 : .25);
   const cables = get('cables'), on = (c) => all || c.grids.split(' ').includes(isle), wide = (c) => (all ? 2.2 : 3) + c.mw / (all ? 700 : 400);
-  const cb = svg.append('g').selectAll('g').data(cables).join('g').style('opacity', (c) => on(c) ? 1 : .3);
+  const cb = svg.append('g').selectAll('g').data(cables).join('g').style('opacity', (c) => off ? .25 : on(c) ? 1 : .3);
   cb.append('path').attr('d', (c) => path([c.a, c.b])).style('stroke', '#081014').style('stroke-width', (c) => wide(c) + 4).style('stroke-linecap', 'round');
   cb.append('path').attr('class', 'sea').attr('d', (c) => path([c.a, c.b])).style('stroke', 'var(--flow)').style('stroke-width', wide).style('stroke-dasharray', all ? '3 2' : '6 4');
   const running = state.layer === 'running', open = state.layer === 'indicative';
-  const st = (running ? [...get('stations')] : get('sites').filter((d) => d.status === state.layer)).sort((x, y) => y.mw - x.mw);
-  const area = (d) => (running ? (all ? 26 : 60) + d.mw * (all ? .1 : .2) : open ? (all ? 16 : 46) + d.mw * (all ? .05 : .11) : (all ? 24 : 60) + d.mw * (all ? .09 : .18)) * u * u;
+  const st = (running ? [...get('stations'), ...get('offgrid_plants')] : off ? [...get('offgrid_plants'), ...get('microgrids')] : get('sites').filter((d) => d.status === state.layer)).sort((x, y) => (y.mw || 0) - (x.mw || 0));
+  const hollow = (d) => open || (off && d.status && d.status !== 'running');
+  const area = (d) => (off ? (d.tech ? (all ? 16 : 34) : (all ? 42 : 80) + d.mw * (all ? 3 : 6)) : running ? (all ? 26 : 60) + d.mw * (all ? .1 : .2) : open ? (all ? 16 : 46) + d.mw * (all ? .05 : .11) : (all ? 24 : 60) + d.mw * (all ? .09 : .18)) * u * u;
   const marks = svg.append('g').selectAll('path').data(st).join('path').attr('d', (d) => typeShape(d.fuel, area(d))).attr('transform', (d) => `translate(${proj([d.lon, d.lat])})`)
-    .style('fill', (d) => open ? '#0b1519' : typeColor(d.fuel)).style('fill-opacity', open ? .55 : 1).style('stroke', (d) => open ? typeColor(d.fuel) : '#081014').style('stroke-width', open ? (all ? 1.1 : 1.6) : all ? .9 : 1.2);
+    .style('fill', (d) => hollow(d) ? '#0b1519' : typeColor(d.fuel)).style('fill-opacity', (d) => hollow(d) ? .55 : 1).style('stroke', (d) => hollow(d) ? typeColor(d.fuel) : '#081014').style('stroke-width', (d) => hollow(d) ? (all ? 1.1 : 1.6) : all ? .9 : 1.2);
   const fuelAt = running ? get('infra').filter((d) => d.lat) : [], hexR = (all ? 4.6 : 7) * u;
   const hex = svg.append('g').selectAll('path').data(fuelAt).join('path').attr('d', 'M' + d3.range(6).map((i) => [Math.sin(i * Math.PI / 3) * hexR, -Math.cos(i * Math.PI / 3) * hexR].map((v) => v.toFixed(1)).join(',')).join('L') + 'Z')
     .attr('transform', (d) => `translate(${proj([d.lon, d.lat])})`).style('fill', '#0b1519').style('stroke', '#ffffff').style('stroke-width', all ? 1.3 : 1.8);
   const halo = (t, w) => t.style('paint-order', 'stroke').style('stroke', '#081014').style('stroke-width', w).style('stroke-linejoin', 'round').style('font-variant-numeric', 'tabular-nums');
-  const named = cables.filter((c) => all ? c.flow : on(c));
+  const named = off ? [] : cables.filter((c) => all ? c.flow : on(c));
   const lab = halo(svg.append('g').selectAll('text').data(named).join('text'), 4).style('fill', 'var(--flow)').style('font-size', (all ? 12 : 12.5) * u + 'px').each(function (c) {
     const p = proj(c.a), q = proj(c.b), [dx, dy] = LABEL[c.cable] || [1, 0], gap = 12 * u;
     d3.select(this).attr('x', (p[0] + q[0]) / 2 + dx * gap).attr('y', (p[1] + q[1]) / 2 + dy * gap + 4).attr('text-anchor', dx < 0 ? 'end' : dx > 0 ? 'start' : 'middle');
   });
   let val = null;
-  if (all) {
+  if (off) {
+    halo(svg.append('g').selectAll('text').data(OFFPLACES.filter((d) => d[1] > lo[0] && d[1] < hi[0] && d[2] > lo[1] && d[2] < hi[1])).join('text'), 3).attr('x', (d) => proj([d[1], d[2]])[0]).attr('y', (d) => proj([d[1], d[2]])[1])
+      .attr('text-anchor', (d) => d[3] ? 'end' : 'start').style('font-size', 12 * u + 'px').style('fill', 'var(--color-fg)').text((d) => d[0]);
+  } else if (all) {
     const names = halo(svg.append('g').selectAll('text').data([{k: 'luz', n: 'Luzon', at: [122.75, 17.6]}, {k: 'vis', n: 'Visayas', at: [126.85, 13.45], end: 1}, {k: 'min', n: 'Mindanao', at: [122.35, 5.75]}])
       .join('text').attr('transform', (d) => `translate(${proj(d.at)})`).attr('text-anchor', (d) => d.end ? 'end' : 'start'), 3);
     names.append('tspan').attr('x', 0).style('font-size', 12.5 * u + 'px').style('fill', 'var(--color-fg-muted)').text((d) => d.n);
@@ -685,7 +740,8 @@ function buildMap(el) {
     const [x, y] = d3.pointer(e, svg.node()), f = el.clientWidth / W, hit = d3.least(pts.filter((q) => shown(q.d)), (q) => Math.hypot(q.p[0] - x, q.p[1] - y));
     const near = hit ? Math.hypot(hit.p[0] - x, hit.p[1] - y) : 99, wire = d3.least(segs, (s) => seg(s, x, y)), far = wire ? seg(wire, x, y) : 99;
     if (near <= 16 && near <= far + 4) tip.show(hit.p[0] * f, hit.p[1] * f + 8, hit.d.name, hit.d.kind ? [['#ffffff', hit.d.kind, ''], [null, hit.d.company, ''], [null, hit.d.place, '']]
-      : [[typeColor(hit.d.fuel), hit.d.fuel, f0(hit.d.mw) + ' MW'], [null, hit.d.company, ''], [null, hit.d.place, ''], ...(hit.d.year ? [[null, 'Target:', hit.d.year]] : []), [null, 'Source:', hit.d.source]]);
+      : hit.d.tech ? [[typeColor(hit.d.fuel), hit.d.tech, hit.d.kw == null ? '' : kwText(hit.d.kw) + ' kW'], [null, hit.d.company, ''], [null, hit.d.place, ''], ...(hit.d.homes ? [[null, 'Homes served', f0(hit.d.homes)]] : []), ...(hit.d.status !== 'running' ? [[null, hit.d.status === 'building' ? 'Being built' : 'Awarded, not built', '']] : [])]
+      : [[typeColor(hit.d.fuel), hit.d.fuel, mwText(hit.d.mw) + ' MW'], [null, hit.d.company, ''], [null, hit.d.place, ''], ...(hit.d.year ? [[null, 'Target:', hit.d.year]] : []), ...(hit.d.island ? [[null, 'Off-grid:', hit.d.island]] : []), [null, 'Source:', hit.d.source]]);
     else if (far <= 14) tip.show(x * f, y * f + 8, wire.c.cable + ' cable', [[null, 'Carries up to', f0(wire.c.mw) + ' MW'], [null, 'Voltage', wire.c.kv + ' kV']]);
     else tip.hide();
   }).on('pointerleave', () => tip.hide());
