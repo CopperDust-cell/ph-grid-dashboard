@@ -41,14 +41,16 @@
         <button type="button" data-layer="running" aria-pressed="true">Running</button>
         <button type="button" data-layer="committed" aria-pressed="false">Committed</button>
         <button type="button" data-layer="indicative" aria-pressed="false">Indicative</button>
+        <button type="button" data-layer="offgrid" aria-pressed="false">Off-grid</button>
       </div>
       <div class="wl-only" id="only" hidden><span>Showing only <b data-draw="only-name">—</b></span><button type="button" id="only-clear">Show all</button></div>
       <div data-draw="map" data-source="estimate rtd stations sites infra lines cables" style="min-height:290px;position:relative"></div>
       <div class="wl-lines"><span><i style="--w:3px;--c:#dfe8ea"></i>500 kV</span><span><i style="--w:2px;--c:#93a9b1"></i>230 kV</span><span><i style="--w:1px;--c:#7c929a"></i>138 and 115 kV</span><span><i style="--w:2px;--c:var(--flow)"></i>350 kV DC</span><span><i style="--w:4px;--c:var(--flow);--s:dashed"></i>Undersea cable</span></div>
-      <p class="wl-cap" data-layer-note="running">Larger plants running now, sized by capacity. White hexagons are gas, LNG and oil sites. Tap any mark to see who runs it.</p>
+      <p class="wl-cap" data-layer-note="running">Plants of about 10 MW or more running now, plus the main off-grid ones, sized by capacity. White hexagons are gas, LNG and oil sites. Tap any mark to see who runs it.</p>
       <p class="wl-cap" data-layer-note="committed" hidden>Committed projects of 40 MW or more, placed by town. Tap a mark to see the company and target year.</p>
       <p class="wl-cap" data-layer-note="indicative" hidden>Hollow marks are indicative projects: 100 MW or more in Luzon, 40 MW or more elsewhere. Offshore wind sites are only roughly placed.</p>
-      <p class="wl-cap">Shapes and colors match “Power stations by energy type”. Lines run straight between substations, so routes are approximate. Grey islands run on their own small grids.</p>
+      <p class="wl-cap" data-layer-note="offgrid" hidden>Islands in purple run on their own small grids. Large marks are their main plants. Small marks are microgrids; hollow ones are being built or awarded. Some very small islands aren’t drawn.</p>
+      <p class="wl-cap">Shapes and colors match “Power stations by energy type”. Lines run straight between substations, so routes are approximate.<span data-layer-note="running"> Grey islands run on their own small grids: tap “Off-grid”.</span></p>
     </section>
       <section class="pg-card" id="cables">
         <h2 class="pg-h2">Undersea power cables</h2>
@@ -86,7 +88,7 @@
 
       <section class="pg-card" id="energy">
         <h2 class="pg-h2">Power stations by energy type, <span data-draw="isle-4">—</span></h2>
-        <p class="pg-sub">Installed capacity in MW from DOE’s list at 30 September 2026. Tap a type to show only its stations on the map.</p>
+        <p class="pg-sub">Installed capacity in MW on the main grids, from DOE’s list at 30 September 2026. Off-grid islands are counted separately. Tap a type to show only its stations on the map.</p>
         <div class="wl-en" data-draw="energy" data-source="isle_cap" style="min-height:376px"></div>
         <p class="wl-cap" style="margin-left:0">Shares leave out storage, which holds power rather than making it.</p>
       </section>
@@ -122,6 +124,36 @@
         </section>
     </div>
   </div>
+
+  <section class="pg-card" id="offgrid">
+    <h2 class="pg-h2">Off-grid islands and microgrids, <span data-draw="isle-10">—</span></h2>
+    <p class="pg-sub">These islands and remote towns aren’t connected to the main grids. They run their own plants, and their MW aren’t in the totals above.</p>
+    <div class="wl-three">
+      <div><div class="wl-lab">Installed</div><div class="wl-num"><span data-draw="off-mw" data-source="offgrid_isle" data-field="installed_mw">—</span> <small>MW</small></div></div>
+      <div><div class="wl-lab">Can be relied on</div><div class="wl-num"><span data-draw="off-dep" data-source="offgrid_isle" data-field="dependable_mw">—</span> <small>MW</small></div></div>
+      <div><div class="wl-lab">Microgrids running</div><div class="wl-num"><span data-draw="off-n" data-source="offgrid_isle" data-field="running">—</span></div></div>
+    </div>
+    <div class="wl-ctl"><button type="button" id="map-off">See them on the map</button></div>
+    <h3 class="wl-h3">Main off-grid islands</h3>
+    <table class="pg-tbl wl-sites" data-source="offgrid_list" data-row-key="island">
+      <thead><tr><th data-field="island">Island, its plants in MW, and who runs them</th><th data-field="mw">MW found</th></tr></thead>
+      <tbody data-draw="off-rows"></tbody>
+    </table>
+    <div class="wl-ctl"><button type="button" id="more-off"><span class="more">Show all islands</span><span class="less" hidden>Show fewer</span></button></div>
+    <p class="wl-cap" style="margin-left:0">Not every plant. DOE’s off-grid list could only be read in part, so “MW found” is lower than an island’s real total. Most figures are from March 2026.</p>
+    <h3 class="wl-h3">Community microgrids</h3>
+    <div class="wl-ctl" role="group" aria-label="Which microgrids to list">
+      <button type="button" data-micro="running" aria-pressed="true">Running</button>
+      <button type="button" data-micro="coming" aria-pressed="false">On the way</button>
+    </div>
+    <p class="pg-sub" style="margin-top:12px"><b data-draw="micro-count" data-source="microgrids">—</b></p>
+    <table class="pg-tbl wl-sites" data-source="microgrids" data-row-key="id">
+      <thead><tr><th data-field="name">Site, company and power source</th><th data-field="kw">kW</th></tr></thead>
+      <tbody data-draw="micro-rows"></tbody>
+    </table>
+    <div class="wl-ctl"><button type="button" id="more-micro"><span class="more">Show all</span><span class="less" hidden>Show fewer</span></button></div>
+    <p class="wl-cap" style="margin-left:0">From DOE’s microgrid file, read on 30 December 2026. It leaves out many small diesel plants, and systems that serve one use, such as solar pumps, are not shown. A few plants are in both lists, so don’t add them together. kW here leaves out batteries. 1,000 kW is 1 MW.</p>
+  </section>
 
   <section class="pg-card" id="planned">
     <h2 class="pg-h2">Planned projects, <span data-draw="isle-7">—</span></h2>
@@ -163,7 +195,7 @@
       <thead><tr><th data-field="group">Company group</th><th data-field="running">Running</th><th data-field="committed">Committed</th><th data-field="indicative">Indicative</th></tr></thead>
       <tbody data-draw="own-rows"></tbody>
     </table>
-    <p class="wl-cap" style="margin-left:0">Luzon operators are from DOE’s September 2026 list. Visayas and Mindanao operators, and all parent groups, were matched by hand, so check a group before quoting it. A plant with several owners counts in full for each.</p>
+    <p class="wl-cap" style="margin-left:0">Most Luzon operators are from DOE’s September 2026 list. Smaller plants, Visayas and Mindanao mostly follow a public copy of DOE’s 2024 list, so an owner may have changed. Parent groups were matched by hand, so check one before quoting it. Off-grid plants are included. A plant with several owners counts in full for each.</p>
   </section>
 
   <section class="pg-card" id="infra">
@@ -331,6 +363,8 @@
         <li><a href="https://doe.gov.ph/doe-steps-up-preparations-to-ensure-reliable-power-supply-in-2027" target="_blank" rel="noopener">Weekly and 2027 power outlook</a></li>
         <li><a href="https://doe.gov.ph/data-and-prices/energy-statistics/electric-power-industry/2025-power-statistics" target="_blank" rel="noopener">2025 Power Statistics</a></li>
         <li><a href="https://d24qbtp4vooyzi.cloudfront.net/api/media/file/DOE-EPIMB_LoEPP%20as%20of%20September%202026_LVM%20Summary.pdf?prefix=dev%2Fmedia" target="_blank" rel="noopener">List of existing power plants</a></li>
+        <li><a href="https://prod-cms.doe.gov.ph/documents/d/guest/6-list-of-existing-power-plants-off-grid-as-of-31-march-2026-pdf" target="_blank" rel="noopener">Off-grid power plants, March 2026 (PDF)</a></li>
+        <li><a href="https://doe.gov.ph/data/microgrid-mapping" target="_blank" rel="noopener">Microgrid map</a></li>
         <li><a href="https://d24qbtp4vooyzi.cloudfront.net/api/media/file/Luzon_Committed_Power_Projects_as_of_July_2026.pdf?prefix=dev%2Fmedia" target="_blank" rel="noopener">Committed projects in Luzon, July 2026 (PDF)</a></li>
         <li><a href="https://prod-cms.doe.gov.ph/documents/d/guest/09-lvm-indicative-summary-5-pdf" target="_blank" rel="noopener">Indicative projects, November 2025 (PDF)</a></li>
       </ul></div>
@@ -349,7 +383,7 @@
 
   <footer class="pg-foot" id="notes">
     <p>An independent page, not a publication of DOE, NGCP or IEMOP. NGCP runs the transmission grid and IEMOP the spot market. The November averages, NGCP’s daily outlooks, alert counts and some 2026 records are official figures as reported by news sites or uplift.gov.ph, named in Sources. The weekly and 2027 outlooks come from DOE’s own site.</p>
-    <p>NGCP’s hourly demand was read from a copy of its file in a public GitHub project. <span class="needs-market">The 5-minute file came from a public GitHub copy of IEMOP’s downloads. </span>The planned project totals reached this page through RenewableEnergy.ph, Mindanao Times and the indexed text of DOE’s own lists. Running plants in Luzon follow DOE’s September 2026 list; the rest mix DOE’s 2026 lists with an older open database. Town positions are from GeoNames. DOE’s 2025 monthly tables were read from their indexed text, and each row was checked against its printed yearly total. Natural gas is Luzon’s, so any gas burned elsewhere counts under coal and oil. Figures by island are DOE’s and NGCP’s; Mindanao’s grid totals and the 2025 split for Visayas and Mindanao are worked out by subtracting the other islands from the national totals. All site positions are approximate. Transmission lines follow OpenStreetMap’s list of NGCP lines (© OpenStreetMap contributors), with some cable connections and eastern Mindanao added by hand. Map outline: Natural Earth.</p>
+    <p>NGCP’s hourly demand was read from a copy of its file in a public GitHub project. <span class="needs-market">The 5-minute file came from a public GitHub copy of IEMOP’s downloads. </span>The planned project totals reached this page through RenewableEnergy.ph, Mindanao Times and the indexed text of DOE’s own lists. Plants of 40 MW or more in Luzon follow DOE’s September 2026 list. The rest mostly follow a public copy of DOE’s 2024 list, kept where they fit DOE’s September 2026 totals. Off-grid plants come from the indexed text of DOE’s March 2026 list, ERC and DOE endorsement lists, and DMCI’s website; microgrids come from DOE’s open data. Town positions are from GeoNames. DOE’s 2025 monthly tables were read from their indexed text, and each row was checked against its printed yearly total. Natural gas is Luzon’s, so any gas burned elsewhere counts under coal and oil. Figures by island are DOE’s and NGCP’s; Mindanao’s grid totals and the 2025 split for Visayas and Mindanao are worked out by subtracting the other islands from the national totals. All site positions are approximate. Transmission lines follow OpenStreetMap’s list of NGCP lines (© OpenStreetMap contributors), with some cable connections and eastern Mindanao added by hand. Map outline: Natural Earth.</p>
   </footer>
 </div>
 

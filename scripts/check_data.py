@@ -36,6 +36,23 @@ for grid, mw in {'min': 3256.98}.items():
 check('indicative nationwide, DOE at 30 November 2025', total(planned, status='indicative') - 424, 118718, 2)
 
 stations = load('stations.json')
+for r in running:
+    got = sum(s['mw'] for s in stations if (s['grid'], s['fuel']) == (r['grid'], r['fuel']))
+    if got > r['mw'] + 1:
+        problems.append(f"{r['grid']} {r['fuel']}: mapped plants add up to {got:,.0f} MW, more than DOE's {r['mw']:,.0f}")
+for grid in ('luz', 'vis', 'min'):
+    print(f'     running {grid}: the map covers {100 * total(stations, grid=grid) / total(running, grid=grid):.0f}% of DOE\'s total')
+offgrid, areas, totals, micro = load('offgrid_plants.json'), load('offgrid_areas.json'), load('offgrid_totals.json'), load('microgrids.json')
+for t in totals:
+    got = sum(r['mw'] for r in offgrid if r['grid'] == t['grid'])
+    print(f"     off-grid {t['grid']}: the plants listed cover {100 * got / t['installed_mw']:.0f}% of DOE's total")
+    if got > t['installed_mw']:
+        problems.append(f"off-grid {t['grid']}: plants add up to more than DOE's total")
+if {r['island'] for r in offgrid} != {a['island'] for a in areas}:
+    problems.append('offgrid_plants.json and offgrid_areas.json name different islands')
+for r in offgrid + micro:
+    if not (4.5 < r['lat'] < 21.5 and 116 < r['lon'] < 127.5):
+        problems.append(r['name'] + ' is outside the Philippines')
 sites = [r for file in sorted((DATA / 'sites').glob('*.json')) for r in json.loads(file.read_text(encoding='utf-8'))]
 for r in sites + stations:
     if not (4.5 < r['lat'] < 21.5 and 116 < r['lon'] < 127.5):

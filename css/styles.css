@@ -125,6 +125,7 @@ color-scheme:dark;background:var(--color-bg);display:grid;gap:var(--ui-gap-xl);m
 .wl-lines i{display:inline-block;width:24px;border-top:var(--w) var(--s,solid) var(--c)}
 .wl-layers{margin:0 0 10px}
 .wl-layers button{padding:6px 12px}
+@media (max-width:480px){.wl-layers{gap:6px}.wl-layers button{padding:6px 7px}}
 .wl-only{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 10px;padding:6px 6px 6px 12px;border:1px solid var(--flow);border-radius:var(--ui-radius)}
 .wl-only[hidden]{display:none}
 .wl-only button,.wl-own button{font:inherit;color:var(--color-fg);background:none;border:0;cursor:pointer}
