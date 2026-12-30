@@ -109,25 +109,27 @@ dash.calc('week', {inputs: ['doe_weeks'], title: 'Newest DOE weekly outlook', de
     });
   }});
 
-dash.calc('estimate', {inputs: ['shape', 'estfit', 'week'], title: 'Estimated demand through the day, MW',
-  description: 'The usual 5-minute pattern for each kind of day, scaled so its afternoon and evening highs match DOE’s weekly outlook.',
-  fn: (shape, estfit, week) => {
+dash.calc('estimate', {inputs: ['day_pattern', 'day_fit', 'week'], title: 'Estimated demand through the day, MW',
+  description: 'NGCP’s usual hourly pattern for the month and kind of day, scaled so its afternoon and evening highs match DOE’s weekly outlook, then read off every 5 minutes.',
+  fn: (day_pattern, day_fit, week) => {
     if (!week || week.length < 3) return [];
-    if (!shape.length || !estfit.length) {
-      // No market files: hold every 5 minutes at the highest demand DOE expects for the week.
-      const [luz, vis, min] = ['luz', 'vis', 'min'].map((k) => week.find((w) => w.key === k).demand_high);
-      return ['weekday', 'saturday', 'sunday'].flatMap((daytype) => d3.range(288).map((slot) => ({daytype, slot, luz, vis, min, total: luz + vis + min})));
-    }
     const lerp = (h, xs, ys) => { let i = 1; while (i < xs.length - 1 && h > xs[i]) i += 1; return ys[i - 1] + (ys[i] - ys[i - 1]) * (h - xs[i - 1]) / (xs[i] - xs[i - 1]); };
-    const at = Object.fromEntries(week.map((w) => {
-      const sa = w.afternoon, se = w.evening / estfit[0][w.key + '_ratio'], n = (sa + se) / 2;
-      return [w.key, (h) => lerp(h, [0, 5, 10, 15.5, 18, 22, 24], [(n + se) / 2, n, sa, sa, se, se, (n + se) / 2])];
-    }));
-    return shape.map((r) => {
-      const h = r.slot / 12, luz = r.luz * at.luz(h), vis = r.vis * at.vis(h), min = r.min * at.min(h);
-      return {daytype: r.daytype, slot: r.slot, luz, vis, min, total: luz + vis + min};
+    return day_pattern.flatMap((p) => {
+      const fit = day_fit.find((r) => r.month === p.month);
+      const at = Object.fromEntries(week.map((w) => {
+        const sa = w.afternoon, se = w.evening / fit[w.key + '_ratio'], n = (sa + se) / 2;
+        return [w.key, (h) => lerp(h, [0, 5, 10, 15.5, 18, 22, 24], [(n + se) / 2, n, sa, sa, se, se, (n + se) / 2])];
+      }));
+      const use = (k, h) => { const i = Math.floor(h); return (p[k][i] + (p[k][i + 1] - p[k][i]) * (h - i)) * at[k](h); };
+      return d3.range(288).map((slot) => {
+        const h = slot / 12, luz = use('luz', h), vis = use('vis', h), min = use('min', h);
+        return {pattern: p.month + ' ' + p.daytype, slot, luz, vis, min, total: luz + vis + min};
+      });
     });
   }});
+dash.calc('fit_year', {inputs: ['day_fit'], title: 'Test of the estimate', description: 'Average error over every day tested.',
+  fn: (day_fit) => [{years: day_fit[0].years, test_year: day_fit[0].test_year,
+    avg_error_pct: d3.sum(day_fit, (r) => r.avg_error_pct * r.days_tested) / d3.sum(day_fit, (r) => r.days_tested)}]});
 
 dash.calc('gridfacts', {inputs: ['doe_capacity', 'peaks'], title: 'Capacity and highest demand by grid', description: 'DOE capacity joined with each grid’s highest 2026 demand.',
   fn: (doe_capacity, peaks) => doe_capacity.map((c) => ({...c, ...(peaks.find((p) => p.grid === c.grid) || {})}))});
@@ -356,7 +358,7 @@ function days() {
   if (!cache.has(state.day)) state.day = [...cache.keys()].sort().at(-1);
   return cache;
 }
-// Philippine holidays run on a Sunday-like pattern
+// Philippine holidays run on a Sunday-like pattern. scripts/build_day_pattern.py uses the same list.
 function easter(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = b >> 2, e = b % 4, g = Math.floor((8 * b + 13) / 25), h = (19 * a + b - d - g + 15) % 30, i = c >> 2, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114; return Date.UTC(y, Math.floor(n / 31) - 1, n % 31 + 1); }
 function dayType() {
   const iso = new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Manila'}), t = Date.parse(iso), d = new Date(t), y = d.getUTCFullYear(), e = easter(y);
@@ -365,12 +367,14 @@ function dayType() {
   if (fixed.includes(iso.slice(5)) || [3, 2, 1].some((n) => t === e - n * 864e5) || t === heroes.getTime()) return ['sunday', 'holiday'];
   return d.getUTCDay() === 0 ? ['sunday', 'Sunday'] : d.getUTCDay() === 6 ? ['saturday', 'Saturday'] : ['weekday', 'weekday'];
 }
+const monthNow = () => Number(manila({month: 'numeric'}));
+const patternKey = () => monthNow() + ' ' + dayType()[0];
 let estOf = null, est = new Map();
 function estRows() {
   const g = dash.data('estimate');
   if (g.status !== 'ok' || !g.data || !g.data.length) return null;
-  if (g.data !== estOf) { estOf = g.data; est = d3.group(g.data, (r) => r.daytype); }
-  return est.get(dayType()[0]) || null;
+  if (g.data !== estOf) { estOf = g.data; est = d3.group(g.data, (r) => r.pattern); }
+  return est.get(patternKey()) || null;
 }
 const isNow = () => state.view === 'now';
 const dayRows = () => { if (isNow()) return estRows(); const d = days(); return d ? d.get(state.day) : null; };
@@ -413,10 +417,12 @@ dash.draw('n-spare', (el) => { const w = dash.data('week'), r = isNow() ? cur() 
 put('n-week', 'week', span);
 put('w-title', 'week', span);
 put('w-alerts', 'week', (w) => w[0].alerts.toLowerCase());
-dash.draw('n-type', (el) => { el.textContent = dayType()[1]; });
+dash.draw('n-type', (el) => { el.textContent = manila({month: 'long'}) + ' ' + dayType()[1] + 's'; });
+put('n-years', 'fit_year', (d) => d[0].years);
 put('p-n', 'projects', (d) => f0(d[0].projects));
 put('p-mw', 'projects', (d) => f0(Math.round(d[0].mw)));
-put('t-err', 'estfit', (d) => f1(d[0].avg_error_pct) + '%');
+put('t-err', 'fit_year', (d) => f1(d[0].avg_error_pct) + '%');
+put('t-year', 'fit_year', (d) => String(d[0].test_year));
 put('last-check', 'lastcheck', (d) => { const t = Date.parse(d[0].checked_at); return isFinite(t) ? new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Manila', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(new Date(t)) : null; });
 dash.draw('week-rows', (tb) => {
   const g = dash.data('week');
@@ -708,7 +714,7 @@ dash.draw('daychart', {
   update(el, made) {
     const rows = dayRows();
     if (!rows) { el.replaceChildren(); el.textContent = dash.data(isNow() ? 'estimate' : 'rtd').status === 'error' ? 'This chart’s data didn’t load.' : '—'; made.k = null; return; }
-    const W = el.clientWidth, H = 170, m = {t: 24, r: 8, b: 20, l: 8}, src = isNow() ? estOf : cacheOf, key = state.isle + state.view + (isNow() ? dayType()[0] : state.day) + W;
+    const W = el.clientWidth, H = 170, m = {t: 24, r: 8, b: 20, l: 8}, src = isNow() ? estOf : cacheOf, key = state.isle + state.view + (isNow() ? patternKey() : state.day) + W;
     if (made.k !== key || made.src !== src) {
       el.replaceChildren();
       const x = d3.scaleLinear([0, SLOTS - 1], [m.l, W - m.r]), y = d3.scaleLinear([0, d3.max(rows, demand) * 1.18], [H - m.b, m.t]);
@@ -729,7 +735,7 @@ dash.draw('daychart', {
       Object.assign(made, {k: key, src, x, y, line, dot, rows});
     }
     const r = made.rows[state.slot], px = made.x(state.slot);
-    made.line.attr('x1', px).attr('x2', px); made.dot.attr('cx', px).attr('cy', made.y(demand(r)));
+    made.line.attr('x1', px).attr('x2', px).attr('y1', made.y(demand(r))); made.dot.attr('cx', px).attr('cy', made.y(demand(r)));
   }
 });
 
@@ -739,7 +745,7 @@ dash.draw('gridbars', (el) => {
   const max = d3.max(dayRows(), (d) => d.luz);
   hbars(el, [['Luzon', 'luz'], ['Visayas', 'vis'], ['Mindanao', 'min']].map(([n, k]) => ({n, mw: r[k], gen: r['gen_' + k], cut: r['cut_' + k]})),
     {max, valueWidth: 78, name: (d) => d.n, value: (d) => d.mw, color: 'var(--flow)', text: (d) => gw2(d.mw) + ' GW', aria: 'Demand by grid in MW: Luzon ' + f0(r.luz) + ', Visayas ' + f0(r.vis) + ', Mindanao ' + f0(r.min),
-      tip: (d) => isNow() ? [[null, document.documentElement.classList.contains('no-market') ? 'Highest expected demand' : 'Estimated demand', f0(d.mw) + ' MW']] : [[null, 'Demand', f0(d.mw) + ' MW'], [null, 'Own generation', f0(d.gen) + ' MW'], [null, 'Left unserved', f0(d.cut) + ' MW']]});
+      tip: (d) => isNow() ? [[null, 'Estimated demand', f0(d.mw) + ' MW']] : [[null, 'Demand', f0(d.mw) + ' MW'], [null, 'Own generation', f0(d.gen) + ' MW'], [null, 'Left unserved', f0(d.cut) + ' MW']]});
 });
 
 dash.draw('alertbars', (el) => {
