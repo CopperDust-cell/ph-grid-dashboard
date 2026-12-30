@@ -21,6 +21,20 @@
     "link": "https://prod-cms.doe.gov.ph/documents/d/guest/annex-2_installed-and-dependable-capacity-per-grid-and-per-technology-2003-2025-pdf"
   },
   {
+    "id": "day_fit",
+    "file": "day_fit.json",
+    "title": "Fit and test of the hourly pattern",
+    "description": "The usual evening high divided by the afternoon high, from the same NGCP file, and the average error when a pattern from 2023 and 2024 was tested on 2025.",
+    "link": "https://www.ngcp.ph/Attachment-Uploads/operations/Hourly%20Demand%20per%20Grid.xlsx"
+  },
+  {
+    "id": "day_pattern",
+    "file": "day_pattern.json",
+    "title": "Usual hourly demand by month and kind of day",
+    "description": "Medians worked out from NGCP's Hourly Demand per Grid file, 2023 to 2025: demand at 00:00 to 24:00 as a share of the week's usual weekday afternoon high.",
+    "link": "https://www.ngcp.ph/Attachment-Uploads/operations/Hourly%20Demand%20per%20Grid.xlsx"
+  },
+  {
     "id": "doe_capacity",
     "file": "doe_capacity.json",
     "title": "DOE capacity by grid",
@@ -32,13 +46,6 @@
     "file": "doe_weeks.json",
     "title": "DOE weekly outlooks",
     "description": "Supply and demand by grid from DOE's weekly assessments. Add a row for each new week."
-  },
-  {
-    "id": "estfit",
-    "file": "market/estfit.json",
-    "title": "Test of the estimate",
-    "description": "How far the hourly method was from August dispatch schedules, and the usual evening-to-afternoon ratio.",
-    "optional": true
   },
   {
     "id": "generation",
@@ -157,13 +164,6 @@
     "title": "Monthly electricity sales, 2025",
     "description": "DOE 2025 Power Statistics: nationwide electricity sales and system losses in MWh. December sales weren't captured.",
     "link": "https://prod-cms.doe.gov.ph/documents/d/guest/annex-9_2025-monthly-electricity-sales-and-power-consumption-data-pdf"
-  },
-  {
-    "id": "shape",
-    "file": "market/shape.json",
-    "title": "Usual demand pattern",
-    "description": "Average 5-minute demand on weekdays, Saturdays and Sundays or holidays, June to August 2026, as a share of the weekday afternoon high.",
-    "optional": true
   },
   {
     "id": "sites",

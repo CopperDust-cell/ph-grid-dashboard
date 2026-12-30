@@ -1,0 +1,14 @@
+[
+{"month":1,"luz_ratio":0.9714,"vis_ratio":0.9913,"min_ratio":0.9965,"years":"2023 to 2025","test_year":2025,"days_tested":31,"avg_error_pct":2.39},
+{"month":2,"luz_ratio":0.9605,"vis_ratio":0.9757,"min_ratio":0.9808,"years":"2023 to 2025","test_year":2025,"days_tested":28,"avg_error_pct":2.13},
+{"month":3,"luz_ratio":0.9475,"vis_ratio":0.9621,"min_ratio":0.9617,"years":"2023 to 2025","test_year":2025,"days_tested":31,"avg_error_pct":3.0},
+{"month":4,"luz_ratio":0.9146,"vis_ratio":0.9424,"min_ratio":0.9513,"years":"2023 to 2025","test_year":2025,"days_tested":30,"avg_error_pct":3.15},
+{"month":5,"luz_ratio":0.9158,"vis_ratio":0.9365,"min_ratio":0.9335,"years":"2023 to 2025","test_year":2025,"days_tested":31,"avg_error_pct":2.54},
+{"month":6,"luz_ratio":0.9223,"vis_ratio":0.9446,"min_ratio":0.9446,"years":"2023 to 2025","test_year":2025,"days_tested":30,"avg_error_pct":3.08},
+{"month":7,"luz_ratio":0.9412,"vis_ratio":0.9478,"min_ratio":0.9481,"years":"2023 to 2025","test_year":2025,"days_tested":31,"avg_error_pct":2.97},
+{"month":8,"luz_ratio":0.939,"vis_ratio":0.954,"min_ratio":0.9692,"years":"2023 to 2025","test_year":2025,"days_tested":31,"avg_error_pct":3.42},
+{"month":9,"luz_ratio":0.9528,"vis_ratio":0.9688,"min_ratio":0.9745,"years":"2023 to 2025","test_year":2025,"days_tested":30,"avg_error_pct":2.5},
+{"month":10,"luz_ratio":0.9656,"vis_ratio":0.9874,"min_ratio":0.9739,"years":"2023 to 2025","test_year":2025,"days_tested":31,"avg_error_pct":2.74},
+{"month":11,"luz_ratio":0.9753,"vis_ratio":1.0072,"min_ratio":0.9902,"years":"2023 to 2025","test_year":2025,"days_tested":30,"avg_error_pct":4.17},
+{"month":12,"luz_ratio":0.9932,"vis_ratio":1.0161,"min_ratio":1.0054,"years":"2023 to 2025","test_year":2025,"days_tested":27,"avg_error_pct":3.0}
+]

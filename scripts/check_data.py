@@ -49,5 +49,13 @@ for status in ('committed', 'indicative'):
         if got > cap:
             problems.append(f'{status} {grid} sites add up to more than the list')
 
+pattern, fit = load('day_pattern.json'), load('day_fit.json')
+if len({(r['month'], r['daytype']) for r in pattern}) != 36 or {r['month'] for r in fit} != set(range(1, 13)):
+    problems.append('day_pattern.json needs 12 months of 3 kinds of day, and day_fit.json 12 months')
+for r in pattern:
+    if any(len(r[g]) != 25 or not all(0.4 < v < 1.15 for v in r[g]) for g in ('luz', 'vis', 'min')):
+        problems.append(f"day_pattern.json: odd values for month {r['month']}, {r['daytype']}")
+print(f"     hourly estimate: off by {sum(r['avg_error_pct'] * r['days_tested'] for r in fit) / sum(r['days_tested'] for r in fit):.1f}% on average in the test")
+
 print('\n'.join(['', 'Problems:'] + problems) if problems else '\nAll checks passed.')
 sys.exit(bool(problems))
