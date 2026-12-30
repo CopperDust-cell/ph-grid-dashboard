@@ -2,6 +2,7 @@
 
 Project rows:  name | type | company | town(s) | province | MW | target year | lat,lon (optional)
 Running rows:  name | type | operator | town | province | MW | lat,lon (optional, "=" keeps the position in stations_base.json)
+RUN_MORE rows: grid | name | type | operator | town | province | MW | lat,lon | source
 
 LC, VC, MC  committed projects in Luzon, Visayas and Mindanao
 LI, VI, MI  indicative projects in Luzon, Visayas and Mindanao
@@ -456,20 +457,145 @@ Lumban battery|Storage|SMGP BESS Power Inc.|Lumban|Laguna|57.1
 Magapit battery|Storage|SMGP BESS Power Inc.|Lal-lo|Cagayan|45.8|18.13,121.67
 Masinloc battery|Storage|Masinloc Power Co. Ltd.|Masinloc|Zambales|35|15.56,119.935
 Bay battery|Storage|AP Renewables Inc.|Bay|Laguna|31.3|14.16,121.27'''
-OPS={'Unified Leyte':'Energy Development Corporation','Therma Visayas':'Therma Visayas, Inc.','Panay Energy, Iloilo':'Panay Energy Development Corporation','Palinpinon':'Green Core Geothermal Inc.','Palm Concepcion':'Palm Concepcion Power Corporation','Cebu Energy, Toledo':'Cebu Energy Development Corporation','KEPCO SPC, Naga':'KEPCO SPC Power Corporation','Toledo Power':'Toledo Power Co.','Helios, Cadiz':'Helios Solar Energy Corp.','First Toledo':'First Toledo Solar Energy Corp.','SaCaSun, San Carlos':'San Carlos Sun Power Inc.','Islasol, La Carlota':'Negros Island Solar Power Inc.','Sepalco, Palo':'Sulu Electric Power and Light (Phils.), Inc.','San Lorenzo, Guimaras':'Guimaras Wind Corporation','Nabas':'PetroWind Energy Inc.','BISCOM, Negros':'Binalbagan-Isabela Sugar Company','First Farmers, Talisay':'First Farmers Holding Corporation','Azucarera de Bais':'Central Azucarera de Bais','Kabankalan':'SMGP BESS Power Inc.','Ormoc':'SMGP BESS Power Inc.',
-'Agus hydro complex':'National Power Corporation','GNPower Kauswagan':'GNPower Kauswagan Ltd. Co.','FDC Misamis':'FDC Misamis Power Corporation','Therma South, Davao':'Therma South Inc.','Pulangi IV':'National Power Corporation','STEAG, Misamis Oriental':'PSALM (government)','Balingasag':'Minergy Power Corporation','Digos':'Enfinity Philippines Renewable Resources Fourth, Inc.','Santos Solar, General Santos':'Astronergy Development Gensan Inc.','Kirahon':'Kirahon Solar Energy Corporation','Mt Apo':'Energy Development Corporation','Biotech Farms, Tantangan':'Biotech Farms, Inc.','Sibulan, Davao del Sur':'Hedcor Sibulan, Inc.','Malita':'Malita Power Inc.','Jasaan':'SMGP BESS Power Inc.'}
+# Smaller plants, and everything in Visayas and Mindanao. The extra last field is the source. Most rows are from a
+# public copy of DOE's 2024 list, kept only where they fit inside DOE's totals for 30 September 2026.
+RUN_MORE='''luz|UPPC, Calumpit|Coal|United Pulp and Paper Co., Inc.|Calumpit|Bulacan|30|14.899,120.774|DOE list, 2024
+luz|Caliraya|Hydro|PSALM (government)|Lumban|Laguna|39.1|14.299,121.47|DOE list, 2024
+luz|Botocan|Hydro|PSALM (government)|Majayjay|Laguna|22.8|14.056,121.485|DOE list, 2024
+luz|La Trinidad|Hydro|Hedcor, Inc.|La Trinidad|Benguet|20.4|16.48,120.577|DOE list, 2024
+luz|Angat auxiliary units|Hydro|Angat Hydropower Corporation|Norzagaray|Bulacan|18|14.9,121.155|DOE list, 2024
+luz|Sabangan|Hydro|Hedcor, Inc.|Sabangan|Mountain Province|15|16.929,120.92|DOE list, 2024
+luz|Maibarara|Geothermal|Maibarara Geothermal Inc.|Santo Tomas|Batangas|32|14.138,121.165|DOE list, 2024
+luz|MakBan binary|Geothermal|AP Renewables Inc.|Bay|Laguna|15.7|14.105,121.21|DOE list, 2024
+luz|Isabela Biomass, Alicia|Biomass|Isabela Biomass Energy Corporation|Alicia|Isabela|20|16.839,121.734|DOE list, 2024
+luz|Green Future, San Mariano|Biomass|Green Future Innovation Inc.|San Mariano|Isabela|19.8|16.987,121.995|DOE list, 2024
+luz|Cagayan Biomass, Burgos|Biomass|Cagayan Biomass Energy Corporation|Burgos|Isabela|15|17.069,121.761|DOE list, 2024
+luz|Bataan 2020, Samal|Biomass|Bataan 2020 Power Ventures Inc.|Samal|Bataan|12.5|14.767,120.496|DOE list, 2024
+luz|Grass Gold, Llanera|Biomass|Grass Gold Renewable Energy Corporation|Llanera|Nueva Ecija|12|15.7,121.013|DOE list, 2024
+luz|Green Innovations, Talavera|Biomass|Green Innovations for Tomorrow Corporation|Talavera|Nueva Ecija|12|15.694,120.899|DOE list, 2024
+luz|San Jose City I Power|Biomass|San Jose City I Power Corporation|San Jose City|Nueva Ecija|24|15.779,120.997|DOE list, 2024
+luz|Cleangreen, Orani|Biomass|Cleangreen Energy Corporation|Orani|Bataan|12|14.784,120.466|DOE list, 2024
+luz|Hypergreen, Bocaue|Biomass|Hypergreen Energy Corporation|Bocaue|Bulacan|12|14.809,120.918|DOE list, 2024
+luz|Raslag Solar|Solar|Raslag Corp.|Mexico and Magalang|Pampanga|41.1|15.165,120.63|DOE list, 2024
+luz|Clark Solar|Solar|Citicore Renewable Energy Corporation|Mabalacat|Pampanga|22.3|15.282,120.549|DOE list, 2024
+luz|Mariveles Solar|Solar|Citicore Solar Bataan, Inc.|Mariveles|Bataan|18|14.451,120.536|DOE list, 2024
+luz|Tagalag Solar|Solar|Ecopark Energy of Valenzuela Corporation|Valenzuela City|Metro Manila|16|14.724,120.938|DOE list, 2024
+luz|Bulacan III Solar|Solar|Citicore Solar Bulacan, Inc.|San Ildefonso|Bulacan|15|15.006,121.03|DOE list, 2024
+luz|YH Green, Hermosa|Solar|YH Green Energy Incorporated|Hermosa|Bataan|14.5|14.832,120.449|DOE list, 2024
+luz|Cabanatuan Solar|Solar|First Cabanatuan Renewable Ventures, Inc.|Cabanatuan City|Nueva Ecija|10.3|15.497,120.991|DOE list, 2024
+vis|Therma Visayas|Coal|Therma Visayas, Inc.|Toledo City|Cebu|338|10.351,123.602|DOE list, 2024
+vis|Panay Energy, Iloilo|Coal|Panay Energy Development Corporation|Iloilo City|Iloilo|317.4|10.725,122.595|DOE list, 2024
+vis|Cebu Energy, Toledo|Coal|Cebu Energy Development Corporation|Toledo City|Cebu|251.1|10.387,123.641|DOE list, 2024
+vis|KEPCO SPC, Naga|Coal|KEPCO SPC Power Corporation|Naga City|Cebu|221|10.218,123.762|DOE list, 2024
+vis|Palm Concepcion|Coal|Palm Concepcion Power Corporation|Concepcion|Iloilo|135|11.188,123.121|DOE list, 2024
+vis|Toledo Power|Coal|Toledo Power Co.|Toledo City|Cebu|83.7|10.38,123.648|DOE list, 2024
+vis|Isabel diesel|Oil|Isabel Ancillary Services Co. Ltd.|Isabel|Leyte|86.3|10.897,124.444|DOE list, 2024
+vis|Cebu Private Power|Oil|Meridian Power Inc.|Cebu City|Cebu|70.6|10.29,123.898|DOE list, April 2026
+vis|Panay Diesel III, Dingle|Oil|SPC Island Power Corporation|Dingle|Iloilo|58.3|11.024,122.631|DOE list, 2024
+vis|Panay Diesel I, Dingle|Oil|SPC Island Power Corporation|Dingle|Iloilo|22.3|11.034,122.641|DOE list, 2024
+vis|East Asia Utilities|Oil|East Asia Utilities Corporation|Lapu-Lapu City|Cebu|49.6|10.334,123.986|DOE list, 2024
+vis|Therma Power Visayas|Oil|Therma Power Visayas, Inc.|Naga City|Cebu|44.6|10.208,123.752|DOE list, 2024
+vis|Carmen diesel, Toledo|Oil|Toledo Power Co.|Toledo City|Cebu|34.4|10.395,123.65|DOE list, April 2026
+vis|Power Barge 101|Oil|More Power Barge, Inc.|Iloilo City|Iloilo|32|10.698,122.59|DOE list, 2024
+vis|Power Barge 104|Oil|SPC Power Corporation|Ubay|Bohol|32|10.054,124.526|DOE list, 2024
+vis|Calumangan diesel|Oil|Central Negros Power Reliability, Inc.|Bago City|Negros Occidental|31|10.56,122.887|DOE list, 2024
+vis|Bohol diesel|Oil|SPC Island Power Corporation|Tagbilaran City|Bohol|22.1|9.646,123.875|DOE list, 2024
+vis|Calbayog bunker|Oil|GT-Energy Corp.|Calbayog City|Samar|11.2|12.056,124.644|DOE list, 2024
+vis|Enervantage, Panit-an|Oil|Enervantage Suppliers Co. Inc.|Panit-an|Capiz|11|11.469,122.758|DOE list, 2024
+vis|Unified Leyte|Geothermal|Energy Development Corporation|Kananga and Ormoc|Leyte|578|=|DOE total, September 2026, minus the other three
+vis|Tongonan I|Geothermal|Green Core Geothermal Inc.|Kananga|Leyte|123|11.162,124.637|DOE list, 2024
+vis|Palinpinon|Geothermal|Green Core Geothermal Inc.|Valencia|Negros Oriental|192.5|9.295,123.173|DOE list, 2024
+vis|Nasulo|Geothermal|Energy Development Corporation|Valencia|Negros Oriental|49.4|9.28,123.153|DOE list, 2024
+vis|Timbaban|Hydro|Oriental Energy and Power Generation Corporation|Madalag|Aklan|18.9|11.54,122.216|DOE list, April 2026
+vis|Tubig|Hydro|Taft Hydroenergy Corporation|Taft and Hinabangan|Samar|15.9|11.805,125.091|DOE list, 2024
+vis|Helios, Cadiz|Solar|Helios Solar Energy Corp.|Cadiz City|Negros Occidental|132.5|10.924,123.297|DOE list, 2024
+vis|First Toledo|Solar|Citicore Solar Cebu, Inc.|Toledo City|Cebu|60|10.415,123.674|DOE list, 2024
+vis|Sepalco, Palo|Solar|Sulu Electric Power and Light (Phils.), Inc.|Palo|Leyte|50|11.137,124.917|DOE list, 2024
+vis|Islasol III, Manapla|Solar|Negros Island Solar Power Inc.|Manapla|Negros Occidental|48|10.943,123.167|DOE list, 2024
+vis|Islasol II, La Carlota|Solar|Negros Island Solar Power Inc.|La Carlota City|Negros Occidental|32|10.444,122.932|DOE list, 2024
+vis|SaCaSun, San Carlos|Solar|San Carlos Sun Power Inc.|San Carlos City|Negros Occidental|46.8|10.505,123.415|DOE list, 2024
+vis|Sacasol I, San Carlos|Solar|San Carlos Solar Energy Inc.|San Carlos City|Negros Occidental|45|10.523,123.435|DOE list, 2024
+vis|Silay Solar|Solar|Citicore Solar Negros Occidental, Inc.|Silay City|Negros Occidental|25|10.806,122.993|DOE list, 2024
+vis|First Solar, Ormoc|Solar|First Solar Energy Corp.|Ormoc City|Leyte|24.5|11.07,124.62|DOE list, 2024
+vis|Monte Solar, Bais|Solar|Monte Solar Energy Inc.|Bais City|Negros Oriental|18|9.635,123.097|DOE list, 2024
+vis|San Lorenzo, Guimaras|Wind|Guimaras Wind Corporation|San Lorenzo|Guimaras|54|10.591,122.692|DOE list, 2024
+vis|Nabas|Wind|PetroWind Energy Inc.|Nabas|Aklan|50|11.88,121.986|DOE total, September 2026, minus San Lorenzo
+vis|BISCOM, Negros|Biomass|Binalbagan-Isabela Sugar Company|Binalbagan|Negros Occidental|48.5|10.2,122.867|DOE list, 2024
+vis|URC, Kabankalan|Biomass|Universal Robina Corporation|Kabankalan City|Negros Occidental|46|9.991,122.812|DOE list, 2024
+vis|Victorias Milling|Biomass|Victorias Milling Company Inc.|Victorias City|Negros Occidental|63|10.881,123.068|DOE list, 2024
+vis|Hawaiian Philippine, Silay|Biomass|Hawaiian-Philippine Company|Silay City|Negros Occidental|28|10.831,123.003|DOE list, 2024
+vis|South Negros Biopower|Biomass|South Negros Biopower, Inc.|La Carlota City|Negros Occidental|25|10.42,122.92|DOE list, 2024
+vis|North Negros Biopower|Biomass|North Negros Biopower, Inc.|Manapla|Negros Occidental|25|10.955,123.185|DOE list, 2024
+vis|First Farmers, Talisay|Biomass|First Farmers Holding Corporation|Talisay City|Negros Occidental|21.8|10.737,123.044|DOE list, 2024
+vis|Azucarera de Bais|Biomass|Central Azucarera de Bais|Bais City|Negros Oriental|20|9.539,123.1|DOE list, 2026
+vis|San Carlos Biopower|Biomass|San Carlos Biopower, Inc.|San Carlos City|Negros Occidental|20|10.495,123.405|DOE list, 2024
+vis|Central Azucarera de San Antonio|Biomass|Central Azucarera de San Antonio Inc.|Passi City|Iloilo|15|11.089,122.622|DOE list, 2024
+vis|Ormoc battery|Storage|SMGP BESS Power Inc.|Ormoc City|Leyte|47.4|11.09,124.644|DOE list, 2024
+vis|Kabankalan battery|Storage|SMCGP Philippines Energy Storage Co. Ltd.|Kabankalan City|Negros Occidental|34.7|10.019,122.848|DOE list, 2024
+vis|Toledo battery|Storage|SMGP BESS Power Inc.|Toledo City|Cebu|23.7|10.425,123.68|DOE list, 2024
+vis|Ubay battery|Storage|SMGP BESS Power Inc.|Ubay|Bohol|23.3|10.026,124.513|DOE list, 2024
+min|GNPower Kauswagan|Coal|GNPower Kauswagan Ltd. Co.|Kauswagan|Lanao del Norte|604|8.186,124.118|DOE list, 2024
+min|FDC Misamis|Coal|FDC Misamis Power Corporation|Villanueva|Misamis Oriental|405|8.561,124.748|DOE list, 2024
+min|Therma South, Davao|Coal|Therma South Inc.|Davao City and Santa Cruz|Davao del Sur|300|6.965,125.479|DOE list, 2024
+min|Malita|Coal|Malita Power Inc.|Malita|Davao Occidental|300|=|DOE total, September 2026, minus the others
+min|Sarangani Energy, Maasim|Coal|Sarangani Energy Corporation|Maasim|Sarangani|237|5.868,125.08|DOE list, 2024
+min|Mindanao Coal, Villanueva|Coal|PSALM (government)|Villanueva|Misamis Oriental|232|8.572,124.758|DOE list, 2024
+min|Balingasag|Coal|Minergy Power Corporation|Balingasag|Misamis Oriental|165|8.766,124.768|DOE list, 2024
+min|PSPE, Iligan|Coal|Powersource Philippines Energy Inc.|Iligan City|Lanao del Norte|25|8.285,124.265|DOE list, 2024
+min|Mapalad, Iligan|Oil|Mapalad Power Corporation|Iligan City|Lanao del Norte|114.4|8.328,124.255|DOE list, 2024
+min|Western Mindanao Power|Oil|Western Mindanao Power Corporation|Zamboanga City|Zamboanga|112|7.082,122.214|DOE list, 2024
+min|Therma Marine 1, Maco|Oil|Therma Marine Inc.|Maco|Davao de Oro|100|7.35,125.853|DOE list, 2024
+min|Therma Marine 2, Nasipit|Oil|Therma Marine Inc.|Nasipit|Agusan del Norte|100|8.98,125.34|DOE list, 2024
+min|Southern Philippines Power|Oil|Southern Philippines Power Corp.|Alabel|Sarangani|61.7|6.13,125.26|DOE list, 2024
+min|Philippine Sinter|Oil|Philippine Sinter Corporation|Villanueva|Misamis Oriental|34.9|8.58,124.775|DOE list, 2024
+min|Minergy diesel, Tablon|Oil|Mindanao Energy Systems, Inc.|Cagayan de Oro City|Misamis Oriental|46.3|8.477,124.725|DOE list, 2024
+min|Peak Power Soccsargen|Oil|Peak Power Soccsargen, Inc.|General Santos City|South Cotabato|34.8|6.132,125.143|DOE list, 2024
+min|King Energy, Jimenez|Oil|King Energy Generation Inc.|Jimenez|Misamis Occidental|16.2|8.323,123.763|DOE list, 2024
+min|Zamcelco diesel|Oil|Zamboanga City Electric Cooperative, Inc.|Zamboanga City|Zamboanga|16|6.937,122.093|DOE list, 2024
+min|King Energy, Panaon|Oil|King Energy Generation Inc.|Panaon|Misamis Occidental|15.7|8.372,123.832|DOE list, 2024
+min|Mapalad Energy, Iligan|Oil|Mapalad Energy Generation Corp.|Iligan City|Lanao del Norte|15|8.237,124.247|DOE list, 2024
+min|Supreme Power, Koronadal|Oil|Supreme Power Corporation|Koronadal City|South Cotabato|11.9|6.572,124.789|DOE list, 2024
+min|Mati bunker|Oil|Supreme Power Corporation|Mati City|Davao Oriental|11|7.012,126.155|DOE list, 2024
+min|Nickel Asia, Surigao|Oil|Nickel Asia Corporation|Surigao City|Surigao del Norte|10.9|9.77,125.483|DOE list, 2024
+min|King Energy, Gingoog|Oil|King Energy Generation Inc.|Gingoog City|Misamis Oriental|10.6|8.871,125.046|DOE list, 2024
+min|Pacerm-1, El Salvador|Oil|PACERM-1 Energy Corporation|El Salvador City|Misamis Oriental|10.5|8.566,124.515|DOE list, 2024
+min|Peak Power Bukidnon|Oil|Peak Power Bukidnon, Inc.|Manolo Fortich|Bukidnon|10.4|8.416,124.821|DOE list, 2024
+min|Pulangi IV|Hydro|PSALM (government)|Maramag|Bukidnon|255|7.787,125.024|DOE list, 2024
+min|Agus 6|Hydro|PSALM (government)|Iligan City|Lanao del Norte|219|8.185,124.193|DOE list, 2024
+min|Agus 2|Hydro|PSALM (government)|Saguiaran|Lanao del Sur|180|8.05,124.273|DOE list, 2024
+min|Agus 4|Hydro|PSALM (government)|Balo-i|Lanao del Norte|158.1|8.135,124.203|DOE list, 2024
+min|Agus 1|Hydro|PSALM (government)|Marawi City|Lanao del Sur|80.5|8.004,124.286|DOE list, 2024
+min|Agus 5|Hydro|PSALM (government)|Iligan City|Lanao del Norte|55|8.17,124.205|DOE list, 2024
+min|Agus 7|Hydro|PSALM (government)|Iligan City|Lanao del Norte|54|8.2,124.185|DOE list, 2024
+min|Manolo Fortich|Hydro|Hedcor Bukidnon, Inc.|Manolo Fortich|Bukidnon|73.3|8.425,124.95|DOE list, 2024
+min|Sibulan, Davao del Sur|Hydro|Hedcor Sibulan, Inc.|Santa Cruz|Davao del Sur|42.6|6.952,125.406|DOE list, 2024
+min|Lake Mainit|Hydro|Agusan Power Corporation|Jabonga|Agusan del Norte|24.9|9.349,125.485|DOE list, 2024
+min|Mt Apo|Geothermal|Energy Development Corporation|Kidapawan City|Cotabato|112.2|7.013,125.22|DOE list, 2024
+min|Digos|Solar|Alterpower Digos Solar, Inc.|Digos City|Davao del Sur|28.6|6.771,125.285|DOE list, 2024
+min|Santos Solar, General Santos|Solar|Astronergy Development Gensan Inc.|General Santos City|South Cotabato|25|=|DOE list, 2026
+min|Kirahon|Solar|Kirahon Solar Energy Corporation|Villanueva|Misamis Oriental|12.5|8.556,124.787|DOE list, 2024
+min|Kibawe Solar|Solar|Asian Greenergy Corporation|Kibawe|Bukidnon|10.5|7.561,124.971|DOE list, 2024
+min|Crystal Sugar, Maramag|Biomass|Crystal Sugar Company, Inc.|Maramag|Bukidnon|35.9|7.764,125.024|DOE list, 2024
+min|Lamsan, Sultan Kudarat|Biomass|Lamsan Power Corporation|Sultan Kudarat|Maguindanao del Norte|15|7.276,124.302|DOE list, 2024
+min|Biotech Farms, Banga|Biomass|Biotech Farms, Inc.|Banga|South Cotabato|12.4|6.461,124.802|DOE list, 2024
+min|Biotech Farms, Tantangan|Biomass|Biotech Farms, Inc.|Tantangan|South Cotabato|6|6.58,124.754|DOE list, 2024
+min|Therma Marine battery, Maco|Storage|Therma Marine Inc.|Maco|Davao de Oro|49|7.34,125.843|DOE list, 2024
+min|Maco battery|Storage|SMGP BESS Power Inc.|Maco|Davao de Oro|24.3|7.402,125.852|DOE list, 2024
+min|Malita battery|Storage|SMGP BESS Power Inc.|Malita|Davao Occidental|22.8|6.393,125.618|DOE list, 2024
+min|Jasaan battery|Storage|SMGP BESS Power Inc.|Jasaan|Misamis Oriental|22.8|8.603,124.767|DOE list, 2024'''
 GROUPS={
-'San Miguel':['Masinloc Power','Limay Power','Mariveles Power Generation','Sual Power','South Premiere','Excellent Energy','SMGP BESS','SMC Global Light','Strategic Power Dev','Malita Power','Angat Hydropower','Petron '],
+'San Miguel':['Masinloc Power','Limay Power','Mariveles Power Generation','Sual Power','South Premiere','Excellent Energy','SMGP BESS','SMCGP Philippines','SMC Global Light','Strategic Power Dev','Malita Power','Angat Hydropower','Petron '],
 'Aboitiz Power':['GNPower Dinginin','GNPower Mariveles','Therma ','AP Renewable','SN Aboitiz','Luzon Hydro Corp','PV Sinag','Cleanergy','Hedcor','San Carlos Sun Power','South Premiere','Excellent Energy'],
 'Meralco PowerGen':['St. Raphael','San Buenaventura','Panay Energy','Toledo Power','Cebu Energy Dev','Atimonan One','Terra Solar','PH Renewables','PowerSource First','Nuevo Solar','Solar Philippines Tarlac','South Premiere','Excellent Energy'],
 'First Gen and EDC':['=Energy Development Corporation','Green Core','Bac-Man','EDC Burgos','First Gen','Fresh River','Prime CoreGen'],
 'Prime Infra':['Prime CoreGen','Prime Solar','Olympia Violago','Ahunan','First Gen EcoPower'],
 'ACEN':['AC Energy','SolarAce','Giga Ace','GigaWind','GIGASOL','Gigasol','Ingrid','North Luzon Renewable','North Wind Power','Santa Cruz Solar','Greencore','AC Laguna','AC Subic','Bayog Wind','Guimaras Wind Corp','Negros Island Solar','Amihan Renewable'],
 'Citicore':['Citicore','Greencore'],
-'Semirara (DMCI)':['SEM-Calaca','Southwest Luzon Power','St. Raphael'],
+'DMCI and Semirara':['DMCI','SEM-Calaca','Southwest Luzon Power','St. Raphael'],
+'Alsons Power':['Sarangani Energy','Western Mindanao Power','Southern Philippines Power','Mapalad Power'],
 'Filinvest':['FDC Misamis'],
 'Copenhagen Infrastructure Partners':['CI NMF','CI San Jose'],
-'PetroGreen':['PetroSolar','PetroWind','BuhaWind'],
+'PetroGreen':['PetroSolar','Maibarara Geothermal','PetroWind','BuhaWind'],
 'Envision Energy':['Envision'],
 'Solar Philippines':['Solar Philippines Visayas','Solar Philippines Calatagan'],
 'Government (NPC, PSALM)':['National Power Corp','PSALM'],
