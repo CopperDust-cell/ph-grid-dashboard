@@ -1,0 +1,5 @@
+[
+{"grid": "luz", "installed_mw": 598.051, "dependable_mw": 492.339},
+{"grid": "vis", "installed_mw": 80.399, "dependable_mw": 69.11},
+{"grid": "min", "installed_mw": 121.504, "dependable_mw": 80.865}
+]

@@ -1,0 +1,19 @@
+[
+{"island": "Masbate", "grid": "luz", "note": "The coal plant is one of only two on DOE’s off-grid list. DMCI’s website gives it 61.9 MW on the island in all."},
+{"island": "Palawan", "grid": "luz", "note": "DOE, June 2026: the mainland had 89.7 MW it could count on, against demand of 61.7 MW. DMCI plans a second 15 MW coal unit in Narra."},
+{"island": "Busuanga and Coron", "grid": "luz", "note": ""},
+{"island": "Mindoro", "grid": "luz", "note": "DOE, June 2026: Oriental Mindoro had 76.2 MW against demand of 64.4 MW. Occidental Mindoro had 36 MW contracted against a peak of 26.5 MW."},
+{"island": "Catanduanes", "grid": "luz", "note": "DOE said in June 2026 that a new supplier was serving every town. Its plants aren’t in the figures here."},
+{"island": "Marinduque", "grid": "luz", "note": ""},
+{"island": "Romblon, Tablas and Sibuyan", "grid": "luz", "note": ""},
+{"island": "Batanes", "grid": "luz", "note": ""},
+{"island": "Polillo", "grid": "luz", "note": ""},
+{"island": "Siquijor", "grid": "vis", "note": ""},
+{"island": "Camotes", "grid": "vis", "note": ""},
+{"island": "Semirara and Caluya", "grid": "vis", "note": ""},
+{"island": "Maripipi", "grid": "vis", "note": ""},
+{"island": "Basilan", "grid": "min", "note": ""},
+{"island": "Sulu", "grid": "min", "note": ""},
+{"island": "Tawi-Tawi", "grid": "min", "note": ""},
+{"island": "Zamboanga islands", "grid": "min", "note": ""}
+]
