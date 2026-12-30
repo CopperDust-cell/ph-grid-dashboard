@@ -1,0 +1,731 @@
+[
+ {
+  "name": "GNPower Dinginin",
+  "fuel": "Coal",
+  "mw": 1450,
+  "lat": 14.44,
+  "lon": 120.53,
+  "source": "DOE list of existing plants, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "Excellent Energy",
+  "fuel": "Natural gas",
+  "mw": 1320,
+  "lat": 13.64,
+  "lon": 121.05,
+  "source": "DOE 2025 rise in gas capacity",
+  "grid": "luz"
+ },
+ {
+  "name": "Ilijan",
+  "fuel": "Natural gas",
+  "mw": 1271,
+  "lat": 13.622,
+  "lon": 121.0795,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Sual",
+  "fuel": "Coal",
+  "mw": 1218,
+  "lat": 16.1243,
+  "lon": 120.1012,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Pagbilao",
+  "fuel": "Coal",
+  "mw": 1154,
+  "lat": 13.8932,
+  "lon": 121.745,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Santa Rita",
+  "fuel": "Natural gas",
+  "mw": 1060,
+  "lat": 13.7703,
+  "lon": 121.035,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Masinloc, units 1 to 3",
+  "fuel": "Coal",
+  "mw": 1026,
+  "lat": 15.5645,
+  "lon": 119.9233,
+  "source": "DOE list of existing plants, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "Kalayaan pumped storage",
+  "fuel": "Hydro",
+  "mw": 739,
+  "lat": 14.3168,
+  "lon": 121.4739,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Agus hydro complex",
+  "fuel": "Hydro",
+  "mw": 727,
+  "lat": 8.13,
+  "lon": 124.22,
+  "source": "WRI database, 2021",
+  "grid": "min"
+ },
+ {
+  "name": "Limay combined cycle",
+  "fuel": "Oil",
+  "mw": 620,
+  "lat": 14.5434,
+  "lon": 120.5987,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Unified Leyte",
+  "fuel": "Geothermal",
+  "mw": 610,
+  "lat": 11.1308,
+  "lon": 124.6553,
+  "source": "WRI database, 2021",
+  "grid": "vis"
+ },
+ {
+  "name": "GNPower Kauswagan",
+  "fuel": "Coal",
+  "mw": 604,
+  "lat": 8.19,
+  "lon": 124.09,
+  "source": "DOE list of existing plants, 2026",
+  "grid": "min"
+ },
+ {
+  "name": "GNPower Mariveles",
+  "fuel": "Coal",
+  "mw": 600,
+  "lat": 14.4252,
+  "lon": 120.537,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "San Lorenzo",
+  "fuel": "Natural gas",
+  "mw": 530,
+  "lat": 13.7717,
+  "lon": 121.035,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "San Gabriel",
+  "fuel": "Natural gas",
+  "mw": 450,
+  "lat": 13.7769,
+  "lon": 121.0261,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "MakBan",
+  "fuel": "Geothermal",
+  "mw": 443,
+  "lat": 14.0881,
+  "lon": 121.2264,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Quezon Power, Mauban",
+  "fuel": "Coal",
+  "mw": 440,
+  "lat": 14.2296,
+  "lon": 121.7558,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "San Roque",
+  "fuel": "Hydro",
+  "mw": 411,
+  "lat": 16.1462,
+  "lon": 120.6837,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "FDC Misamis",
+  "fuel": "Coal",
+  "mw": 405,
+  "lat": 8.5601,
+  "lon": 124.7465,
+  "source": "DOE list of existing plants, 2026",
+  "grid": "min"
+ },
+ {
+  "name": "Magat",
+  "fuel": "Hydro",
+  "mw": 360,
+  "lat": 16.8293,
+  "lon": 121.4537,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Malaya",
+  "fuel": "Oil",
+  "mw": 350,
+  "lat": 14.3959,
+  "lon": 121.3337,
+  "source": "DOE list of existing plants, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "Therma Visayas",
+  "fuel": "Coal",
+  "mw": 338,
+  "lat": 10.35,
+  "lon": 123.61,
+  "source": "DOE list of existing plants, 2026",
+  "grid": "vis"
+ },
+ {
+  "name": "Panay Energy, Iloilo",
+  "fuel": "Coal",
+  "mw": 314,
+  "lat": 10.7235,
+  "lon": 122.5961,
+  "source": "WRI database, 2021",
+  "grid": "vis"
+ },
+ {
+  "name": "Limay",
+  "fuel": "Coal",
+  "mw": 300,
+  "lat": 14.5204,
+  "lon": 120.6027,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Therma South, Davao",
+  "fuel": "Coal",
+  "mw": 300,
+  "lat": 6.9644,
+  "lon": 125.4797,
+  "source": "WRI database, 2021",
+  "grid": "min"
+ },
+ {
+  "name": "Malita",
+  "fuel": "Coal",
+  "mw": 300,
+  "lat": 6.3943,
+  "lon": 125.6173,
+  "source": "WRI database, 2021",
+  "grid": "min"
+ },
+ {
+  "name": "SLTEC, Batangas",
+  "fuel": "Coal",
+  "mw": 270,
+  "lat": 13.9328,
+  "lon": 120.7909,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Pulangi IV",
+  "fuel": "Hydro",
+  "mw": 255,
+  "lat": 7.7156,
+  "lon": 125.0236,
+  "source": "WRI database, 2021",
+  "grid": "min"
+ },
+ {
+  "name": "Angat",
+  "fuel": "Hydro",
+  "mw": 246,
+  "lat": 14.9098,
+  "lon": 121.1603,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Bauang",
+  "fuel": "Oil",
+  "mw": 235,
+  "lat": 16.4907,
+  "lon": 120.3261,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Tiwi",
+  "fuel": "Geothermal",
+  "mw": 234,
+  "lat": 13.4655,
+  "lon": 123.6486,
+  "source": "DOE list of existing plants, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "STEAG, Misamis Oriental",
+  "fuel": "Coal",
+  "mw": 232,
+  "lat": 8.5725,
+  "lon": 124.7573,
+  "source": "DOE list of existing plants, 2026",
+  "grid": "min"
+ },
+ {
+  "name": "Palinpinon",
+  "fuel": "Geothermal",
+  "mw": 193,
+  "lat": 9.3031,
+  "lon": 123.2141,
+  "source": "WRI database, 2021",
+  "grid": "vis"
+ },
+ {
+  "name": "Balingasag",
+  "fuel": "Coal",
+  "mw": 165,
+  "lat": 8.7662,
+  "lon": 124.7685,
+  "source": "WRI database, 2021",
+  "grid": "min"
+ },
+ {
+  "name": "Casecnan",
+  "fuel": "Hydro",
+  "mw": 165,
+  "lat": 15.8462,
+  "lon": 121.1998,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Palm Concepcion",
+  "fuel": "Coal",
+  "mw": 135,
+  "lat": 11.1872,
+  "lon": 123.121,
+  "source": "WRI database, 2021",
+  "grid": "vis"
+ },
+ {
+  "name": "Pantabangan",
+  "fuel": "Hydro",
+  "mw": 132,
+  "lat": 15.8107,
+  "lon": 121.109,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Binga",
+  "fuel": "Hydro",
+  "mw": 132,
+  "lat": 16.3944,
+  "lon": 120.729,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "BacMan",
+  "fuel": "Geothermal",
+  "mw": 130,
+  "lat": 13.0547,
+  "lon": 123.9678,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Calaca",
+  "fuel": "Coal",
+  "mw": 900,
+  "lat": 13.9303,
+  "lon": 120.7886,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Cebu Energy, Toledo",
+  "fuel": "Coal",
+  "mw": 251,
+  "lat": 10.385,
+  "lon": 123.645,
+  "source": "DOE list, 2026",
+  "grid": "vis"
+ },
+ {
+  "name": "KEPCO SPC, Naga",
+  "fuel": "Coal",
+  "mw": 221,
+  "lat": 10.2175,
+  "lon": 123.7606,
+  "source": "DOE list, 2026",
+  "grid": "vis"
+ },
+ {
+  "name": "Toledo Power",
+  "fuel": "Coal",
+  "mw": 84,
+  "lat": 10.4,
+  "lon": 123.655,
+  "source": "DOE list, 2026",
+  "grid": "vis"
+ },
+ {
+  "name": "Helios, Cadiz",
+  "fuel": "Solar",
+  "mw": 133,
+  "lat": 10.92,
+  "lon": 123.31,
+  "source": "WRI database, 2021",
+  "grid": "vis"
+ },
+ {
+  "name": "San Marcelino",
+  "fuel": "Solar",
+  "mw": 385,
+  "lat": 14.98,
+  "lon": 120.17,
+  "source": "DOE list, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "Cayanga-Bugallon",
+  "fuel": "Solar",
+  "mw": 95,
+  "lat": 16.02,
+  "lon": 120.12,
+  "source": "DOE list, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "Terra Solar, first phase",
+  "fuel": "Solar",
+  "mw": 250,
+  "lat": 15.29,
+  "lon": 121.02,
+  "source": "DOE project list, May 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "Concepcion, Tarlac",
+  "fuel": "Solar",
+  "mw": 100,
+  "lat": 15.335,
+  "lon": 120.695,
+  "source": "DOE list, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "Calatagan",
+  "fuel": "Solar",
+  "mw": 63,
+  "lat": 13.9155,
+  "lon": 120.6498,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "First Toledo",
+  "fuel": "Solar",
+  "mw": 60,
+  "lat": 10.4152,
+  "lon": 123.6789,
+  "source": "WRI database, 2021",
+  "grid": "vis"
+ },
+ {
+  "name": "SaCaSun, San Carlos",
+  "fuel": "Solar",
+  "mw": 59,
+  "lat": 10.5116,
+  "lon": 123.4351,
+  "source": "WRI database, 2021",
+  "grid": "vis"
+ },
+ {
+  "name": "Petrosolar, Tarlac",
+  "fuel": "Solar",
+  "mw": 50,
+  "lat": 15.4467,
+  "lon": 120.618,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Islasol, La Carlota",
+  "fuel": "Solar",
+  "mw": 80,
+  "lat": 10.4249,
+  "lon": 122.9282,
+  "source": "WRI database, 2021",
+  "grid": "vis"
+ },
+ {
+  "name": "Sepalco, Palo",
+  "fuel": "Solar",
+  "mw": 45,
+  "lat": 11.121,
+  "lon": 124.9723,
+  "source": "WRI database, 2021",
+  "grid": "vis"
+ },
+ {
+  "name": "Digos",
+  "fuel": "Solar",
+  "mw": 29,
+  "lat": 6.7718,
+  "lon": 125.2853,
+  "source": "WRI database, 2021",
+  "grid": "min"
+ },
+ {
+  "name": "Santos Solar, General Santos",
+  "fuel": "Solar",
+  "mw": 25,
+  "lat": 6.05,
+  "lon": 125.1,
+  "source": "DOE list, 2026",
+  "grid": "min"
+ },
+ {
+  "name": "Kirahon",
+  "fuel": "Solar",
+  "mw": 13,
+  "lat": 8.556,
+  "lon": 124.787,
+  "source": "WRI database, 2021",
+  "grid": "min"
+ },
+ {
+  "name": "Burgos",
+  "fuel": "Wind",
+  "mw": 150,
+  "lat": 18.52,
+  "lon": 120.64,
+  "source": "DOE list, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "Caparispisan",
+  "fuel": "Wind",
+  "mw": 81,
+  "lat": 18.6,
+  "lon": 120.79,
+  "source": "DOE list, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "Bangui Bay",
+  "fuel": "Wind",
+  "mw": 52,
+  "lat": 18.5658,
+  "lon": 120.7275,
+  "source": "DOE list, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "Pililla",
+  "fuel": "Wind",
+  "mw": 54,
+  "lat": 14.47,
+  "lon": 121.36,
+  "source": "DOE totals, 2025 and 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "San Lorenzo, Guimaras",
+  "fuel": "Wind",
+  "mw": 54,
+  "lat": 10.6,
+  "lon": 122.69,
+  "source": "DOE totals, 2025 and 2026",
+  "grid": "vis"
+ },
+ {
+  "name": "Nabas",
+  "fuel": "Wind",
+  "mw": 36,
+  "lat": 11.9,
+  "lon": 122.05,
+  "source": "DOE list, 2026",
+  "grid": "vis"
+ },
+ {
+  "name": "Mt Apo",
+  "fuel": "Geothermal",
+  "mw": 109,
+  "lat": 7.0083,
+  "lon": 125.0894,
+  "source": "DOE list, 2026",
+  "grid": "min"
+ },
+ {
+  "name": "Tanawon",
+  "fuel": "Geothermal",
+  "mw": 22,
+  "lat": 13.03,
+  "lon": 124.0,
+  "source": "DOE list, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "BISCOM, Negros",
+  "fuel": "Biomass",
+  "mw": 49,
+  "lat": 10.19,
+  "lon": 122.86,
+  "source": "DOE list, 2026",
+  "grid": "vis"
+ },
+ {
+  "name": "First Farmers, Talisay",
+  "fuel": "Biomass",
+  "mw": 22,
+  "lat": 10.74,
+  "lon": 122.98,
+  "source": "DOE list, 2026",
+  "grid": "vis"
+ },
+ {
+  "name": "Azucarera de Bais",
+  "fuel": "Biomass",
+  "mw": 20,
+  "lat": 9.6,
+  "lon": 123.12,
+  "source": "DOE list, 2026",
+  "grid": "vis"
+ },
+ {
+  "name": "Biotech Farms, Tantangan",
+  "fuel": "Biomass",
+  "mw": 6,
+  "lat": 6.61,
+  "lon": 124.75,
+  "source": "DOE list, 2026",
+  "grid": "min"
+ },
+ {
+  "name": "Ambuklao",
+  "fuel": "Hydro",
+  "mw": 105,
+  "lat": 16.4588,
+  "lon": 120.7452,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Bakun",
+  "fuel": "Hydro",
+  "mw": 70,
+  "lat": 16.8861,
+  "lon": 120.5304,
+  "source": "WRI database, 2021",
+  "grid": "luz"
+ },
+ {
+  "name": "Sibulan, Davao del Sur",
+  "fuel": "Hydro",
+  "mw": 43,
+  "lat": 6.95,
+  "lon": 125.42,
+  "source": "DOE list, 2026",
+  "grid": "min"
+ },
+ {
+  "name": "Masinloc",
+  "fuel": "Storage",
+  "mw": 35,
+  "lat": 15.56,
+  "lon": 119.935,
+  "source": "DOE list, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "Lamao, Bataan",
+  "fuel": "Storage",
+  "mw": 66,
+  "lat": 14.52,
+  "lon": 120.61,
+  "source": "DOE list, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "Limay, Bataan",
+  "fuel": "Storage",
+  "mw": 48,
+  "lat": 14.55,
+  "lon": 120.595,
+  "source": "DOE list, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "Concepcion, Tarlac",
+  "fuel": "Storage",
+  "mw": 72,
+  "lat": 15.325,
+  "lon": 120.66,
+  "source": "DOE list, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "Bay, Laguna",
+  "fuel": "Storage",
+  "mw": 31,
+  "lat": 14.16,
+  "lon": 121.27,
+  "source": "DOE list, 2026",
+  "grid": "luz"
+ },
+ {
+  "name": "Kabankalan",
+  "fuel": "Storage",
+  "mw": 34,
+  "lat": 9.98,
+  "lon": 122.82,
+  "source": "DOE list, 2026",
+  "grid": "vis"
+ },
+ {
+  "name": "Ormoc",
+  "fuel": "Storage",
+  "mw": 40,
+  "lat": 11.05,
+  "lon": 124.62,
+  "source": "DOE list, 2026",
+  "grid": "vis"
+ },
+ {
+  "name": "Malita",
+  "fuel": "Storage",
+  "mw": 23,
+  "lat": 6.4,
+  "lon": 125.61,
+  "source": "DOE list, 2026",
+  "grid": "min"
+ },
+ {
+  "name": "Jasaan",
+  "fuel": "Storage",
+  "mw": 24,
+  "lat": 8.65,
+  "lon": 124.75,
+  "source": "DOE list, 2026",
+  "grid": "min"
+ }
+]
