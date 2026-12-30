@@ -84,6 +84,7 @@
         <p class="wl-say" data-view="now">Worked out from DOE’s outlook for <b data-draw="n-week" data-source="week">—</b> and NGCP’s hourly demand on <b data-draw="n-type">—</b>, <span data-draw="n-years" data-source="fit_year">—</span>. It could be off by 5 to 10%.</p>
         <p class="wl-say" data-say="in" hidden>Visayas was scheduled to bring in <b data-draw="r-visin" data-source="rtd">—</b> MW from its neighbours, <b data-draw="r-vispct" data-source="rtd">—</b> of its demand.</p>
         <p class="wl-say" data-say="out" hidden>Visayas was scheduled to send a net <b data-draw="r-visout" data-source="rtd">—</b> MW to its neighbours.</p>
+        <p class="wl-cap pg-src" style="margin-left:0">Spot price: IEMOP, as reported by <a href="https://context.ph/2026/12/16/lower-power-market-proces-in-november-maybease-december-electricity-bills/" target="_blank" rel="noopener">Context.ph</a>.</p>
       </section>
 
       <section class="pg-card" id="energy">
@@ -284,6 +285,7 @@
   <section id="november">
     <h2 class="pg-h2">Whole system, November 2026</h2>
     <p class="pg-sub">Averages for the market month that ended 25 November, compared with October. Supply is capacity offered to the market, not power generated.</p>
+    <p class="wl-cap pg-src" style="margin-left:0">Source: IEMOP, as reported by <a href="https://context.ph/2026/12/16/lower-power-market-proces-in-november-maybease-december-electricity-bills/" target="_blank" rel="noopener">Context.ph</a> on 16 December 2026.</p>
     <div class="pg-kpis" style="margin-top:var(--ui-gap-md)">
       <div class="pg-card" id="kpi-demand">
         <div class="pg-lab">Average demand</div>
@@ -311,6 +313,7 @@
   <section class="pg-card" id="by-grid">
     <h2 class="pg-h2">How much of each grid’s supply was in use</h2>
     <p class="pg-sub">Average demand as a share of average available supply, November 2026.</p>
+    <p class="wl-cap pg-src" style="margin-left:0">Source: IEMOP, as reported by <a href="https://context.ph/2026/12/16/lower-power-market-proces-in-november-maybease-december-electricity-bills/" target="_blank" rel="noopener">Context.ph</a> on 16 December 2026.</p>
     <div class="pg-chart" data-draw="used" data-source="nov" style="min-height:190px"></div>
     <div class="pg-tw">
       <table class="pg-tbl" data-source="nov" data-row-key="grid">
@@ -382,7 +385,7 @@
   </section>
 
   <footer class="pg-foot" id="notes">
-    <p>An independent page, not a publication of DOE, NGCP or IEMOP. NGCP runs the transmission grid and IEMOP the spot market. The November averages, NGCP’s daily outlooks, alert counts and some 2026 records are official figures as reported by news sites or uplift.gov.ph, named in Sources. The weekly and 2027 outlooks come from DOE’s own site.</p>
+    <p class="pg-src">An independent page, not a publication of DOE, NGCP or IEMOP. NGCP runs the transmission grid and IEMOP the spot market. IEMOP’s November averages, NGCP’s daily outlooks, alert counts and some 2026 records are official figures as reported by news sites or uplift.gov.ph, named in the <a href="https://github.com/CopperDust-cell/ph-grid-dashboard/blob/main/DATA_SOURCES.md" target="_blank" rel="noopener">full source list</a>. The weekly and 2027 outlooks come from DOE’s own site.</p>
     <p>NGCP’s hourly demand was read from a copy of its file in a public GitHub project. <span class="needs-market">The 5-minute file came from a public GitHub copy of IEMOP’s downloads. </span>The planned project totals reached this page through RenewableEnergy.ph, Mindanao Times and the indexed text of DOE’s own lists. Plants of 40 MW or more in Luzon follow DOE’s September 2026 list. The rest mostly follow a public copy of DOE’s 2024 list, kept where they fit DOE’s September 2026 totals. Off-grid plants come from the indexed text of DOE’s March 2026 list, ERC and DOE endorsement lists, and DMCI’s website; microgrids come from DOE’s open data. Town positions are from GeoNames. DOE’s 2025 monthly tables were read from their indexed text, and each row was checked against its printed yearly total. Natural gas is Luzon’s, so any gas burned elsewhere counts under coal and oil. Figures by island are DOE’s and NGCP’s; Mindanao’s grid totals and the 2025 split for Visayas and Mindanao are worked out by subtracting the other islands from the national totals. All site positions are approximate. Transmission lines follow OpenStreetMap’s list of NGCP lines (© OpenStreetMap contributors), with some cable connections and eastern Mindanao added by hand. Map outline: Natural Earth.</p>
   </footer>
 </div>
