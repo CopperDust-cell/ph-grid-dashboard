@@ -2,7 +2,7 @@
 
 **Live page:** https://copperdust-cell.github.io/ph-grid-dashboard/
 
-A dark, map-first dashboard of the Luzon, Visayas and Mindanao power grids: estimated demand hour by hour, supply outlook, power plants by energy type, planned projects and their sites, transmission lines, undersea cables, and the companies behind them.
+A dark, map-first dashboard of the Luzon, Visayas and Mindanao power grids: estimated demand hour by hour, supply outlook, power plants by energy type, off-grid islands and microgrids, planned projects and their sites, transmission lines, undersea cables, and the companies behind them.
 
 Designed by Aldrich Fenix and assisted by Claude Code.
 
@@ -38,7 +38,8 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `data/*.json` | The data, one row per line |
 | `data/sites/` | Planned project sites, split into three files |
 | `scripts/project_sites.py` | Project, plant and company lists, edited by hand |
-| `scripts/build_sites.py` | Turns those lists into `data/sites/`, `stations.json` and `infra.json` |
+| `scripts/offgrid_lists.py` | Off-grid islands, their plants and microgrids, edited by hand |
+| `scripts/build_sites.py` | Turns those lists into `data/sites/`, `stations.json`, `infra.json` and the off-grid files |
 | `scripts/add_updates.py` | Checks and adds new DOE and NGCP outlooks |
 | `scripts/build_day_pattern.py` | Turns NGCP's hourly demand file into `data/day_pattern.json` and `data/day_fit.json` |
 | `scripts/check_data.py` | Checks totals against DOE's printed figures |
@@ -48,7 +49,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 A scheduled Claude task looks for new DOE weekly outlooks and NGCP daily outlooks each morning around 8:19 AM Manila time and commits what it finds. Most mornings only the "last checked" time changes.
 
 - **New DOE or NGCP outlook by hand:** put the figures in a file in the form shown at the top of `scripts/add_updates.py`, then run `python scripts/add_updates.py updates.json`. It checks each row, skips ones already saved, and adds the rest to `data/doe_weeks.json` and `data/readings.json`. The page uses the newest `week_start`. Readings typed into the page itself are saved in that browser only.
-- **Projects or plants:** edit `scripts/project_sites.py`, then run:
+- **Projects or plants:** edit `scripts/project_sites.py` or `scripts/offgrid_lists.py`, then run:
 
   ```bash
   pip install -r scripts/requirements.txt
@@ -85,7 +86,9 @@ If you have permission, save the file as `data/market/rtd.json` and the replay s
 ## Known limits
 
 - The hourly estimate doesn't know about storms, brownouts or holidays declared for one year only.
-- Capacity totals, and the Luzon plants on the map, follow DOE's list at 30 September 2026. Visayas and Mindanao plants on the map mix DOE's earlier 2026 lists with an older open database.
+- Capacity totals, and Luzon plants of 40 MW or more on the map, follow DOE's list at 30 September 2026. Smaller plants, and Visayas and Mindanao, mostly follow a public copy of DOE's 2024 list. They were kept only where they fit DOE's September 2026 totals by type, so an owner or a small plant may have changed since.
+- The map covers 97% of DOE's running MW in Luzon, 90% in Visayas and 96% in Mindanao. The biggest gap is about 350 MW of newer solar in Visayas. Power Barge 103 and five small Luzon diesel plants are left out because they couldn't be confirmed.
+- Off-grid plants are not a full list. They cover about 40% of DOE's off-grid MW in Luzon, and about half in Visayas and Mindanao. The off-grid totals are DOE's own.
 - Committed and indicative projects come from lists with different dates, so a project can be in both. Don't add the two together.
 - The split of committed solar, wind, hydro and biomass between Luzon and Visayas was worked out from DOE's July 2026 Luzon list, and could be off by a few hundred MW.
 - Mapped sites cover 88% of committed MW in Luzon, 56% in Visayas and 52% in Mindanao. For indicative projects it is 83%, 91% and 90%.
