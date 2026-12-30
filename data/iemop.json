@@ -1,0 +1,6 @@
+[
+{"period": "November 2026", "grid": "System", "demand_mw": 14523, "supply_mw": 20924, "price_php_kwh": 7.42, "demand_chg_pct": -1.8, "supply_chg_pct": 2.1, "price_chg_pct": -15.6},
+{"period": "November 2026", "grid": "Luzon", "demand_mw": 10253, "supply_mw": 15232, "price_php_kwh": 6.38, "demand_chg_pct": -3.1, "supply_chg_pct": 1.7, "price_chg_pct": -18.6},
+{"period": "November 2026", "grid": "Visayas", "demand_mw": 2117, "supply_mw": 2424, "price_php_kwh": 9.86, "demand_chg_pct": 1.5, "supply_chg_pct": 1.3, "price_chg_pct": -11.9},
+{"period": "November 2026", "grid": "Mindanao", "demand_mw": 2153, "supply_mw": 3267, "price_php_kwh": 9.88, "demand_chg_pct": 1.2, "supply_chg_pct": 4.4, "price_chg_pct": -10.7}
+]

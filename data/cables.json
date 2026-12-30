@@ -1,0 +1,10 @@
+[
+{"cable": "Luzon to Visayas", "flow": "luz_to_vis", "landing": "Sorsogon to Allen, Samar", "mw": 440, "kv": "±350 DC", "sea_km": 23, "a": [124.109, 12.648], "b": [124.285, 12.501], "grids": "luz vis"},
+{"cable": "Mindanao to Visayas", "flow": "min_to_vis", "landing": "Dapitan to Santander, Cebu", "mw": 450, "kv": "±350 DC", "sea_km": 92, "a": [123.423, 8.656], "b": [123.329, 9.416], "grids": "min vis"},
+{"cable": "Leyte to Cebu", "flow": "", "landing": "Northwest Leyte to north Cebu", "mw": 440, "kv": "230", "sea_km": 33, "a": [124.373, 11.308], "b": [124.0, 11.251], "grids": "vis"},
+{"cable": "Cebu to Negros, north", "flow": "", "landing": "Toledo to Calatrava", "mw": 800, "kv": "230", "sea_km": null, "a": [123.639, 10.377], "b": [123.484, 10.595], "grids": "vis"},
+{"cable": "Cebu to Negros, south", "flow": "", "landing": "Samboan to Amlan", "mw": 180, "kv": "138", "sea_km": null, "a": [123.307, 9.528], "b": [123.22, 9.46], "grids": "vis"},
+{"cable": "Negros to Panay", "flow": "", "landing": "E.B. Magalona to Barotac Viejo", "mw": 890, "kv": "230 and 138", "sea_km": 22, "a": [122.98, 10.88], "b": [122.852, 11.042], "grids": "vis"},
+{"cable": "Cebu to Bohol", "flow": "", "landing": "Argao to Maribojoc", "mw": 1200, "kv": "230", "sea_km": null, "a": [123.596, 9.879], "b": [123.845, 9.742], "grids": "vis"},
+{"cable": "Leyte to Bohol", "flow": "", "landing": "Maasin to Ubay", "mw": 90, "kv": "138", "sea_km": null, "a": [124.845, 10.134], "b": [124.473, 10.056], "grids": "vis"}
+]

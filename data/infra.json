@@ -1,0 +1,12 @@
+[
+{"name": "Malampaya gas field", "kind": "Gas field", "company": "Prime Energy (Prime Infra)", "place": "Offshore, northwest of Palawan", "note": "The country’s main gas field. It feeds the Batangas gas plants.", "lat": 11.6, "lon": 119.11, "grids": "luz"},
+{"name": "Batangas LNG terminal", "kind": "LNG terminal", "company": "Linseed Field Corporation", "place": "Batangas City", "note": "Running since 2023. Supplies the Ilijan plant.", "lat": 13.63, "lon": 121.07, "grids": "luz"},
+{"name": "FGEN LNG terminal", "kind": "LNG terminal", "company": "FGEN LNG Corporation (Prime Infra 60%, Tokyo Gas 20%)", "place": "Batangas City", "note": "A floating terminal in Batangas Bay.", "lat": 13.76, "lon": 121.03, "grids": "luz"},
+{"name": "Energy World LNG terminal", "kind": "LNG terminal", "company": "Energy World Gas Operations Philippines", "place": "Pagbilao, Quezon", "note": "Approved but not listed as running.", "lat": 13.9, "lon": 121.745, "grids": "luz"},
+{"name": "Petron Bataan Refinery", "kind": "Oil refinery", "company": "Petron Corporation (San Miguel)", "place": "Limay, Bataan", "note": "The only oil refinery left in the country.", "lat": 14.53, "lon": 120.6, "grids": "luz"},
+{"name": "Tabangao fuel terminal", "kind": "Fuel import terminal", "company": "Shell", "place": "Batangas City", "note": "A former refinery, now an import terminal.", "lat": 13.72, "lon": 121.08, "grids": "luz"},
+{"name": "National Grid Corporation of the Philippines", "kind": "Transmission", "company": "NGCP", "place": "Luzon, Visayas and Mindanao", "note": "A private company that runs the high-voltage lines and undersea links. The government still owns them, through TransCo.", "lat": null, "lon": null, "grids": "luz vis min"},
+{"name": "Meralco", "kind": "Distribution", "company": "Manila Electric Company", "place": "Metro Manila and nearby provinces", "note": "The largest distribution utility.", "lat": null, "lon": null, "grids": "luz"},
+{"name": "Visayan Electric", "kind": "Distribution", "company": "Aboitiz Power", "place": "Metro Cebu", "note": "", "lat": null, "lon": null, "grids": "vis"},
+{"name": "Davao Light", "kind": "Distribution", "company": "Aboitiz Power", "place": "Davao City and Davao del Norte", "note": "", "lat": null, "lon": null, "grids": "min"}
+]

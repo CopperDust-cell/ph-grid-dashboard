@@ -1,0 +1,21 @@
+[
+{"date": "2026-06-16", "grid": "Luzon", "available_mw": 16395, "peak_mw": 12706, "source": "NGCP via uplift.gov.ph", "url": "https://uplift.gov.ph/"},
+{"date": "2026-06-16", "grid": "Visayas", "available_mw": 2898, "peak_mw": 2595, "source": "NGCP via uplift.gov.ph", "url": "https://uplift.gov.ph/"},
+{"date": "2026-06-16", "grid": "Mindanao", "available_mw": 3175, "peak_mw": 2596, "source": "NGCP via uplift.gov.ph", "url": "https://uplift.gov.ph/"},
+{"date": "2026-09-29", "grid": "Visayas", "available_mw": 2678, "peak_mw": 2431, "source": "NGCP via Edge Davao", "url": "https://edgedavao.net/latest-news/2026/09/ngcp-flags-tighter-power-margins-in-visayas-mindanao/"},
+{"date": "2026-09-29", "grid": "Mindanao", "available_mw": 3130, "peak_mw": 2511, "source": "NGCP via Edge Davao", "url": "https://edgedavao.net/latest-news/2026/09/ngcp-flags-tighter-power-margins-in-visayas-mindanao/"},
+{"date": "2026-12-07", "grid": "Visayas", "available_mw": 2874, "peak_mw": 2447, "source": "NGCP via Energy News PH and Solar Leyte", "url": "https://solarleyte.com/posts/visayas-grid-yellow-red-alert"},
+{"date": "2026-12-19", "grid": "Mindanao", "available_mw": 3544, "peak_mw": 2642, "source": "NGCP via SunStar Davao", "url": "https://www.sunstar.com.ph/davao/mindanao-power-reserve-rises-to-1133-mw"},
+{"date": "2026-12-20", "grid": "Mindanao", "available_mw": 3627, "peak_mw": 2494, "source": "NGCP via SunStar Davao", "url": "https://www.sunstar.com.ph/davao/mindanao-power-reserve-rises-to-1133-mw"},
+{"date": "2026-06-27", "grid": "Luzon", "available_mw": 16329, "peak_mw": 11586, "source": "NGCP via RMN", "url": "https://rmn.ph/sapat-na-suplay-ng-kuryente-sa-buong-bansa-ngayong-sabado-tiniyak-ng-ngcp/"},
+{"date": "2026-06-27", "grid": "Visayas", "available_mw": 2598, "peak_mw": 2381, "source": "NGCP via RMN", "url": "https://rmn.ph/sapat-na-suplay-ng-kuryente-sa-buong-bansa-ngayong-sabado-tiniyak-ng-ngcp/"},
+{"date": "2026-06-27", "grid": "Mindanao", "available_mw": 3418, "peak_mw": 2405, "source": "NGCP via RMN", "url": "https://rmn.ph/sapat-na-suplay-ng-kuryente-sa-buong-bansa-ngayong-sabado-tiniyak-ng-ngcp/"},
+{"date": "2026-07-06", "grid": "Luzon", "available_mw": 16460, "peak_mw": 12450, "source": "NGCP via Daily Tribune", "url": "https://tribune.net.ph/2026/07/05/ngcp-sees-sufficient-supply-today"},
+{"date": "2026-07-06", "grid": "Visayas", "available_mw": 2702, "peak_mw": 2468, "source": "NGCP via Daily Tribune", "url": "https://tribune.net.ph/2026/07/05/ngcp-sees-sufficient-supply-today"},
+{"date": "2026-07-06", "grid": "Mindanao", "available_mw": 3197, "peak_mw": 2496, "source": "NGCP via Daily Tribune", "url": "https://tribune.net.ph/2026/07/05/ngcp-sees-sufficient-supply-today"},
+{"date": "2026-07-13", "grid": "Visayas", "available_mw": 2602, "peak_mw": 2376, "source": "NGCP via BusinessMirror", "url": "https://businessmirror.com.ph/2026/07/13/visayas-grid-remains-under-yellow-alert-on-july-13-as-doe-cites-ongoing-plant-outages-transmission-updates/"},
+{"date": "2026-09-29", "grid": "Luzon", "available_mw": 16617, "peak_mw": 12339, "source": "NGCP via Edge Davao", "url": "https://edgedavao.net/latest-news/2026/09/ngcp-flags-tighter-power-margins-in-visayas-mindanao/"},
+{"date": "2026-10-24", "grid": "Luzon", "available_mw": 17741, "peak_mw": 11488, "source": "NGCP via Edge Davao", "url": "https://edgedavao.net/the-big-news/2026/10/mindanao-grid-projects-543-mw-power-reserve-saturday/"},
+{"date": "2026-10-24", "grid": "Visayas", "available_mw": 2547, "peak_mw": 2305, "source": "NGCP via Edge Davao", "url": "https://edgedavao.net/the-big-news/2026/10/mindanao-grid-projects-543-mw-power-reserve-saturday/"},
+{"date": "2026-10-24", "grid": "Mindanao", "available_mw": 3003, "peak_mw": 2460, "source": "NGCP via Edge Davao", "url": "https://edgedavao.net/the-big-news/2026/10/mindanao-grid-projects-543-mw-power-reserve-saturday/"}
+]

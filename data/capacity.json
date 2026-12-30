@@ -1,0 +1,10 @@
+[
+{"technology": "Coal", "installed_mw": 13036, "kind": "Fossil"},
+{"technology": "Natural gas", "installed_mw": 5052, "kind": "Fossil"},
+{"technology": "Oil", "installed_mw": 4259, "kind": "Fossil"},
+{"technology": "Hydro", "installed_mw": 3887, "kind": "Renewable"},
+{"technology": "Solar", "installed_mw": 3563, "kind": "Renewable"},
+{"technology": "Geothermal", "installed_mw": 2057, "kind": "Renewable"},
+{"technology": "Biomass", "installed_mw": 573, "kind": "Renewable"},
+{"technology": "Wind", "installed_mw": 518, "kind": "Renewable"}
+]

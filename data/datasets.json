@@ -1,0 +1,186 @@
+[
+  {
+    "id": "alerts",
+    "file": "alerts.json",
+    "title": "Visayas grid alerts, 2026",
+    "description": "NGCP count of generation-related alerts, January to November 2026, as reported by Malaya Business Insight.",
+    "link": "https://malaya.com.ph/special-features/the-visayas52-megawatt-margin/"
+  },
+  {
+    "id": "cables",
+    "file": "cables.json",
+    "title": "Undersea power cables",
+    "description": "Transfer capacity from NGCP's Transmission Development Plan 2026 to 2050; landing points from NGCP and PIA where stated, otherwise approximate.",
+    "link": "https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf"
+  },
+  {
+    "id": "capacity",
+    "file": "capacity.json",
+    "title": "Installed capacity, 2025",
+    "description": "DOE 2025 Power Statistics: nameplate capacity in MW by technology, nationwide.",
+    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/annex-2_installed-and-dependable-capacity-per-grid-and-per-technology-2003-2025-pdf"
+  },
+  {
+    "id": "doe_capacity",
+    "file": "doe_capacity.json",
+    "title": "DOE capacity by grid",
+    "description": "DOE List of Existing Power Plants at 30 April 2026, in MW.",
+    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/04_doe-epimb_loepp-as-of-april-2026_lvm-grid-clean-summary-pdf"
+  },
+  {
+    "id": "doe_weeks",
+    "file": "doe_weeks.json",
+    "title": "DOE weekly outlooks",
+    "description": "Supply and demand by grid from DOE's weekly assessments. Add a row for each new week."
+  },
+  {
+    "id": "estfit",
+    "file": "market/estfit.json",
+    "title": "Test of the estimate",
+    "description": "How far the hourly method was from August dispatch schedules, and the usual evening-to-afternoon ratio.",
+    "optional": true
+  },
+  {
+    "id": "generation",
+    "file": "generation.json",
+    "title": "Monthly generation, 2025",
+    "description": "DOE 2025 Power Statistics: gross generation in MWh, nationwide, with natural gas from the Luzon table.",
+    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/01_2025-monthly-grid-off-grid-gross-generation-per-technology-pdf"
+  },
+  {
+    "id": "gridsize",
+    "file": "gridsize.json",
+    "title": "Transmission grid size",
+    "description": "NGCP lines, substations and transformer capacity at December 2025. Mindanao is the national total minus Luzon and Visayas.",
+    "link": "https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf"
+  },
+  {
+    "id": "iemop",
+    "file": "iemop.json",
+    "title": "Spot market averages, November 2026",
+    "description": "IEMOP averages for the billing month that ended 25 November 2026, as reported by Context.ph.",
+    "link": "https://context.ph/2026/12/16/lower-power-market-proces-in-november-maybease-december-electricity-bills/"
+  },
+  {
+    "id": "infra",
+    "file": "infra.json",
+    "title": "Fuel and grid companies",
+    "description": "Gas, LNG and oil sites from DOE's downstream report and news reports. Grid companies are from general knowledge.",
+    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/doe-downstream-oil-and-natural-gas"
+  },
+  {
+    "id": "isle_capacity",
+    "file": "isle_capacity.json",
+    "title": "Capacity by island and type",
+    "description": "DOE List of Existing Power Plants at 30 April 2026: installed MW. A few types were worked out from the printed totals.",
+    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/04_doe-epimb_loepp-as-of-april-2026_lvm-grid-clean-summary-pdf"
+  },
+  {
+    "id": "isle_gen",
+    "file": "isle_gen.json",
+    "title": "2025 generation by island",
+    "description": "DOE 2025 Power Statistics in MWh. The Visayas and Mindanao splits were worked out by subtracting from the national totals.",
+    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/01_2025-monthly-grid-off-grid-gross-generation-per-technology-pdf"
+  },
+  {
+    "id": "lastcheck",
+    "file": "lastcheck.json",
+    "title": "Last check",
+    "description": "When the DOE and NGCP figures were last looked up."
+  },
+  {
+    "id": "lines",
+    "file": "lines.json",
+    "title": "Main transmission lines",
+    "description": "NGCP lines of 115 kV and up from OpenStreetMap's list, drawn straight between substations. Cable connections and eastern Mindanao were added by hand.",
+    "link": "https://wiki.openstreetmap.org/wiki/Power_networks/Philippines/List_of_power_lines"
+  },
+  {
+    "id": "links",
+    "file": "links.json",
+    "title": "Undersea link limits",
+    "description": "The most Luzon and Mindanao can send to Visayas, in MW, from DOE.",
+    "link": "https://doe.gov.ph/doe-steps-up-preparations-to-ensure-reliable-power-supply-in-2027"
+  },
+  {
+    "id": "luzon_use",
+    "file": "luzon_use.json",
+    "title": "Luzon electricity use, 2025",
+    "description": "DOE 2025 Power Statistics: Luzon consumption by type of user in MWh.",
+    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/annex-9_2025-monthly-electricity-sales-and-power-consumption-data-pdf"
+  },
+  {
+    "id": "outlook",
+    "file": "outlook.json",
+    "title": "DOE outlook for 2027",
+    "description": "DOE projected available capacity and peak demand, from its 23 December 2026 release.",
+    "link": "https://doe.gov.ph/doe-steps-up-preparations-to-ensure-reliable-power-supply-in-2027"
+  },
+  {
+    "id": "peaks",
+    "file": "peaks.json",
+    "title": "Highest demand in 2026",
+    "description": "Year-to-date peaks from DOE and NGCP as of mid-July 2026, reported by BusinessMirror, Inquirer and Edge Davao.",
+    "link": "https://businessmirror.com.ph/2026/07/13/visayas-grid-remains-under-yellow-alert-on-july-13-as-doe-cites-ongoing-plant-outages-transmission-updates/"
+  },
+  {
+    "id": "planned",
+    "file": "planned.json",
+    "title": "Planned power projects",
+    "description": "DOE committed and indicative MW by island and type, 2025 to 2026. Each row names its source; the Luzon and Visayas split of some committed types is worked out.",
+    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/09-lvm-indicative-summary-5-pdf"
+  },
+  {
+    "id": "projects",
+    "file": "projects.json",
+    "title": "New power projects",
+    "description": "Projects DOE's Task Force 200 is monitoring, December 2026.",
+    "link": "https://doe.gov.ph/doe-steps-up-preparations-to-ensure-reliable-power-supply-in-2027"
+  },
+  {
+    "id": "readings",
+    "file": "readings.json",
+    "title": "Published NGCP daily outlooks",
+    "description": "NGCP available capacity and peak demand on the dates found, with the site that reported each one."
+  },
+  {
+    "id": "rtd",
+    "file": "market/rtd.json",
+    "title": "5-minute dispatch schedule, 26 Aug to 1 Sep 2026",
+    "description": "IEMOP real-time dispatch regional summaries in MW: scheduled, not metered.",
+    "link": "https://github.com/EJTeope/WESM-PH-Elect-Grid-Alert-Forecasting",
+    "optional": true
+  },
+  {
+    "id": "sales",
+    "file": "sales.json",
+    "title": "Monthly electricity sales, 2025",
+    "description": "DOE 2025 Power Statistics: nationwide electricity sales and system losses in MWh. December sales weren't captured.",
+    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/annex-9_2025-monthly-electricity-sales-and-power-consumption-data-pdf"
+  },
+  {
+    "id": "shape",
+    "file": "market/shape.json",
+    "title": "Usual demand pattern",
+    "description": "Average 5-minute demand on weekdays, Saturdays and Sundays or holidays, June to August 2026, as a share of the weekday afternoon high.",
+    "optional": true
+  },
+  {
+    "id": "sites",
+    "file": [
+      "sites/committed.json",
+      "sites/indicative-luzon.json",
+      "sites/indicative-visayas-mindanao.json"
+    ],
+    "title": "Planned project sites",
+    "description": "Committed and indicative projects with company, town, MW and target year, from DOE and NGCP lists dated 2025 to July 2026. Phases are merged; positions are approximate.",
+    "link": "https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf"
+  },
+  {
+    "id": "stations",
+    "file": "stations.json",
+    "title": "Larger power stations",
+    "description": "Luzon plants and operators from DOE's list at 30 September 2026. Visayas and Mindanao mix DOE's 2026 lists with the WRI database, with operators matched by hand.",
+    "link": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/DOE-EPIMB_LoEPP%20as%20of%20September%202026_Luzon%20Grid.pdf?prefix=dev%2Fmedia"
+  }
+]

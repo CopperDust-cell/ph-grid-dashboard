@@ -1,0 +1,14 @@
+[
+{"month": "2025-01", "sales_mwh": 7996493, "system_loss_mwh": 876609},
+{"month": "2025-02", "sales_mwh": 8318360, "system_loss_mwh": 800505},
+{"month": "2025-03", "sales_mwh": 8048158, "system_loss_mwh": 757292},
+{"month": "2025-04", "sales_mwh": 9240433, "system_loss_mwh": 923881},
+{"month": "2025-05", "sales_mwh": 9445701, "system_loss_mwh": 904485},
+{"month": "2025-06", "sales_mwh": 9543919, "system_loss_mwh": 925602},
+{"month": "2025-07", "sales_mwh": 8840246, "system_loss_mwh": 859420},
+{"month": "2025-08", "sales_mwh": 9097087, "system_loss_mwh": 853159},
+{"month": "2025-09", "sales_mwh": 8960041, "system_loss_mwh": 797987},
+{"month": "2025-10", "sales_mwh": 8720736, "system_loss_mwh": 886007},
+{"month": "2025-11", "sales_mwh": 8898148, "system_loss_mwh": 818700},
+{"month": "2025-12", "sales_mwh": null, "system_loss_mwh": 825140}
+]

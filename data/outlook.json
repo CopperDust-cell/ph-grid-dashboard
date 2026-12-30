@@ -1,0 +1,5 @@
+[
+{"grid": "Luzon", "available_mw": 17310, "peak_mw": 15928},
+{"grid": "Visayas", "available_mw": 3146, "peak_mw": 3094},
+{"grid": "Mindanao", "available_mw": 3050, "peak_mw": 3209}
+]

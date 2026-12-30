@@ -1,0 +1,7 @@
+[
+{"use": "Homes", "mwh": 29764066, "luzon_total_mwh": 89948392},
+{"use": "Commercial", "mwh": 24239525, "luzon_total_mwh": 89948392},
+{"use": "Industry", "mwh": 20582181, "luzon_total_mwh": 89948392},
+{"use": "Power plants' and utilities' own use", "mwh": 7223168, "luzon_total_mwh": 89948392},
+{"use": "System losses", "mwh": 6020193, "luzon_total_mwh": 89948392}
+]

@@ -1,0 +1,14 @@
+[
+{"month": "2025-01", "total_mwh": 9899785, "renewables_mwh": 2563778, "natural_gas_mwh": 1540140},
+{"month": "2025-02", "total_mwh": 10169277, "renewables_mwh": 2531638, "natural_gas_mwh": 1637112},
+{"month": "2025-03", "total_mwh": 9771543, "renewables_mwh": 2430780, "natural_gas_mwh": 1705289},
+{"month": "2025-04", "total_mwh": 11341683, "renewables_mwh": 2466886, "natural_gas_mwh": 1719990},
+{"month": "2025-05", "total_mwh": 11566363, "renewables_mwh": 2484476, "natural_gas_mwh": 1780763},
+{"month": "2025-06", "total_mwh": 11658128, "renewables_mwh": 2533251, "natural_gas_mwh": 2133617},
+{"month": "2025-07", "total_mwh": 10772509, "renewables_mwh": 2620825, "natural_gas_mwh": 2058177},
+{"month": "2025-08", "total_mwh": 11011263, "renewables_mwh": 2897745, "natural_gas_mwh": 2221407},
+{"month": "2025-09", "total_mwh": 10779776, "renewables_mwh": 2950862, "natural_gas_mwh": 1836866},
+{"month": "2025-10", "total_mwh": 10642112, "renewables_mwh": 2828199, "natural_gas_mwh": 1558610},
+{"month": "2025-11", "total_mwh": 10731432, "renewables_mwh": 2822354, "natural_gas_mwh": 1893596},
+{"month": "2025-12", "total_mwh": 10489549, "renewables_mwh": 2701960, "natural_gas_mwh": 1635437}
+]

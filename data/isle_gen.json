@@ -1,0 +1,5 @@
+[
+{"grid": "luz", "coal_oil_mwh": 52912049, "gas_mwh": 21721004, "renewables_mwh": 16934695},
+{"grid": "vis", "coal_oil_mwh": 8629891, "gas_mwh": 0, "renewables_mwh": 7565327},
+{"grid": "min", "coal_oil_mwh": 13737723, "gas_mwh": 0, "renewables_mwh": 7332730}
+]
