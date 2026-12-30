@@ -37,6 +37,10 @@ Figures from DOE, NGCP and IEMOP belong to those agencies. Some were read from D
 | `data/lines.json` | Main transmission lines. NGCP lines of 115 kV and up from OpenStreetMap's list, drawn straight between substations. Cable connections and eastern Mindanao were added by hand. | [Link](https://wiki.openstreetmap.org/wiki/Power_networks/Philippines/List_of_power_lines) |
 | `data/links.json` | Undersea link limits. The most Luzon and Mindanao can send to Visayas, in MW, from DOE. | [Link](https://doe.gov.ph/doe-steps-up-preparations-to-ensure-reliable-power-supply-in-2027) |
 | `data/luzon_use.json` | Luzon electricity use, 2025. DOE 2025 Power Statistics: Luzon consumption by type of user in MWh. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/annex-9_2025-monthly-electricity-sales-and-power-consumption-data-pdf) |
+| `data/microgrids.json` | Community microgrids. DOE's open microgrid file, read on 30 December 2026. Single-use systems such as solar pumps are left out, kW leaves out batteries, and a few place names were corrected. | [Link](https://doe.gov.ph/api/open/v1/microgrids.csv) |
+| `data/offgrid_areas.json` | Main off-grid islands. Island names with DOE's June 2026 supply and demand figures where it gave them. | [Link](https://doe.gov.ph/news/press-releases/3530103--doe-secures-more-reliable-power-supply-in-off-grid-areas-additional-capacities-to-benefit-island-communities) |
+| `data/offgrid_plants.json` | Off-grid power plants. Main plants on off-grid islands. Not a full list: DOE's March 2026 list was read in part through its indexed text, with gaps filled from ERC and DOE endorsement lists and DMCI's website. Each row names its source. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/6-list-of-existing-power-plants-off-grid-as-of-31-march-2026-pdf) |
+| `data/offgrid_totals.json` | Off-grid capacity totals. DOE's installed and dependable MW for off-grid Luzon, Visayas and Mindanao at 31 March 2026. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/6-list-of-existing-power-plants-off-grid-as-of-31-march-2026-pdf) |
 | `data/outlook.json` | DOE outlook for 2027. DOE projected available capacity and peak demand, from its 23 December 2026 release. | [Link](https://doe.gov.ph/doe-steps-up-preparations-to-ensure-reliable-power-supply-in-2027) |
 | `data/peaks.json` | Highest demand in 2026. Year-to-date peaks from DOE and NGCP as of mid-July 2026, reported by BusinessMirror, Inquirer and Edge Davao. | [Link](https://businessmirror.com.ph/2026/07/13/visayas-grid-remains-under-yellow-alert-on-july-13-as-doe-cites-ongoing-plant-outages-transmission-updates/) |
 | `data/planned.json` | Planned power projects. DOE committed and indicative MW by island and type, 2025 to 2026. Each row names its source; the Luzon and Visayas split of some committed types is worked out. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/09-lvm-indicative-summary-5-pdf) |
@@ -44,7 +48,15 @@ Figures from DOE, NGCP and IEMOP belong to those agencies. Some were read from D
 | `data/readings.json` | Published NGCP daily outlooks. NGCP available capacity and peak demand on the dates found, with the site that reported each one. | See description |
 | `data/sales.json` | Monthly electricity sales, 2025. DOE 2025 Power Statistics: nationwide electricity sales and system losses in MWh. December sales weren't captured. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/annex-9_2025-monthly-electricity-sales-and-power-consumption-data-pdf) |
 | `data/sites/` | Planned project sites. Committed and indicative projects with company, town, MW and target year, from DOE and NGCP lists dated 2025 to July 2026. Phases are merged; positions are approximate. | [Link](https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf) |
-| `data/stations.json` | Larger power stations. Luzon plants and operators from DOE's list at 30 September 2026. Visayas and Mindanao mix DOE's 2026 lists with the WRI database, with operators matched by hand. | [Link](https://d24qbtp4vooyzi.cloudfront.net/api/media/file/DOE-EPIMB_LoEPP%20as%20of%20September%202026_Luzon%20Grid.pdf?prefix=dev%2Fmedia) |
+| `data/stations.json` | Power stations on the main grids. Plants of 40 MW or more in Luzon from DOE's list at 30 September 2026. Smaller plants, Visayas and Mindanao mostly from a public copy of DOE's 2024 list, kept where they fit DOE's September 2026 totals. Each row names its source. | [Link](https://d24qbtp4vooyzi.cloudfront.net/api/media/file/DOE-EPIMB_LoEPP%20as%20of%20September%202026_Luzon%20Grid.pdf?prefix=dev%2Fmedia) |
+
+## About the power station lists
+
+- DOE's September 2026 lists for Visayas and Mindanao couldn't be opened. Those plants, and Luzon plants under 40 MW, come from the copy of DOE's 2024 list in [archer1992/proj1energy](https://github.com/archer1992/proj1energy), with a few rows updated from the indexed text of DOE's April 2026 list.
+- Each type was checked against DOE's September 2026 total for its grid. Coal matches in all three grids.
+- Unified Leyte, Malita and Nabas were worked out as DOE's total minus the other plants of the same type.
+- DOE's off-grid list for 31 March 2026 couldn't be opened either. Its totals and the plants shown were read from its indexed text in search results.
+- In DOE's microgrid file, "total capacity" adds battery kWh to kW for hybrid systems. This page adds up only the solar, diesel and other generating kW.
 
 ## About NGCP's hourly demand
 

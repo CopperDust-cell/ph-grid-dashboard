@@ -1,6 +1,6 @@
-"""Rebuild data/sites/, data/stations.json and data/infra.json.
+"""Rebuild data/sites/, stations.json, infra.json and the off-grid files.
 
-Edit the lists in project_sites.py, then run:
+Edit the lists in project_sites.py and offgrid_lists.py, then run:
 
     pip install -r scripts/requirements.txt
     python scripts/build_sites.py
@@ -13,6 +13,7 @@ from collections import Counter
 
 import geonamescache
 
+from offgrid_lists import AREAS, MICRO, OWNERS, PLANTS, TOTALS
 from project_sites import *
 
 HERE = pathlib.Path(__file__).parent
@@ -63,9 +64,10 @@ for l in RUN_LUZ.split('\n'):
     else: p=geo(town,prov)
     if not p: continue
     run.append(dict(name=n,fuel=ty,mw=round(float(mw),1),lat=p[0],lon=p[1],grid='luz',company=co,place=town+(', '+prov if prov not in town else ''),groups='; '.join(groups(co)),source='DOE list, May 2026' if n=='Bay battery' else 'DOE list, 2026' if n in('Tanawon','Masinloc battery') else 'DOE list, September 2026'))
-for s in BASE:
-    if s['grid']=='luz': continue
-    co=OPS[s['name']]; run.append(dict(name=s['name'],fuel=s['fuel'],mw=s['mw'],lat=s['lat'],lon=s['lon'],grid=s['grid'],company=co,place='Visayas' if s['grid']=='vis' else 'Mindanao',groups='; '.join(groups(co)),source=s['source']))
+for l in RUN_MORE.split('\n'):
+    g,n,ty,co,town,prov,mw,at,src=l.split('|')
+    p=(old[n]['lat'],old[n]['lon']) if at=='=' else tuple(map(float,at.split(',')))
+    run.append(dict(name=n,fuel=ty,mw=round(float(mw),1),lat=p[0],lon=p[1],grid=g,company=co,place=town+(', '+prov if prov not in town else ''),groups='; '.join(groups(co)),source=src))
 print('unplaced',bad)
 for st in('committed','indicative'):
     for g in('luz','vis','min'):
@@ -89,3 +91,22 @@ infra=[
  dict(name='Davao Light',kind='Distribution',company='Aboitiz Power',place='Davao City and Davao del Norte',note='',lat=None,lon=None)]
 for r in infra: r['grids']={'Visayan Electric':'vis','Davao Light':'min','National Grid Corporation of the Philippines':'luz vis min'}.get(r['name'],'luz')
 write('infra.json', infra)
+
+# ---- off-grid islands and microgrids
+num=lambda v:float(v) if v else None
+off=[]
+for l in PLANTS.split('\n'):
+    isl,g,n,ty,co,town,prov,mw,dep,at,src=l.split('|'); lat,lon=map(float,at.split(','))
+    off.append(dict(name=n,fuel=ty,mw=float(mw),dependable_mw=num(dep),lat=lat,lon=lon,grid=g,island=isl,company=co,place=town+(', '+prov if prov not in town else ''),groups='; '.join(groups(co)),source=src))
+areas=[dict(zip(('island','grid','note'),l.split('|'))) for l in AREAS.split('\n')]
+assert {(a['island'],a['grid']) for a in areas}=={(r['island'],r['grid']) for r in off}
+micro=[]
+for n,l in enumerate(MICRO.split('\n'),1):
+    g,site,town,prov,kind,st,own,sol,die,oth,bat,homes,at=l.split('|'); lat,lon=map(float,at.split(',')); kw=[float(v) for v in (sol,die,oth) if v]; co=OWNERS.get(own,own)
+    micro.append(dict(id=f'm{n}',name=site,fuel={'Diesel':'Oil','Wind':'Wind','Biomass':'Biomass'}.get(kind,'Hydro' if 'hydro' in kind else 'Solar'),tech=kind,status=st,kw=round(sum(kw),1) if kw else None,battery_kwh=num(bat),homes=int(homes) if homes else None,
+        lat=lat,lon=lon,grid=g,company=co,place=town+(', '+prov if prov not in town else ''),groups='; '.join(groups(co))))
+print('off-grid plants',len(off),{g:round(sum(r['mw'] for r in off if r['grid']==g),1) for g in TOTALS},'microgrids',Counter(r['status'] for r in micro))
+write('offgrid_plants.json', off)
+write('offgrid_areas.json', areas)
+write('offgrid_totals.json', [dict(grid=g,installed_mw=a,dependable_mw=b) for g,(a,b) in TOTALS.items()])
+write('microgrids.json', micro)
