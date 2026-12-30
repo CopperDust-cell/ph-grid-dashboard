@@ -24,8 +24,8 @@
     "id": "doe_capacity",
     "file": "doe_capacity.json",
     "title": "DOE capacity by grid",
-    "description": "DOE List of Existing Power Plants at 30 April 2026, in MW.",
-    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/04_doe-epimb_loepp-as-of-april-2026_lvm-grid-clean-summary-pdf"
+    "description": "DOE List of Existing Power Plants at 30 September 2026, in MW.",
+    "link": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/DOE-EPIMB_LoEPP%20as%20of%20September%202026_LVM%20Summary.pdf?prefix=dev%2Fmedia"
   },
   {
     "id": "doe_weeks",
@@ -72,8 +72,8 @@
     "id": "isle_capacity",
     "file": "isle_capacity.json",
     "title": "Capacity by island and type",
-    "description": "DOE List of Existing Power Plants at 30 April 2026: installed MW. A few types were worked out from the printed totals.",
-    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/04_doe-epimb_loepp-as-of-april-2026_lvm-grid-clean-summary-pdf"
+    "description": "DOE List of Existing Power Plants at 30 September 2026: installed MW.",
+    "link": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/DOE-EPIMB_LoEPP%20as%20of%20September%202026_LVM%20Summary.pdf?prefix=dev%2Fmedia"
   },
   {
     "id": "isle_gen",

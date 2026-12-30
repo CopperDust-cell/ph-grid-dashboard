@@ -1,5 +1,5 @@
 [
-{"grid": "Luzon", "installed_mw": 23621, "dependable_mw": 20577, "plants": 177},
-{"grid": "Visayas", "installed_mw": 4051, "dependable_mw": 3449, "plants": 69},
-{"grid": "Mindanao", "installed_mw": 4614, "dependable_mw": 4050, "plants": 77}
+{"grid": "Luzon", "installed_mw": 23410, "dependable_mw": 20458, "plants": 176},
+{"grid": "Visayas", "installed_mw": 4138, "dependable_mw": 3591, "plants": 68},
+{"grid": "Mindanao", "installed_mw": 4580, "dependable_mw": 4022, "plants": 77}
 ]

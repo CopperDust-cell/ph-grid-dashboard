@@ -56,7 +56,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 
 ## The clock estimate is off by default
 
-The page can estimate demand every 5 minutes and replay past days. Both need files made from IEMOP's market data. IEMOP's terms ask for written consent before its data is reproduced, so those files are not in this repository. Without them, the page shows the highest demand DOE expected for the week.
+The page can estimate demand every 5 minutes and replay past days. Both need files made from IEMOP's market data. IEMOP's terms ask for written consent before its data is adopted, modified or reproduced, so those files are not in this repository. Without them, the page shows the highest demand DOE expected for the week.
 
 If you have permission, put these in `data/market/` and the estimate and replay switch on by themselves:
 
@@ -70,7 +70,7 @@ If you have permission, put these in `data/market/` and the estimate and replay 
 
 ## Known limits
 
-- Capacity totals are from DOE's list at 30 April 2026. Luzon plants on the map follow the 30 September 2026 list.
+- Capacity totals, and the Luzon plants on the map, follow DOE's list at 30 September 2026. Visayas and Mindanao plants on the map mix DOE's earlier 2026 lists with an older open database.
 - Committed and indicative projects come from lists with different dates, so a project can be in both. Don't add the two together.
 - The split of committed solar, wind, hydro and biomass between Luzon and Visayas was worked out from DOE's July 2026 Luzon list, and could be off by a few hundred MW.
 - Mapped sites cover 88% of committed MW in Luzon, 56% in Visayas and 52% in Mindanao. For indicative projects it is 83%, 91% and 90%.

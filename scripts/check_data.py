@@ -26,8 +26,8 @@ for s in load('datasets.json'):
             problems.append(file + ' is listed in datasets.json but missing')
 
 running, planned = load('isle_capacity.json'), load('planned.json')
-for grid, mw in {'luz': 23621, 'vis': 4051, 'min': 4614}.items():
-    check(f'running {grid}, DOE at 30 April 2026', total(running, grid=grid), mw, 2)
+for grid, mw in {'luz': 23410, 'vis': 4138, 'min': 4580}.items():
+    check(f'running {grid}, DOE at 30 September 2026', total(running, grid=grid), mw, 2)
 for grid, mw in {'luz': 21325, 'vis': 4193, 'min': 1323.915}.items():
     check(f'committed {grid}, DOE reported June 2026', total(planned, grid=grid, status='committed'), mw, 1)
 for grid, mw in {'min': 3256.98}.items():
