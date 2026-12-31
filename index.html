@@ -7,39 +7,61 @@
 <meta name="description" content="Estimated hourly demand (not real time), power plants, planned projects, transmission lines and undersea cables for Luzon, Visayas and Mindanao, from DOE and NGCP figures.">
 <meta name="theme-color" content="#090d18">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/styles.css?v=2026-12-31e">
+<link rel="stylesheet" href="css/styles.css?v=2026-12-31f">
 </head>
 <body>
 <p id="load-error" hidden>The data files didn’t load. Open this page through a web server, not by double-clicking the file. See the README.</p>
+<a class="skip" href="#now">Skip to the main numbers</a>
 <div class="pg">
   <nav class="wl-bar" id="bar" aria-label="Sections of this page" hidden>
     <select id="bar-isle" data-draw="bar-isle" aria-label="Island group"><option value="all">All</option><option value="luz">Luzon</option><option value="vis">Visayas</option><option value="min">Mindanao</option></select>
     <div class="wl-bar-chips" id="bar-chips"></div>
   </nav>
   <header class="wl-top" id="top">
-    <div class="wl-name">
-      <h1 class="wl-h1">Philippine Grid</h1>
-      <span class="wl-chip" data-view="now">Estimated, not metered</span>
-      <span class="wl-chip" data-view="replay" hidden>Dispatch schedule, <span data-draw="chip-day" data-source="rtd">—</span></span>
-    </div>
+    <h1 class="wl-h1">Philippine Grid</h1>
+    <div class="tools"><button type="button" id="help-btn" aria-expanded="false" aria-controls="help">Help</button><button type="button" id="big" aria-pressed="false">Larger text</button></div>
     <div class="wl-date"><span class="hd-lab" data-view="now">Estimate for</span> <b class="wl-clock" data-draw="clock"></b> <span class="hd-day"><span data-draw="clock-date">—</span>, Manila<span data-draw="sun"></span></span></div>
-    <p class="wl-by">Designed by Aldrich Fenix and assisted by Claude Code</p>
+    <div class="wl-name">
+      <button type="button" class="wl-chip term" data-term="estimate" data-view="now">Estimated, not metered</button>
+      <span class="wl-chip" data-view="replay" hidden>Dispatch schedule, <span data-draw="chip-day" data-source="rtd">—</span></span>
+      <p class="wl-by">Designed by Aldrich Fenix and assisted by Claude Code</p>
+    </div>
   </header>
+
+  <div class="hello" id="hello" hidden><p>New here?</p><button type="button" id="hello-show">Show me</button><button type="button" id="hello-no">Skip</button></div>
+
+  <section class="help" id="help" aria-labelledby="help-title" hidden>
+    <h2 id="help-title" tabindex="-1">Three things to try</h2>
+    <ol>
+      <li><b>Pick your island group</b> to see its own numbers.</li>
+      <li><b>Drag the day chart</b>, or press Play, to see how demand changes from morning to night.</li>
+      <li><b>Tap anything on the map</b>, or search for your town, a plant or a company.</li>
+    </ol>
+    <p>Words with a dotted line, like <button type="button" class="term" data-term="gw">GW</button>, explain themselves when you tap them.</p>
+    <details class="wl-how"><summary>See every word explained</summary><dl class="words" id="words"></dl></details>
+    <button type="button" id="help-ok">Got it</button>
+  </section>
 
   <div class="wl-tabs needs-market" role="group" aria-label="What to show">
     <button type="button" id="view-now" aria-pressed="true">Now, estimated</button>
     <button type="button" id="view-replay" aria-pressed="false">Past day, dispatched</button>
   </div>
 
-  <div class="wl-isles" role="group" aria-label="Island group">
+  <div class="wl-isles" role="group" aria-label="Island group, with its spare power">
     <button type="button" data-isle-pick="all" aria-pressed="true">All</button>
     <button type="button" data-isle-pick="luz" aria-pressed="false">Luzon</button>
     <button type="button" data-isle-pick="vis" aria-pressed="false">Visayas</button>
     <button type="button" data-isle-pick="min" aria-pressed="false">Mindanao</button>
   </div>
 
+  <div class="say" id="say">
+    <p data-draw="plain" data-source="week estimate" aria-live="polite"></p>
+    <p class="say-from">Our estimate, from DOE’s outlook for <span data-draw="plain-week" data-source="week"></span>. Only NGCP declares alerts: <a href="https://www.ngcp.ph/operations" target="_blank" rel="noopener">see its outlook for today</a>.</p>
+  </div>
+
   <div class="tick" id="tick" role="region" aria-label="Short notes"><b id="tick-tag"></b><p id="tick-text"></p><button type="button" id="tick-next" aria-label="Next note">›</button><button type="button" id="tick-stop" aria-label="Pause the notes">❚❚</button></div>
 
+  <main>
   <div class="wl">
     <div class="wl-side">
     <section class="wl-map" id="map" aria-label="Map of the grid">
@@ -49,10 +71,10 @@
         <ul id="find-list" role="listbox" aria-label="Matches" hidden></ul>
       </form>
       <div class="wl-ctl wl-layers" role="group" aria-label="Which power plants to map">
-        <button type="button" data-layer="running" aria-pressed="true">Existing</button>
-        <button type="button" data-layer="committed" aria-pressed="false">Committed</button>
-        <button type="button" data-layer="indicative" aria-pressed="false">Indicative</button>
-        <button type="button" data-layer="offgrid" aria-pressed="false">Off-grid</button>
+        <button type="button" data-layer="running" aria-pressed="true">Existing<small>built</small></button>
+        <button type="button" data-layer="committed" aria-pressed="false">Firm plans<small>committed</small></button>
+        <button type="button" data-layer="indicative" aria-pressed="false">Early plans<small>indicative</small></button>
+        <button type="button" data-layer="offgrid" aria-pressed="false">Off-grid<small>small islands</small></button>
       </div>
       <div class="wl-only" id="only" hidden><span>Showing only <b data-draw="only-name">—</b></span><button type="button" id="only-clear">Show all</button></div>
       <div class="wl-stage">
@@ -67,46 +89,18 @@
         <p class="wl-cap" id="year-say"></p>
       </div>
       <div class="wl-pick" id="pick" data-draw="pick" role="region" aria-label="Details of the picked site" aria-live="polite" hidden></div>
-      <div class="wl-lines"><span><i style="--w:3px;--c:#dfe8ea"></i>500 kV</span><span><i style="--w:2px;--c:#93a9b1"></i>230 kV</span><span><i style="--w:1px;--c:#7c929a"></i>138 and 115 kV</span><span><i style="--w:2px;--c:var(--flow)"></i>350 kV DC</span><span><i style="--w:4px;--c:var(--flow);--s:dashed"></i>Undersea cable</span></div>
+      <p class="wl-tip">Tap a mark for details. Pinch or press + to zoom in.</p>
+      <div class="wl-key2" data-draw="mapkey" role="group" aria-label="Show only one energy type"></div>
       <p class="wl-wind" id="wind-note" hidden><span id="wind-say"></span><button type="button" id="wind" aria-pressed="true">Stop the wind</button></p>
+      <details class="wl-how"><summary>About this map</summary>
+      <div class="wl-lines"><span><i style="--w:3px;--c:#dfe8ea"></i>500 kV</span><span><i style="--w:2px;--c:#93a9b1"></i>230 kV</span><span><i style="--w:1px;--c:#7c929a"></i>138 and 115 kV</span><span><i style="--w:2px;--c:var(--flow)"></i>350 kV DC</span><span><i style="--w:4px;--c:var(--flow);--s:dashed"></i>Undersea cable</span></div>
       <p class="wl-cap" data-layer-note="running">Existing plants of about 10 MW or more, plus the main off-grid ones, sized by capacity. The map doesn’t show which are generating right now. White hexagons are gas, LNG and oil sites. Tap any mark or cable for details.</p>
       <p class="wl-cap" data-layer-note="committed" hidden>Committed projects of 40 MW or more, placed by town. Tap a mark for the company and target year.</p>
       <p class="wl-cap" data-layer-note="indicative" hidden>Hollow marks are indicative projects: 100 MW or more in Luzon, 40 MW or more elsewhere. Offshore wind sites are only roughly placed.</p>
       <p class="wl-cap" data-layer-note="offgrid" hidden>Islands in purple run on their own small grids. Large marks are their main plants. Small marks are microgrids; hollow ones are being built or awarded. Some very small islands aren’t drawn.</p>
-      <p class="wl-cap">Pinch, double-tap or press + to zoom, and plant names appear. Shapes and colors match “Power stations by energy type”. Lines between substations are drawn straight, so routes are approximate.<span data-layer-note="running"> Grey islands run on their own small grids: tap “Off-grid”.</span></p>
+      <p class="wl-cap">Lines between substations are drawn straight, so routes are approximate.<span data-layer-note="running"> Grey islands run on their own small grids: tap “Off-grid”.</span></p>
+      </details>
     </section>
-      <section class="pg-card" id="cables">
-        <h2 class="pg-h2">Undersea power cables</h2>
-        <p class="pg-sub">The most each can carry, from NGCP’s 2026 plan. DOE plans on less from Luzon to Visayas: up to <b data-draw="lk-luz" data-source="links" data-field="max_mw" data-where="link=luz_to_vis">—</b> MW.</p>
-        <div class="pg-tw"><table class="pg-tbl wl-cab" data-source="cables" data-row-key="cable">
-          <thead><tr><th data-field="cable">Cable</th><th data-field="mw">MW</th><th data-field="kv">kV</th></tr></thead>
-          <tbody data-draw="cable-rows"></tbody>
-        </table></div>
-      </section>
-      <section class="pg-card" id="gridsys">
-        <h2 class="pg-h2">Transmission grid, <span data-draw="isle-2">—</span></h2>
-        <p class="pg-sub">NGCP’s lines and substations at December 2025.</p>
-        <div class="wl-three">
-          <div><div class="wl-lab">Lines, circuit km</div><div class="wl-num"><span data-draw="gs-km" data-source="isle_grid">—</span></div></div>
-          <div><div class="wl-lab">Substations</div><div class="wl-num"><span data-draw="gs-n" data-source="isle_grid">—</span></div></div>
-          <div><div class="wl-lab">Their capacity</div><div class="wl-num"><span data-draw="gs-mva" data-source="isle_grid">—</span> <small>GVA</small></div></div>
-        </div>
-      </section>
-      <section class="pg-card" id="imports">
-        <h2 class="pg-h2">Power imports</h2>
-        <div class="sg-split">
-          <div><div class="wl-lab">From other countries</div><div class="wl-num">0 <small>MW</small></div></div>
-          <p class="pg-sub">No cable links the grid to another country yet. DOE says a <a href="https://www.unescap.org/sites/default/d8files/event-documents/3b_Philippines%20Intervention.pdf" target="_blank" rel="noopener">cross-border link is being studied</a> with Brunei, Indonesia and Malaysia.</p>
-        </div>
-        <h3 class="wl-h3">Net power moved in 2025, the latest full year</h3>
-        <ul class="im-rows" data-draw="im-rows" data-source="transfers"></ul>
-        <h3 class="wl-h3">Imported energy, from PSA</h3>
-        <p class="pg-sub" id="psa" aria-live="polite">—</p>
-        <p class="wl-cap" style="margin-left:0">Philippine Statistics Authority, <a href="https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__3G__ELE__ES/0012F2BPES1.px" target="_blank" rel="noopener">OpenSTAT Table 14.1a</a>, <a href="https://openstat.psa.gov.ph/Terms" target="_blank" rel="noopener">CC BY 4.0</a>. Loaded from PSA’s open data API; the share is worked out here.</p>
-        <details class="wl-how"><summary>How is 2025 estimated?</summary>
-          <p class="pg-sub">Each grid’s demand in NGCP’s hourly file, minus what its own plants generated in DOE’s 2025 statistics. Plants use some power themselves, so the same share (about 7%) is taken off every grid. The “at least” and “at most” figures leave that share out. DOE released its 2025 totals in June 2026, so 2026 totals should follow in 2027.</p>
-        </details>
-      </section>
     </div>
 
     <div class="wl-side">
@@ -117,21 +111,21 @@
           <div class="fig-a">
             <div class="wl-lab" data-view="now"><span data-draw="fig-who">The Philippines</span> is using, about <span class="fig-tag" data-draw="fig-tag" hidden></span></div>
             <div class="wl-lab" data-view="replay" hidden><span data-draw="isle-3">—</span>: demand in the market’s schedule at <span data-draw="r-time2" data-source="rtd">—</span></div>
-            <div class="fig-big"><span class="wl-big" data-draw="r-total" data-source="estimate rtd" data-field="total">—</span><span>GW</span></div>
+            <div class="fig-big"><span class="wl-big" data-draw="r-total" data-source="estimate rtd" data-field="total">—</span><span><button type="button" class="term" data-term="gw">GW</button></span></div>
             <div class="fig-note" data-view="now">Likely <b data-draw="r-range" data-source="estimate">—</b> GW. <span data-draw="fig-peak"></span></div>
           </div>
           <div class="fig-b" data-view="now">
-            <div class="wl-lab">Spare, roughly</div>
+            <div class="wl-lab"><button type="button" class="term" data-term="spare">Spare power</button>, roughly</div>
             <div class="fig-mid"><span data-draw="n-spare" data-source="week estimate">—</span> <small>GW</small></div>
             <div class="fig-note">of at least <b data-draw="n-supply" data-source="week">—</b> GW DOE expected</div>
             <div class="fig-spark" data-draw="fig-spark" data-source="week estimate"></div>
           </div>
           <div class="fig-b" data-view="replay" hidden><div class="wl-lab">Generation scheduled</div><div class="fig-mid"><span data-draw="r-gen" data-source="rtd" data-field="gen">—</span> <small>GW</small></div><div class="fig-note">Left unserved: <span data-draw="r-cut" data-source="rtd" data-field="cut">—</span> MW</div></div>
           <div class="fig-c">
-            <div class="wl-lab">Renewable power</div>
+            <div class="wl-lab"><button type="button" class="term" data-term="renewable">Renewable power</button></div>
             <div class="fig-mid"><span data-draw="co-re" data-source="mix_now">—</span></div>
             <div class="fig-note">of 2026 generation nationwide, DOE says</div>
-            <div class="fig-note">Spot price, Nov 2026: <b>₱<span data-draw="r-price" data-source="iemop" data-field="price_php_kwh">—</span></b> per kWh</div>
+            <div class="fig-note"><button type="button" class="term" data-term="spot">Spot price</button>, Nov 2026: <b>₱<span data-draw="r-price" data-source="iemop" data-field="price_php_kwh">—</span></b> per kWh</div>
           </div>
         </div>
         <p class="wl-old" id="old-outlook" data-draw="n-old" data-source="week" hidden></p>
@@ -151,7 +145,7 @@
       <section class="pg-card wall" id="mix">
         <h2 class="pg-h2">Where the electricity comes from, <span data-draw="isle-6">—</span></h2>
         <div class="wl-mix" data-draw="mixbar" data-source="isle_mix" role="img" aria-label="Share of 2025 generation"></div>
-        <p class="pg-sub">DOE’s figures for 2025, the latest full year: <b data-draw="m-twh" data-source="isle_mix" data-field="total_twh">—</b> TWh made here, none imported from other countries. Renewables rose from <span data-draw="mix-was" data-source="mix_now">—</span> last year to <b data-draw="mix-re" data-source="mix_now">—</b> in 2026, DOE said in December.</p>
+        <p class="pg-sub">DOE’s figures for 2025, the latest full year: <b data-draw="m-twh" data-source="isle_mix" data-field="total_twh">—</b> <button type="button" class="term" data-term="twh">TWh</button> made here, none imported from other countries. Renewables rose from <span data-draw="mix-was" data-source="mix_now">—</span> last year to <b data-draw="mix-re" data-source="mix_now">—</b> in 2026, DOE said in December.</p>
       </section>
 
       <div class="duo">
@@ -159,7 +153,7 @@
         <h2 class="pg-h2">Grid frequency</h2>
         <p class="fq-note"><b>Not a live reading.</b> Turn the dial, or tap a date.</p>
         <div class="fq-dial" data-draw="freq" data-source="frequency_limits frequency_events" style="min-height:150px"></div>
-        <div class="fq-num"><b data-draw="freq-num">60</b> Hz</div>
+        <div class="fq-num"><b data-draw="freq-num">60</b> <button type="button" class="term" data-term="hz">Hz</button></div>
         <input class="wl-range sg-hz" id="hz" type="range" min="58.6" max="61.4" step="0.01" value="60" aria-label="Try a frequency, in hertz">
         <div class="wl-ctl" data-draw="freq-picks" role="group" aria-label="Target and real events"></div>
         <p class="sg-say" data-draw="freq-say" aria-live="polite"></p>
@@ -226,106 +220,79 @@
       </section>
       </div>
 
-      <section class="pg-card" id="energy">
+
+
+
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <div class="grp-top"><h2>More details</h2><button type="button" id="grp-all">Open all</button></div>
+  <details class="grp" id="g-plants">
+    <summary><h2>Power plants and cables</h2><span class="grp-say"><span data-draw="g1"></span></span></summary>
+    <div class="grp-in">
+  <section class="pg-card" id="energy">
         <h2 class="pg-h2">Power stations by energy type, <span data-draw="isle-4">—</span></h2>
         <p class="pg-sub">Installed capacity in MW on the main grids, from DOE’s list at 30 September 2026. Off-grid islands are counted separately. Tap a type to show only its stations on the map.</p>
         <div class="wl-en" data-draw="energy" data-source="isle_cap" style="min-height:376px"></div>
         <p class="wl-cap" style="margin-left:0">Shares leave out storage, which holds power rather than making it.</p>
       </section>
-
-        <section class="pg-card" id="grids" data-isle="all">
-          <h2 class="pg-h2"><span data-view="now">Estimated demand</span><span data-view="replay" hidden>Demand</span> by grid</h2>
-          <div class="pg-chart" data-draw="gridbars" data-source="estimate rtd" style="min-height:138px"></div>
-        </section>
-
-
-        <section class="pg-card" id="alerts" data-isle="all vis">
-          <h2 class="pg-h2">Visayas grid alerts in 2026</h2>
-          <p class="pg-sub">January to November, by NGCP’s count.</p>
-          <div class="pg-chart" data-draw="alertbars" data-source="alerts" style="min-height:92px"></div>
-        </section>
+  <section class="pg-card" id="cables">
+        <h2 class="pg-h2">Undersea power cables</h2>
+        <p class="pg-sub">The most each can carry, from NGCP’s 2026 plan. DOE plans on less from Luzon to Visayas: up to <b data-draw="lk-luz" data-source="links" data-field="max_mw" data-where="link=luz_to_vis">—</b> MW.</p>
+        <div class="pg-tw"><table class="pg-tbl wl-cab" data-source="cables" data-row-key="cable">
+          <thead><tr><th data-field="cable">Cable</th><th data-field="mw">MW</th><th data-field="kv">kV</th></tr></thead>
+          <tbody data-draw="cable-rows"></tbody>
+        </table></div>
+      </section>
+  <section class="pg-card" id="capacity-card">
+      <h2 class="pg-h2">Installed capacity by technology, September 2026</h2>
+      <p class="pg-sub">GW of nameplate capacity on the main grids, without storage or off-grid plants.</p>
+      <div class="pg-chart" data-draw="capchart" data-source="cap_gw" style="min-height:280px"></div>
+      <div class="pg-leg"><span class="k-f">Fossil</span><span class="k-r">Renewable</span></div>
+    </section>
+  <div class="pair">
+      <section class="pg-card" id="gridsys">
+        <h2 class="pg-h2">The main power lines, <span data-draw="isle-2">—</span></h2>
+        <p class="pg-sub">NGCP’s lines and substations at December 2025.</p>
+        <div class="wl-three">
+          <div><div class="wl-lab">Lines, <button type="button" class="term" data-term="ckm">circuit km</button></div><div class="wl-num"><span data-draw="gs-km" data-source="isle_grid">—</span></div></div>
+          <div><div class="wl-lab">Substations</div><div class="wl-num"><span data-draw="gs-n" data-source="isle_grid">—</span></div></div>
+          <div><div class="wl-lab">Their capacity</div><div class="wl-num"><span data-draw="gs-mva" data-source="isle_grid">—</span> <small><button type="button" class="term" data-term="gva">GVA</button></small></div></div>
+        </div>
+      </section>
+  <section class="pg-card" id="imports">
+        <h2 class="pg-h2">Power imports</h2>
+        <div class="sg-split">
+          <div><div class="wl-lab">From other countries</div><div class="wl-num">0 <small>MW</small></div></div>
+          <p class="pg-sub">No cable links the grid to another country yet. DOE says a <a href="https://www.unescap.org/sites/default/d8files/event-documents/3b_Philippines%20Intervention.pdf" target="_blank" rel="noopener">cross-border link is being studied</a> with Brunei, Indonesia and Malaysia.</p>
+        </div>
+        <h3 class="wl-h3">Net power moved in 2025, the latest full year</h3>
+        <ul class="im-rows" data-draw="im-rows" data-source="transfers"></ul>
+        <h3 class="wl-h3">Imported energy, from PSA</h3>
+        <p class="pg-sub" id="psa" aria-live="polite">—</p>
+        <p class="wl-cap" style="margin-left:0">Philippine Statistics Authority, <a href="https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__3G__ELE__ES/0012F2BPES1.px" target="_blank" rel="noopener">OpenSTAT Table 14.1a</a>, <a href="https://openstat.psa.gov.ph/Terms" target="_blank" rel="noopener">CC BY 4.0</a>. Loaded from PSA’s open data API; the share is worked out here.</p>
+        <details class="wl-how"><summary>How is 2025 estimated?</summary>
+          <p class="pg-sub">Each grid’s demand in NGCP’s hourly file, minus what its own plants generated in DOE’s 2025 statistics. Plants use some power themselves, so the same share (about 7%) is taken off every grid. The “at least” and “at most” figures leave that share out. DOE released its 2025 totals in June 2026, so 2026 totals should follow in 2027.</p>
+        </details>
+      </section>
+      </div>
     </div>
-  </div>
-
-  <section class="pg-card" id="offgrid">
-    <h2 class="pg-h2">Off-grid islands and microgrids, <span data-draw="isle-10">—</span></h2>
-    <p class="pg-sub">These islands and remote towns aren’t connected to the main grids. They run their own plants, and their MW aren’t in the totals above.</p>
-    <div class="wl-three">
-      <div><div class="wl-lab">Installed</div><div class="wl-num"><span data-draw="off-mw" data-source="offgrid_isle" data-field="installed_mw">—</span> <small>MW</small></div></div>
-      <div><div class="wl-lab">Can be relied on</div><div class="wl-num"><span data-draw="off-dep" data-source="offgrid_isle" data-field="dependable_mw">—</span> <small>MW</small></div></div>
-      <div><div class="wl-lab">Existing microgrids</div><div class="wl-num"><span data-draw="off-n" data-source="offgrid_isle" data-field="running">—</span></div></div>
-    </div>
-    <div class="wl-ctl"><button type="button" id="map-off">See them on the map</button></div>
-    <h3 class="wl-h3">Main off-grid islands</h3>
-    <table class="pg-tbl wl-sites" data-source="offgrid_list" data-row-key="island">
-      <thead><tr><th data-field="island">Island, its plants in MW, and who runs them</th><th data-field="mw">MW found</th></tr></thead>
-      <tbody data-draw="off-rows"></tbody>
-    </table>
-    <div class="wl-ctl"><button type="button" id="more-off"><span class="more">Show all islands</span><span class="less" hidden>Show fewer</span></button></div>
-    <p class="wl-cap" style="margin-left:0">Not every plant. DOE’s off-grid list could only be read in part, so “MW found” is lower than an island’s real total. Most figures are from March 2026.</p>
-    <h3 class="wl-h3">Community microgrids</h3>
-    <div class="wl-ctl" role="group" aria-label="Which microgrids to list">
-      <button type="button" data-micro="running" aria-pressed="true">Existing</button>
-      <button type="button" data-micro="coming" aria-pressed="false">On the way</button>
-    </div>
-    <p class="pg-sub" style="margin-top:12px"><b data-draw="micro-count" data-source="microgrids">—</b></p>
-    <table class="pg-tbl wl-sites" data-source="microgrids" data-row-key="id">
-      <thead><tr><th data-field="name">Site, company and power source</th><th data-field="kw">kW</th></tr></thead>
-      <tbody data-draw="micro-rows"></tbody>
-    </table>
-    <div class="wl-ctl"><button type="button" id="more-micro"><span class="more">Show all</span><span class="less" hidden>Show fewer</span></button></div>
-    <p class="wl-cap" style="margin-left:0">From DOE’s microgrid file, read on 30 December 2026. It leaves out many small diesel plants, and systems that serve one use, such as solar pumps, are not shown. A few plants are in both lists, so don’t add them together. kW here leaves out batteries. 1,000 kW is 1 MW.</p>
-  </section>
-
-  <section class="pg-card" id="planned">
-    <h2 class="pg-h2">Planned projects, <span data-draw="isle-7">—</span></h2>
-    <p class="pg-sub">New power plants on DOE’s lists. Committed projects are the firmer ones. Indicative projects are still being developed, and some may never be built.</p>
-    <div class="wl-three">
-      <div><div class="wl-lab">Existing</div><div class="wl-num"><span data-draw="pl-now" data-source="planned_totals" data-field="running_gw">—</span> <small>GW</small></div></div>
-      <div><div class="wl-lab">Committed</div><div class="wl-num"><span data-draw="pl-com" data-source="planned_totals" data-field="committed_gw">—</span> <small>GW</small></div></div>
-      <div><div class="wl-lab">Indicative</div><div class="wl-num"><span data-draw="pl-ind" data-source="planned_totals" data-field="indicative_gw">—</span> <small>GW</small></div></div>
-    </div>
-    <div class="wl-ctl" role="group" aria-label="Which projects to list">
-      <button type="button" data-plan="committed" aria-pressed="true">Committed</button>
-      <button type="button" data-plan="indicative" aria-pressed="false">Indicative</button>
-    </div>
-    <p class="pg-sub" style="margin-top:12px">Renewables make up <b data-draw="pl-re" data-source="planned_totals">—</b> of this capacity.</p>
-    <table class="pg-tbl wl-plan" data-source="planned_types" data-row-key="fuel">
-      <thead><tr><th>MW</th><th data-field="luz">Luzon</th><th data-field="vis">Visayas</th><th data-field="min">Mindanao</th><th data-field="all" class="wide">All</th></tr></thead>
-      <tbody data-draw="plan-rows"></tbody>
-    </table>
-    <p class="wl-cap" style="margin-left:0" data-plan-note="committed">DOE’s totals as reported in June 2026. Its July list for Luzon was used to split solar, wind, hydro and biomass between Luzon and Visayas, so those could be off by a few hundred MW. Some of these projects may be running by now.</p>
-    <p class="wl-cap" style="margin-left:0" data-plan-note="indicative" hidden>DOE’s lists at 30 November 2025 for Luzon and Visayas, and September 2026 for Mindanao.</p>
-    <h3 class="wl-h3">Project sites, largest first</h3>
-    <p class="pg-sub"><b data-draw="site-count" data-source="sites">—</b>. Tap a name to see it on the map.</p>
-    <table class="pg-tbl wl-sites" data-source="sites" data-row-key="id">
-      <thead><tr><th data-field="name">Project, company, place and target year</th><th data-field="mw">MW</th></tr></thead>
-      <tbody data-draw="site-rows"></tbody>
-    </table>
-    <div class="wl-ctl">
-      <button type="button" id="more-sites"><span class="more">Show all</span><span class="less" hidden>Show fewer</span></button>
-      <button type="button" id="map-sites">See them on the map</button>
-    </div>
-    <p class="wl-cap" style="margin-left:0">Sites come from DOE’s July 2026 list for committed projects in Luzon, and from DOE and NGCP lists dated 2025 to June 2026 for the rest. Smaller projects, and any without a clear location, are left out.</p>
-    <p class="wl-cap" style="margin-left:0">The two lists have different dates, so a project can be in both. Don’t add them together. Storage is left out of the totals, and its Luzon and Visayas figures are from November 2025. “Already running” is DOE’s list at 30 September 2026.</p>
-  </section>
-
-  <section class="pg-card" id="owners">
-    <h2 class="pg-h2">Companies behind the plants, <span data-draw="isle-8">—</span></h2>
-    <p class="pg-sub">MW at the sites on this map, not each company’s full portfolio. Tap a company to see its sites.</p>
-    <table class="pg-tbl wl-own" data-source="owners" data-row-key="group">
-      <thead><tr><th data-field="group">Company group</th><th data-field="running">Existing</th><th data-field="committed">Committed</th><th data-field="indicative">Indicative</th></tr></thead>
-      <tbody data-draw="own-rows"></tbody>
-    </table>
-    <p class="wl-cap" style="margin-left:0">Most Luzon operators are from DOE’s September 2026 list. Smaller plants, Visayas and Mindanao mostly follow a public copy of DOE’s 2024 list, so an owner may have changed. Parent groups were matched by hand, so check one before quoting it. Off-grid plants are included. A plant with several owners counts in full for each.</p>
-  </section>
-
-  <section class="pg-card" id="infra">
-    <h2 class="pg-h2">Fuel and grid companies, <span data-draw="isle-9">—</span></h2>
-    <p class="pg-sub">The private companies that bring in fuel, run the transmission grid and deliver power. Electric cooperatives and smaller utilities serve most other areas.</p>
-    <ul class="wl-infra" data-draw="infra-rows" data-source="infra"></ul>
-  </section>
-
+  </details>
+  <details class="grp" id="g-supply">
+    <summary><h2>Supply, demand and alerts</h2><span class="grp-say"><span data-draw="g2"></span></span></summary>
+    <div class="grp-in">
   <section class="pg-card" id="doe-week">
     <h2 class="pg-h2">DOE’s outlook for <span data-draw="w-title" data-source="week">—</span></h2>
     <p class="pg-sub">The newest weekly outlook found. Alerts: <b data-draw="w-alerts" data-source="week">—</b>.</p>
@@ -337,7 +304,6 @@
     </div>
     <p class="pg-sub" style="margin-top:12px">DOE is also tracking <b data-draw="p-n" data-source="projects" data-field="projects" data-row="0">—</b> new power projects, <b data-draw="p-mw" data-source="projects" data-field="mw" data-row="0">—</b> MW in all, still in testing.</p>
   </section>
-
   <section class="pg-card" id="gridfacts-card">
     <h2 class="pg-h2">Capacity and highest demand by grid</h2>
     <p class="pg-sub">DOE’s plant list at 30 September 2026. Highest demand is the 2026 record as of mid-July, set in May on all three grids.</p>
@@ -348,7 +314,38 @@
       </table>
     </div>
   </section>
-
+        <section class="pg-card" id="alerts" data-isle="all vis">
+          <h2 class="pg-h2">Visayas grid alerts in 2026</h2>
+          <p class="pg-sub"><button type="button" class="term" data-term="yellow">What do yellow and red mean?</button></p>
+          <p class="pg-sub">January to November, by NGCP’s count.</p>
+          <div class="pg-chart" data-draw="alertbars" data-source="alerts" style="min-height:92px"></div>
+        </section>
+        <section class="pg-card" id="grids" data-isle="all">
+          <h2 class="pg-h2"><span data-view="now">Estimated demand</span><span data-view="replay" hidden>Demand</span> by grid</h2>
+          <div class="pg-chart" data-draw="gridbars" data-source="estimate rtd" style="min-height:138px"></div>
+        </section>
+  <section class="pg-card" id="by-grid">
+    <h2 class="pg-h2">How much of each grid’s supply was in use</h2>
+    <p class="pg-sub">Average demand as a share of average available supply, November 2026.</p>
+    <p class="wl-cap pg-src" style="margin-left:0">Source: IEMOP, as reported by <a href="https://context.ph/2026/12/16/lower-power-market-proces-in-november-maybease-december-electricity-bills/" target="_blank" rel="noopener">Context.ph</a> on 16 December 2026.</p>
+    <div class="pg-chart" data-draw="used" data-source="nov" style="min-height:190px"></div>
+    <div class="pg-tw">
+      <table class="pg-tbl" data-source="nov" data-row-key="grid">
+        <thead><tr><th data-field="grid">Grid</th><th data-field="demand_mw">Demand, MW</th><th data-field="supply_mw">Supply, MW</th><th data-field="margin_mw">Left over, MW</th><th data-field="price_php_kwh">₱/kWh</th></tr></thead>
+        <tbody data-draw="nov-rows"></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="pg-card" id="outlook">
+      <h2 class="pg-h2">What DOE projects for 2027</h2>
+      <p class="pg-sub">Available capacity against the year’s peak demand, before operating reserves. From DOE’s 23 December 2026 release.</p>
+      <div class="pg-tw">
+        <table class="pg-tbl" data-source="out27" data-row-key="grid">
+          <thead><tr><th data-field="grid">Grid</th><th data-field="available_mw">Available, MW</th><th data-field="peak_mw">Peak, MW</th><th data-field="margin_mw">Margin, MW</th></tr></thead>
+          <tbody data-draw="out-rows"></tbody>
+        </table>
+      </div>
+    </section>
   <section class="pg-card" id="daily">
     <h2 class="pg-h2">Latest daily outlook for each grid</h2>
     <p class="pg-sub">NGCP’s available generating capacity against the day’s peak demand. The dates differ because these are the newest readings found for each grid. The newest one shows, including any you add.</p>
@@ -393,7 +390,6 @@
       </div>
     </details>
   </section>
-
   <section id="november">
     <h2 class="pg-h2">Whole system, November 2026</h2>
     <p class="pg-sub">Averages for the market month that ended 25 November, compared with October. Supply is capacity offered to the market, not power generated.</p>
@@ -421,55 +417,119 @@
       </div>
     </div>
   </section>
-
-  <section class="pg-card" id="by-grid">
-    <h2 class="pg-h2">How much of each grid’s supply was in use</h2>
-    <p class="pg-sub">Average demand as a share of average available supply, November 2026.</p>
-    <p class="wl-cap pg-src" style="margin-left:0">Source: IEMOP, as reported by <a href="https://context.ph/2026/12/16/lower-power-market-proces-in-november-maybease-december-electricity-bills/" target="_blank" rel="noopener">Context.ph</a> on 16 December 2026.</p>
-    <div class="pg-chart" data-draw="used" data-source="nov" style="min-height:190px"></div>
-    <div class="pg-tw">
-      <table class="pg-tbl" data-source="nov" data-row-key="grid">
-        <thead><tr><th data-field="grid">Grid</th><th data-field="demand_mw">Demand, MW</th><th data-field="supply_mw">Supply, MW</th><th data-field="margin_mw">Left over, MW</th><th data-field="price_php_kwh">₱/kWh</th></tr></thead>
-        <tbody data-draw="nov-rows"></tbody>
-      </table>
     </div>
+  </details>
+  <details class="grp" id="g-plans">
+    <summary><h2>New plants on the way</h2><span class="grp-say"><span data-draw="g3"></span></span></summary>
+    <div class="grp-in one">
+  <section class="pg-card" id="planned">
+    <h2 class="pg-h2">Planned projects, <span data-draw="isle-7">—</span></h2>
+    <p class="pg-sub">New power plants on DOE’s lists. <button type="button" class="term" data-term="committed">Firm plans</button> are what DOE calls committed projects. <button type="button" class="term" data-term="indicative">Early plans</button> are what it calls indicative: still being developed, and some may never be built.</p>
+    <div class="wl-three">
+      <div><div class="wl-lab">Existing</div><div class="wl-num"><span data-draw="pl-now" data-source="planned_totals" data-field="running_gw">—</span> <small>GW</small></div></div>
+      <div><div class="wl-lab">Firm plans</div><div class="wl-num"><span data-draw="pl-com" data-source="planned_totals" data-field="committed_gw">—</span> <small>GW</small></div></div>
+      <div><div class="wl-lab">Early plans</div><div class="wl-num"><span data-draw="pl-ind" data-source="planned_totals" data-field="indicative_gw">—</span> <small>GW</small></div></div>
+    </div>
+    <div class="wl-ctl" role="group" aria-label="Which projects to list">
+      <button type="button" data-plan="committed" aria-pressed="true">Firm plans</button>
+      <button type="button" data-plan="indicative" aria-pressed="false">Early plans</button>
+    </div>
+    <p class="pg-sub" style="margin-top:12px">Renewables make up <b data-draw="pl-re" data-source="planned_totals">—</b> of this capacity.</p>
+    <table class="pg-tbl wl-plan" data-source="planned_types" data-row-key="fuel">
+      <thead><tr><th>MW</th><th data-field="luz">Luzon</th><th data-field="vis">Visayas</th><th data-field="min">Mindanao</th><th data-field="all" class="wide">All</th></tr></thead>
+      <tbody data-draw="plan-rows"></tbody>
+    </table>
+    <p class="wl-cap" style="margin-left:0" data-plan-note="committed">DOE’s totals as reported in June 2026. Its July list for Luzon was used to split solar, wind, hydro and biomass between Luzon and Visayas, so those could be off by a few hundred MW. Some of these projects may be running by now.</p>
+    <p class="wl-cap" style="margin-left:0" data-plan-note="indicative" hidden>DOE’s lists at 30 November 2025 for Luzon and Visayas, and September 2026 for Mindanao.</p>
+    <h3 class="wl-h3">Project sites, largest first</h3>
+    <p class="pg-sub"><b data-draw="site-count" data-source="sites">—</b>. Tap a name to see it on the map.</p>
+    <table class="pg-tbl wl-sites" data-source="sites" data-row-key="id">
+      <thead><tr><th data-field="name">Project, company, place and target year</th><th data-field="mw">MW</th></tr></thead>
+      <tbody data-draw="site-rows"></tbody>
+    </table>
+    <div class="wl-ctl">
+      <button type="button" id="more-sites"><span class="more">Show all</span><span class="less" hidden>Show fewer</span></button>
+      <button type="button" id="map-sites">See them on the map</button>
+    </div>
+    <p class="wl-cap" style="margin-left:0">Sites come from DOE’s July 2026 list for committed projects in Luzon, and from DOE and NGCP lists dated 2025 to June 2026 for the rest. Smaller projects, and any without a clear location, are left out.</p>
+    <p class="wl-cap" style="margin-left:0">The two lists have different dates, so a project can be in both. Don’t add them together. Storage is left out of the totals, and its Luzon and Visayas figures are from November 2025. “Already running” is DOE’s list at 30 September 2026.</p>
   </section>
-
+    </div>
+  </details>
+  <details class="grp" id="g-islands">
+    <summary><h2>Islands with their own power</h2><span class="grp-say"><span data-draw="g4"></span></span></summary>
+    <div class="grp-in one">
+  <section class="pg-card" id="offgrid">
+    <h2 class="pg-h2">Off-grid islands and microgrids, <span data-draw="isle-10">—</span></h2>
+    <p class="pg-sub">These islands and remote towns aren’t connected to the main grids. They run their own plants, and their MW aren’t in the totals above.</p>
+    <div class="wl-three">
+      <div><div class="wl-lab">Installed</div><div class="wl-num"><span data-draw="off-mw" data-source="offgrid_isle" data-field="installed_mw">—</span> <small>MW</small></div></div>
+      <div><div class="wl-lab"><button type="button" class="term" data-term="dependable">Can be relied on</button></div><div class="wl-num"><span data-draw="off-dep" data-source="offgrid_isle" data-field="dependable_mw">—</span> <small>MW</small></div></div>
+      <div><div class="wl-lab">Existing microgrids</div><div class="wl-num"><span data-draw="off-n" data-source="offgrid_isle" data-field="running">—</span></div></div>
+    </div>
+    <div class="wl-ctl"><button type="button" id="map-off">See them on the map</button></div>
+    <h3 class="wl-h3">Main off-grid islands</h3>
+    <table class="pg-tbl wl-sites" data-source="offgrid_list" data-row-key="island">
+      <thead><tr><th data-field="island">Island, its plants in MW, and who runs them</th><th data-field="mw">MW found</th></tr></thead>
+      <tbody data-draw="off-rows"></tbody>
+    </table>
+    <div class="wl-ctl"><button type="button" id="more-off"><span class="more">Show all islands</span><span class="less" hidden>Show fewer</span></button></div>
+    <p class="wl-cap" style="margin-left:0">Not every plant. DOE’s off-grid list could only be read in part, so “MW found” is lower than an island’s real total. Most figures are from March 2026.</p>
+    <h3 class="wl-h3">Community <button type="button" class="term" data-term="microgrid">microgrids</button></h3>
+    <div class="wl-ctl" role="group" aria-label="Which microgrids to list">
+      <button type="button" data-micro="running" aria-pressed="true">Existing</button>
+      <button type="button" data-micro="coming" aria-pressed="false">On the way</button>
+    </div>
+    <p class="pg-sub" style="margin-top:12px"><b data-draw="micro-count" data-source="microgrids">—</b></p>
+    <table class="pg-tbl wl-sites" data-source="microgrids" data-row-key="id">
+      <thead><tr><th data-field="name">Site, company and power source</th><th data-field="kw">kW</th></tr></thead>
+      <tbody data-draw="micro-rows"></tbody>
+    </table>
+    <div class="wl-ctl"><button type="button" id="more-micro"><span class="more">Show all</span><span class="less" hidden>Show fewer</span></button></div>
+    <p class="wl-cap" style="margin-left:0">From DOE’s microgrid file, read on 30 December 2026. It leaves out many small diesel plants, and systems that serve one use, such as solar pumps, are not shown. A few plants are in both lists, so don’t add them together. kW here leaves out batteries. 1,000 kW is 1 MW.</p>
+  </section>
+    </div>
+  </details>
+  <details class="grp" id="g-owners">
+    <summary><h2>Who owns and runs it</h2><span class="grp-say"><span data-draw="g5"></span></span></summary>
+    <div class="grp-in">
+  <section class="pg-card" id="owners">
+    <h2 class="pg-h2">Companies behind the plants, <span data-draw="isle-8">—</span></h2>
+    <p class="pg-sub">MW at the sites on this map, not each company’s full portfolio. Tap a company to see its sites.</p>
+    <table class="pg-tbl wl-own" data-source="owners" data-row-key="group">
+      <thead><tr><th data-field="group">Company group</th><th data-field="running">Existing</th><th data-field="committed">Firm plans</th><th data-field="indicative">Early plans</th></tr></thead>
+      <tbody data-draw="own-rows"></tbody>
+    </table>
+    <p class="wl-cap" style="margin-left:0">Most Luzon operators are from DOE’s September 2026 list. Smaller plants, Visayas and Mindanao mostly follow a public copy of DOE’s 2024 list, so an owner may have changed. Parent groups were matched by hand, so check one before quoting it. Off-grid plants are included. A plant with several owners counts in full for each.</p>
+  </section>
+  <section class="pg-card" id="infra">
+    <h2 class="pg-h2">Fuel and grid companies, <span data-draw="isle-9">—</span></h2>
+    <p class="pg-sub">The private companies that bring in fuel, run the transmission grid and deliver power. Electric cooperatives and smaller utilities serve most other areas.</p>
+    <ul class="wl-infra" data-draw="infra-rows" data-source="infra"></ul>
+  </section>
+    </div>
+  </details>
+  <details class="grp" id="g-2025">
+    <summary><h2>The year 2025 in charts</h2><span class="grp-say">How power was made, sold and used, month by month.</span></summary>
+    <div class="grp-in">
   <section class="pg-card" id="generation">
     <h2 class="pg-h2">What generated the power in 2025</h2>
     <p class="pg-sub">Plants generated <b data-draw="g-total" data-source="genyear" data-field="total_twh" data-row="0">—</b> TWh. Renewables supplied <b data-draw="g-re" data-source="genyear" data-field="renewables_pct" data-row="0">—</b>, natural gas <b data-draw="g-gas" data-source="genyear" data-field="gas_pct" data-row="0">—</b>, and coal and oil the other <b data-draw="g-coal" data-source="genyear" data-field="coal_oil_pct" data-row="0">—</b>.</p>
     <div class="pg-chart" data-draw="genchart" data-source="gen_twh" style="min-height:270px"></div>
     <div class="pg-leg"><span class="k-f">Coal and oil</span><span class="k-g">Natural gas</span><span class="k-r">Renewables</span></div>
   </section>
-
-  <div class="pg-grid2">
-    <section class="pg-card" id="balance">
+  <section class="pg-card" id="balance">
       <h2 class="pg-h2">Power generated and power sold, 2025</h2>
       <p class="pg-sub">TWh a month. The gap is mostly power plants’ own use and losses in delivery. System losses alone took <b data-draw="b-loss" data-source="genyear" data-field="loss_pct" data-row="0">—</b> of generation. December sales are missing here.</p>
       <div class="pg-chart" data-draw="balchart" data-source="bal_twh" style="min-height:230px"></div>
     </section>
-    <section class="pg-card" id="luzon-use">
+  <section class="pg-card" id="luzon-use">
       <h2 class="pg-h2">Who used Luzon’s electricity in 2025</h2>
       <p class="pg-sub">TWh, and share of Luzon’s <b data-draw="u-total" data-source="lzuse_total">—</b> TWh.</p>
       <div class="pg-chart" data-draw="usechart" data-source="lzuse" style="min-height:230px"></div>
     </section>
-    <section class="pg-card" id="capacity-card">
-      <h2 class="pg-h2">Installed capacity by technology, September 2026</h2>
-      <p class="pg-sub">GW of nameplate capacity on the main grids, without storage or off-grid plants.</p>
-      <div class="pg-chart" data-draw="capchart" data-source="cap_gw" style="min-height:280px"></div>
-      <div class="pg-leg"><span class="k-f">Fossil</span><span class="k-r">Renewable</span></div>
-    </section>
-    <section class="pg-card" id="outlook">
-      <h2 class="pg-h2">What DOE projects for 2027</h2>
-      <p class="pg-sub">Available capacity against the year’s peak demand, before operating reserves. From DOE’s 23 December 2026 release.</p>
-      <div class="pg-tw">
-        <table class="pg-tbl" data-source="out27" data-row-key="grid">
-          <thead><tr><th data-field="grid">Grid</th><th data-field="available_mw">Available, MW</th><th data-field="peak_mw">Peak, MW</th><th data-field="margin_mw">Margin, MW</th></tr></thead>
-          <tbody data-draw="out-rows"></tbody>
-        </table>
-      </div>
-    </section>
-  </div>
+    </div>
+  </details>
 
   <section class="pg-card" id="official">
     <h2 class="pg-h2">Go to the official sources</h2>
@@ -500,11 +560,16 @@
     </div>
   </section>
 
+  </main>
   <footer class="pg-foot" id="notes">
-    <p class="pg-src">An independent page, not a publication of DOE, NGCP or IEMOP. NGCP runs the transmission grid and IEMOP the spot market. IEMOP’s November averages, NGCP’s daily outlooks, alert counts and some 2026 records are official figures as reported by news sites or uplift.gov.ph, named in the <a href="https://github.com/CopperDust-cell/ph-grid-dashboard/blob/main/DATA_SOURCES.md" target="_blank" rel="noopener">full source list</a>. The weekly and 2027 outlooks come from DOE’s own site.</p>
+    <p>An independent page, not a publication of DOE, NGCP or IEMOP.</p>
+    <details class="wl-how"><summary>Where every figure comes from</summary>
+    <p class="pg-src">NGCP runs the transmission grid and IEMOP the spot market. IEMOP’s November averages, NGCP’s daily outlooks, alert counts and some 2026 records are official figures as reported by news sites or uplift.gov.ph, named in the <a href="https://github.com/CopperDust-cell/ph-grid-dashboard/blob/main/DATA_SOURCES.md" target="_blank" rel="noopener">full source list</a>. The weekly and 2027 outlooks come from DOE’s own site.</p>
     <p>NGCP’s hourly demand was read from a copy of its file in a public GitHub project. <span class="needs-market">The 5-minute file came from a public GitHub copy of IEMOP’s downloads. </span>The planned project totals reached this page through RenewableEnergy.ph, Mindanao Times and the indexed text of DOE’s own lists. Plants of 40 MW or more in Luzon follow DOE’s September 2026 list. The rest mostly follow a public copy of DOE’s 2024 list, kept where they fit DOE’s September 2026 totals. Off-grid plants come from the indexed text of DOE’s March 2026 list, ERC and DOE endorsement lists, and DMCI’s website; microgrids come from DOE’s open data. Town positions are from GeoNames. DOE’s 2025 monthly tables were read from their indexed text, and each row was checked against its printed yearly total. Natural gas is Luzon’s, so any gas burned elsewhere counts under coal and oil. Figures by island are DOE’s and NGCP’s; Mindanao’s grid totals and the 2025 split for Visayas and Mindanao are worked out by subtracting the other islands from the national totals. All site positions are approximate. Transmission lines follow OpenStreetMap’s list of NGCP lines (© OpenStreetMap contributors), with some cable connections and eastern Mindanao added by hand. Map outline: Natural Earth.</p>
+    </details>
   </footer>
 
+  <div class="word" id="word" role="dialog" aria-labelledby="word-name" hidden><h3 id="word-name"></h3><p id="word-text"></p><button type="button" id="word-close">Close</button></div>
   <button type="button" class="ch-open" id="chat-open" aria-expanded="false" aria-controls="chat" aria-label="Ask about this page" hidden><span class="full">Ask about this page</span><span class="mini">Ask</span></button>
   <section class="ch" id="chat" role="dialog" aria-labelledby="chat-title" hidden>
     <header class="ch-top"><h2 id="chat-title" tabindex="-1">Ask about this page</h2><button type="button" id="chat-close">Close</button></header>
@@ -517,14 +582,15 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
-<script src="js/geo.js?v=2026-12-31e"></script>
-<script src="js/dash.js?v=2026-12-31e"></script>
-<script src="js/app.js?v=2026-12-31e"></script>
-<script src="js/map.js?v=2026-12-31e"></script>
-<script src="js/explore.js?v=2026-12-31e"></script>
-<script src="js/signals.js?v=2026-12-31e"></script>
-<script src="js/wall.js?v=2026-12-31e"></script>
-<script src="js/weather.js?v=2026-12-31e"></script>
-<script src="js/chat.js?v=2026-12-31e"></script>
+<script src="js/geo.js?v=2026-12-31f"></script>
+<script src="js/dash.js?v=2026-12-31f"></script>
+<script src="js/app.js?v=2026-12-31f"></script>
+<script src="js/map.js?v=2026-12-31f"></script>
+<script src="js/explore.js?v=2026-12-31f"></script>
+<script src="js/signals.js?v=2026-12-31f"></script>
+<script src="js/wall.js?v=2026-12-31f"></script>
+<script src="js/weather.js?v=2026-12-31f"></script>
+<script src="js/friendly.js?v=2026-12-31f"></script>
+<script src="js/chat.js?v=2026-12-31f"></script>
 </body>
 </html>
