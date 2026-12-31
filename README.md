@@ -35,6 +35,8 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `js/map.js` | The map, with zooming and tapping |
 | `js/explore.js` | Search, the details card, the target-year slider and the section bar |
 | `js/signals.js` | Carbon output, grid frequency and power imports, with one live request to PSA’s OpenSTAT API |
+| `js/wall.js` | Headline figures, the flick-through panel, and the strip of short notes |
+| `js/weather.js` | Live wind and cloud on the map, from Open-Meteo |
 | `js/chat.js` | “Ask about this page”: looks answers up in the page’s data, without AI |
 | `js/dash.js` | Loads the data files and redraws the page |
 | `js/geo.js` | Island outlines |

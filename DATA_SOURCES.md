@@ -59,11 +59,12 @@ Figures from DOE, NGCP and IEMOP belong to those agencies. Some were read from D
 | `data/sites/` | Planned project sites. Committed and indicative projects with company, town, MW and target year, from DOE and NGCP lists dated 2025 to July 2026. Phases are merged; positions are approximate. | [Link](https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf) |
 | `data/stations.json` | Power stations on the main grids. Plants of 40 MW or more in Luzon from DOE's list at 30 September 2026. Smaller plants, Visayas and Mindanao mostly from a public copy of DOE's 2024 list, kept where they fit DOE's September 2026 totals. Each row names its source. | [Link](https://d24qbtp4vooyzi.cloudfront.net/api/media/file/DOE-EPIMB_LoEPP%20as%20of%20September%202026_Luzon%20Grid.pdf?prefix=dev%2Fmedia) |
 
-## Loaded from a government API
+## Loaded live by each visitor's browser
 
 | Source | Used in | License |
 |---|---|---|
 | [Philippine Statistics Authority, OpenSTAT Table 14.1a](https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__3G__ELE__ES/0012F2BPES1.px), Total Primary Energy Supply by Source | the imported energy line, requested by each visitor's browser from PSA's open data API | [CC BY 4.0](https://openstat.psa.gov.ph/Terms). The import share is worked out here: imported energy divided by total energy. |
+| [Open-Meteo](https://open-meteo.com/) | wind and cloud on the map, and the Weather tab. These are a weather model's figures, not station readings or plant output. A copy is kept in the browser for 20 minutes to limit requests. | [CC BY 4.0](https://open-meteo.com/en/licence). The free service is for [non-commercial use](https://open-meteo.com/en/terms) only, so a page with ads or sales needs a paid plan. |
 
 DOE and NGCP publish documents and spreadsheets. No public API for live grid data was found on either site.
 

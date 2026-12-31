@@ -42,28 +42,37 @@ const f3 = d3.format('.3~f');
 function meaning(v) {
   const [a, b] = rows('frequency_limits'); if (!a) return '';
   if (picked) return day(picked.date) + ', ' + picked.grid + ': ' + picked.cause + '. ' + f0(picked.lost_mw) + ' MW was lost. The frequency fell' + (picked.before_hz ? ' from ' + f3(picked.before_hz) : '') + ' to ' + f3(picked.low_hz) + ' Hz' + (picked.seconds ? ' in ' + picked.seconds + ' seconds' : '') + '.' + (picked.after ? ' ' + picked.after : '');
-  if (v >= a.low_hz && v <= a.high_hz) return (v === 60 ? 'On target. ' : 'Normal. ') + 'Supply and demand are in balance, or close to it.';
+  if (v >= a.low_hz && v <= a.high_hz) return (v === 60 ? 'The target. ' : 'Normal. ') + 'Supply and demand are in balance, or close to it.';
   if (v >= b.low_hz && v <= b.high_hz) return 'Outside the normal limits. The Grid Code allows this much only after the loss of one major plant or line.';
   return v < 60 ? 'Too low: demand is well above supply. Drops to about 59 Hz in 2022 set off automatic load dropping, which cuts off some customers to protect the rest.' : 'Too high: plants are making more power than is being used, so some must cut back.';
 }
-dash.draw('freq', (el) => {
-  const lim = rows('frequency_limits'), W = el.clientWidth, pad = 8, x = d3.scaleLinear([LO, HI], [pad, W - pad]).clamp(true); el.replaceChildren(); if (!lim.length || !W) return;
-  const svg = d3.select(el).append('svg').attr('width', W).attr('height', 92).attr('viewBox', `0 0 ${W} 92`).attr('role', 'img').attr('aria-label', 'Frequency scale from 58.6 to 61.4 Hz. Normal is 59.7 to 60.3 Hz.');
-  const band = (a, b, c) => svg.append('rect').attr('x', x(a)).attr('width', x(b) - x(a)).attr('y', 34).attr('height', 22).style('fill', c);
-  band(LO, HI, '#4a2326'); band(lim[1].low_hz, lim[1].high_hz, '#6b5215'); band(lim[0].low_hz, lim[0].high_hz, '#1f6a52');
-  [59, 60, 61].forEach((v) => svg.append('text').attr('x', x(v)).attr('y', 74).attr('text-anchor', 'middle').text(v));
-  svg.append('text').attr('x', x(60)).attr('y', 49).attr('text-anchor', 'middle').attr('class', 'val').text(W > 330 ? 'Normal' : 'OK');
-  rows('frequency_events').forEach((e) => svg.append('path').attr('d', d3.symbol(d3.symbolDiamond, 64)()).attr('transform', `translate(${x(e.low_hz)},45)`).style('fill', e === picked ? '#fff' : '#f2a6a7').style('stroke', '#0f1a1f'));
-  const g = svg.append('g').attr('transform', `translate(${x(hz)},0)`); g.append('line').attr('y1', 22).attr('y2', 60).style('stroke', '#fff').style('stroke-width', 2.5);
-  g.append('text').attr('class', 'val').attr('y', 15).attr('text-anchor', x(hz) < 40 ? 'start' : x(hz) > W - 40 ? 'end' : 'middle').style('font-weight', 600).style('font-size', '14px').text(f3(hz) + ' Hz');
+const turn = (v) => (Math.max(LO, Math.min(HI, v)) - 60) / (HI - 60) * 90; // degrees from straight up
+dash.draw('freq', {
+  mount: () => ({}),
+  update(el, made) {
+    const lim = rows('frequency_limits'), W = el.clientWidth; if (!lim.length || !W) return;
+    if (made.w !== W) {
+      el.replaceChildren(); const R = Math.min(170, W / 2 - 34), H = Math.round(R + 44), cx = W / 2, cy = R + 24, rad = Math.PI / 180;
+      const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Dial from 58.6 to 61.4 Hz. Normal is 59.7 to 60.3 Hz.').style('touch-action', 'pan-y').style('cursor', 'pointer');
+      const c = svg.append('g').attr('transform', `translate(${cx},${cy})`), arc = d3.arc().innerRadius(R - 15).outerRadius(R), at = (v, r) => [Math.sin(turn(v) * rad) * r, -Math.cos(turn(v) * rad) * r];
+      [[LO, lim[1].low_hz, '#7a3340'], [lim[1].low_hz, lim[0].low_hz, '#b98a2a'], [lim[0].low_hz, lim[0].high_hz, '#2e8b74'], [lim[0].high_hz, lim[1].high_hz, '#b98a2a'], [lim[1].high_hz, HI, '#7a3340']].forEach(([a, b, f]) => c.append('path').attr('d', arc({startAngle: turn(a) * rad, endAngle: turn(b) * rad})).style('fill', f));
+      [59, 59.4, 59.7, 60, 60.3, 60.6, 61].forEach((v) => { const [x1, y1] = at(v, R - 18), [x2, y2] = at(v, R + 4), [x, y] = at(v, v === 59.7 || v === 60.3 ? R + 15 : R - 31); c.append('line').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2).style('stroke', '#dfe6f5').style('stroke-width', v === 60 ? 2.5 : 1); c.append('text').attr('x', x).attr('y', y + 4).attr('text-anchor', v === 59.7 ? 'end' : v === 60.3 ? 'start' : 'middle').attr('class', 'fq-t').text(v === 60 ? '60.0' : v); });
+      made.marks = c.append('g').selectAll('path').data(rows('frequency_events')).join('path').attr('d', d3.symbol(d3.symbolDiamond, 60)()).attr('transform', (e) => `translate(${at(e.low_hz, R + 9)})`).style('cursor', 'pointer');
+      made.needle = c.append('g').attr('class', 'fq-needle'); made.needle.append('path').attr('d', `M-3.2,0L0,${-(R - 22)}L3.2,0Z`).style('fill', '#fff'); c.append('circle').attr('r', 10).style('fill', '#2e8b74'); c.append('circle').attr('r', 4).style('fill', '#fff');
+      const to = (e) => { const [x, y] = d3.pointer(e, c.node()), v = 60 + Math.max(-90, Math.min(90, Math.atan2(x, -Math.min(y, 0)) / rad)) / 90 * (HI - 60), hit = rows('frequency_events').find((q) => Math.hypot(at(q.low_hz, R + 9)[0] - x, at(q.low_hz, R + 9)[1] - y) < 11); if (hit && e.type === 'pointerdown') setHz(hit.low_hz, hit); else setHz(Math.abs(v - 60) < .03 ? 60 : Math.round(v * 100) / 100); };
+      svg.on('pointerdown', to).on('pointermove', (e) => { if (e.buttons) to(e); }); made.w = W;
+    }
+    made.needle.style('transform', `rotate(${turn(hz)}deg)`); made.marks.style('fill', (e) => e === picked ? '#fff' : '#f2a6a7');
+  }
 });
+dash.draw('freq-num', (el) => { el.textContent = f3(hz); });
 dash.draw('freq-say', (el) => { el.textContent = meaning(hz); });
 dash.draw('freq-picks', (el) => {
   const btn = (text, on, fn) => { const b = make('button', '', text); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', fn); return b; };
   const had = el.contains(document.activeElement) ? [...el.children].indexOf(document.activeElement) : -1;
   el.replaceChildren(btn('Target', hz === 60 && !picked, () => setHz(60)), ...[...rows('frequency_events')].sort((a, b) => d3.descending(a.date, b.date)).map((e) => btn(new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'}).format(new Date(e.date + 'T00:00:00Z')), picked === e, () => setHz(e.low_hz, e)))); if (had >= 0) el.children[had].focus();
 });
-function setHz(v, e) { hz = v; picked = e || null; $('hz').value = v; $('hz').setAttribute('aria-valuetext', f3(v) + ' hertz'); ['freq', 'freq-say', 'freq-picks'].forEach((n) => dash.draw(n)); }
+function setHz(v, e) { hz = v; picked = e || null; $('hz').value = v; $('hz').setAttribute('aria-valuetext', f3(v) + ' hertz'); ['freq', 'freq-num', 'freq-say', 'freq-picks'].forEach((n) => dash.draw(n)); }
 $('hz').addEventListener('input', () => setHz(Number($('hz').value)));
 
 // ---- imports: what the island cables could bring in, and how 2025 balanced out
