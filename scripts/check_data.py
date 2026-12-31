@@ -113,5 +113,15 @@ check('CO2 from coal and gas plants in 2022, against DOE\'s 76.3 for all power',
 check('coal power in 2025, GWh, against coal and oil in isle_gen.json', past[2025]['coal_gwh'], sum(r['coal_oil_mwh'] for r in gen.values()) / 1000, 3500)
 check('gas power in 2025, GWh, against isle_gen.json', past[2025]['gas_gwh'], sum(r['gas_mwh'] for r in gen.values()) / 1000, 2)
 
+units, names = load('availability.json'), {r['name'] for r in load('stations.json')}
+for r in units:
+    if r['plant'] not in names or r['state'] not in ('reduced', 'planned', 'forced', 'back') or not r['url'].startswith('https://') or (r['due'] and r['due'] < r['reported']):
+        problems.append('availability.json: check ' + r['id'])
+if len({r['id'] for r in units}) != len(units):
+    problems.append('availability.json needs one row for each unit')
+days = load('outage_totals.json')
+if [r['date'] for r in days] != sorted({r['date'] for r in days}):
+    problems.append('outage_totals.json needs one row for each date, in order')
+
 print('\n'.join(['', 'Problems:'] + problems) if problems else '\nAll checks passed.')
 sys.exit(bool(problems))
