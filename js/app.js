@@ -618,7 +618,7 @@ dash.draw('plan-rows', (tb) => {
 dash.draw('only-name', (el) => { el.textContent = [state.co, state.fuel && state.fuel.toLowerCase()].filter(Boolean).join(', ') || '—'; });
 LIVE.push('site-count', 'site-rows', 'own-rows', 'infra-rows');
 const siteRows = () => { const g = dash.data('sites'); return g.status === 'ok' ? g.data.filter((r) => r.status === state.plan && (state.isle === 'all' || r.grid === state.isle) && shown(r)).sort((a, b) => b.mw - a.mw) : []; };
-dash.draw('site-count', (el) => { const r = siteRows(); el.textContent = f0(r.length) + ' ' + state.plan + ' sites, ' + f1(d3.sum(r, (d) => d.mw) / 1000) + ' GW'; });
+dash.draw('site-count', (el) => { const r = siteRows(); el.textContent = f0(r.length) + ' ' + (state.plan === 'committed' ? 'firm plans' : 'early plans') + ' with a known site, ' + f1(d3.sum(r, (d) => d.mw) / 1000) + ' GW'; });
 const goBtn = (text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'wl-go'; b.textContent = text; b.addEventListener('click', fn); return b; };
 const mark = (f) => d3.create('svg').attr('width', 18).attr('height', 18).attr('viewBox', '-10 -10 20 20').attr('role', 'img').attr('aria-label', f).call((v) => v.append('path').attr('d', typeShape(f, 120)).style('fill', typeColor(f))).node();
 dash.draw('site-rows', (tb) => {
