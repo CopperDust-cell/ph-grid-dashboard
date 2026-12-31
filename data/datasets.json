@@ -24,8 +24,8 @@
     "id": "co2_factors",
     "file": "co2_factors.json",
     "title": "CO2 factors for coal and gas plants",
-    "description": "IPCC 2006 default factors for sub-bituminous coal and natural gas, in tonnes of CO2 per terajoule, with their 95% range. The plant efficiencies are this page's own assumptions.",
-    "link": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/vol2.html"
+    "description": "How much CO2 sub-bituminous coal and natural gas give off, in tonnes per terajoule. From the inventory manual of DENR's Environmental Management Bureau, page 18: 26.2 and 15.3 tonnes of carbon, times 44/12. They equal IPCC's 2006 defaults. The low and high factors are IPCC's 95% range. The plant efficiencies are this page's own assumptions.",
+    "link": "https://climate.emb.gov.ph/wp-content/uploads/2016/06/GHG-Manual.pdf"
   },
   {
     "id": "co2_history",

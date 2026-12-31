@@ -13,6 +13,7 @@ Every file is listed below with its source. The same list, with links, is in `da
 | [GeoNames](https://www.geonames.org/) | town positions in `data/sites/` and `data/stations.json` | CC BY 4.0 |
 | [World Bank](https://data.worldbank.org/indicator/EG.ELC.COAL.ZS?locations=PH), from IEA | coal and gas shares for 1990 to 2002 in `data/co2_history.json` | CC BY 4.0 |
 | [Ember](https://ember-energy.org/data/monthly-electricity-data/) | the 2026 row in `data/co2_history.json` | CC BY 4.0 |
+| [Global Carbon Project](https://zenodo.org/records/7215364/latest), fossil CO₂ dataset by Robbie Andrew and Glen Peters, through [Our World in Data](https://github.com/owid/co2-data) | the comparison under "How is this worked out?" in the CO₂ history. No file here holds its data. | CC BY 4.0 |
 | [Natural Earth](https://www.naturalearthdata.com/) | `js/geo.js` | Public domain |
 | [D3](https://d3js.org/) | loaded by `index.html` from jsDelivr | ISC |
 | [Lilita One](https://fonts.google.com/specimen/Lilita+One) lettering | loaded by `css/styles.css` from jsDelivr | SIL Open Font License 1.1 |
@@ -29,7 +30,7 @@ Figures from DOE, NGCP and IEMOP belong to those agencies. Some were read from D
 | `data/cables.json` | Undersea power cables. Transfer capacity from NGCP's Transmission Development Plan 2026 to 2050; landing points from NGCP and PIA where stated, otherwise approximate. | [Link](https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf) |
 | `data/capacity.json` | Installed capacity, 2025. DOE 2025 Power Statistics: nameplate capacity in MW by technology, nationwide. No longer shown on the page, which now uses September 2026 figures. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/annex-2_installed-and-dependable-capacity-per-grid-and-per-technology-2003-2025-pdf) |
 | `data/carbon_total.json` | DOE projection of power emissions, 2025. Emissions from energy transformation in million tonnes of CO2 equivalent, Reference Scenario, from Table 5 of the same DOE plan. A projection, not a measurement. | [Link](https://legacy.doe.gov.ph/sites/default/files/pdf/pep/PEP%202023-2050%20Vol.%20III_0.pdf) |
-| `data/co2_factors.json` | CO2 factors for coal and gas plants. IPCC 2006 default factors for sub-bituminous coal and natural gas, in tonnes of CO2 per terajoule, with their 95% range. The plant efficiencies are this page's own assumptions. | [Link](https://www.ipcc-nggip.iges.or.jp/public/2006gl/vol2.html) |
+| `data/co2_factors.json` | CO2 factors for coal and gas plants. How much CO2 sub-bituminous coal and natural gas give off, in tonnes per terajoule. From the inventory manual of DENR's Environmental Management Bureau, page 18: 26.2 and 15.3 tonnes of carbon, times 44/12. They equal IPCC's 2006 defaults. The low and high factors are IPCC's 95% range. The plant efficiencies are this page's own assumptions. | [Link](https://climate.emb.gov.ph/wp-content/uploads/2016/06/GHG-Manual.pdf) |
 | `data/co2_history.json` | Coal and gas power, 1980 to 2026. What the CO2 history is worked out from. 1980 to 1987: coal burned by power plants, World Bank report 7269-PH. 1988 and 1989: coal used for electricity, World Bank report 10996-PH. 1990 to 2002: coal and gas shares of power from the World Bank (CC BY 4.0, IEA data), times DOE's totals. 2003 to 2025: DOE Power Statistics. 2026: Ember (CC BY 4.0), 12 months to September 2026. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/annex-1_summary-electric-consumption-system-demand-gross-generation-installed-and-dependable-capacity-2003-2025-pdf) |
 | `data/day_fit.json` | Fit and test of the hourly pattern. The usual evening high divided by the afternoon high, from the same NGCP file, and the average error when a pattern from 2023 and 2024 was tested on 2025. | [Link](https://www.ngcp.ph/Attachment-Uploads/operations/Hourly%20Demand%20per%20Grid.xlsx) |
 | `data/day_pattern.json` | Usual hourly demand by month and kind of day. Medians worked out from NGCP's Hourly Demand per Grid file, 2023 to 2025: demand at 00:00 to 24:00 as a share of the week's usual weekday afternoon high. | [Link](https://www.ngcp.ph/Attachment-Uploads/operations/Hourly%20Demand%20per%20Grid.xlsx) |
@@ -88,12 +89,27 @@ DOE and NGCP publish documents and spreadsheets. No public API for live grid dat
 
 `js/co2.js` works out CO₂ from coal and gas plants for each year. Nothing here is measured at a plant.
 
-- **1990 to 2026:** power made × the IPCC factor ÷ plant efficiency. The factors are 96.1 t of CO₂ per TJ for sub-bituminous coal, the type the Philippines' own greenhouse gas inventory uses for coal, and 56.1 for gas. The efficiencies, 37% and 54%, are this page's assumptions. That gives 0.935 and 0.374 t per MWh.
+- **1990 to 2026:** power made × the CO₂ factor ÷ plant efficiency. The factors come from page 18 of [Tracking Greenhouse Gases: An Inventory Manual](https://climate.emb.gov.ph/wp-content/uploads/2016/06/GHG-Manual.pdf), by DENR's Environmental Management Bureau: 26.2 t of carbon per TJ for sub-bituminous coal and 15.3 for natural gas. Times 44/12, that is 96.1 and 56.1 t of CO₂, the same as IPCC's 2006 defaults. The efficiencies, 37% and 54%, are this page's assumptions. That gives 0.935 and 0.374 t per MWh.
 - **1980 to 1987:** coal burned by power plants in thousand tons, from the table "Coal Consumption by End-Use (1977-87)" in World Bank report 7269-PH (1988) × IPCC's 18.9 GJ per tonne × the coal factor.
 - **1988 and 1989:** coal used for electricity in million barrels of fuel oil equivalent, from Annex 2, Table 3 of World Bank report 10996-PH (1992) × 6.04 GJ per barrel × the coal factor.
 - **Range:** IPCC's 95% range with efficiencies of 34 to 40% for coal and 48 to 60% for gas. For the 1980s, 20% either way.
 - **1990 to 2002 power:** the World Bank's coal and gas shares × total generation. The shares were read from an older public copy of the World Bank's file. They give exactly the coal figures published for 1992, 1998 and 2000 in [PIDS Discussion Paper 2002-26](https://pidswebs.pids.gov.ph/CDN/PUBLICATIONS/pidsdps0226.pdf), and Ember's for 2000 to 2002.
 - **2026:** the 12 months from October 2025 to September 2026, so it overlaps 2025. Replace it with DOE's full year when that is published.
+- **Against DOE's own figures:** DOE's Philippine Energy Plan 2023-2050, [Volume I](https://prod-cms.doe.gov.ph/documents/d/eppb/pep_2023-2050_-28volume_i-29-pdf), gives 73.9 million tonnes of CO₂ equivalent for power generation in 2021 and 76.3 in 2022. This page has 65 and 69 for coal and gas. DOE's total also counts oil plants and other greenhouse gases.
+- **Against the Global Carbon Project:** its coal total covers every use of coal, so it should be higher than this page's coal figure. In 1997, 1998, 2001 and 2002 it is lower. One of the two must be off in those years.
+
+### Which CO₂ sources are open
+
+| Source | Used for | Terms |
+|---|---|---|
+| World Bank data, Ember, Global Carbon Project | power shares for 1990 to 2002, the 2026 row, comparison | CC BY 4.0 |
+| DOE Power Statistics, Energy Plan and National Grid Emission Factor; DENR's inventory manual | power for 2003 to 2025, comparison, the Carbon tab, CO₂ factors | Philippine government works. Section 176 of the Intellectual Property Code gives them no copyright, but using them for profit needs the agency's approval. |
+| World Bank reports 7269-PH and 10996-PH | coal burned in 1980 to 1989 | Not openly licensed. The [World Bank's terms](https://www.worldbank.org/en/about/legal/terms-and-conditions) allow non-commercial use with credit. |
+| IPCC 2006 Guidelines | the likely range, and 18.9 GJ per tonne of coal for 1980 to 1987 | Not openly licensed. [IPCC's terms](https://archive.ipcc.ch/home_copyright.shtml) allow short excerpts for personal, non-commercial use with credit. Other uses need permission. |
+| PIDS Discussion Paper 2002-26 | checking 1992, 1998 and 2000 | No open licence found |
+| BusinessWorld | DOE's 2026 renewable share on the Carbon tab | News report, no open licence |
+
+Only a few numbers are taken from the last four, with credit. No open source was found that separates power plants' coal from other coal in the 1980s.
 
 ## About frequency
 

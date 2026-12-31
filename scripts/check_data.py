@@ -107,6 +107,9 @@ if sorted(past) != list(range(1980, 2027)):
 mt = lambda fuel, gwh: gwh * burn[fuel]['factor_t_tj'] * .0036 / (burn[fuel]['efficiency_pct'] / 100) / 1000
 both = mt('coal', past[2025]['coal_gwh']) + mt('gas', past[2025]['gas_gwh'])
 check('CO2 from coal and gas plants in 2025, against DOE\'s projection for all power', both, high, 6)
+check('CO2 factor for coal, against DENR\'s 26.2 t of carbon per TJ', burn['coal']['factor_t_tj'], 26.2 * 44 / 12, .1)
+check('CO2 factor for gas, against DENR\'s 15.3 t of carbon per TJ', burn['gas']['factor_t_tj'], 15.3 * 44 / 12, .1)
+check('CO2 from coal and gas plants in 2022, against DOE\'s 76.3 for all power', mt('coal', past[2022]['coal_gwh']) + mt('gas', past[2022]['gas_gwh']), 76.3, 10)
 check('coal power in 2025, GWh, against coal and oil in isle_gen.json', past[2025]['coal_gwh'], sum(r['coal_oil_mwh'] for r in gen.values()) / 1000, 3500)
 check('gas power in 2025, GWh, against isle_gen.json', past[2025]['gas_gwh'], sum(r['gas_mwh'] for r in gen.values()) / 1000, 2)
 
