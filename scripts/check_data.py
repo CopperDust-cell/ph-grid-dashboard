@@ -102,8 +102,8 @@ if sum(r['people'] for r in load('population.json')) != 112729484:
     problems.append("population.json doesn't add up to the 2024 census")
 
 past, burn = {r['year']: r for r in load('co2_history.json')}, {r['fuel']: r for r in load('co2_factors.json')}
-if sorted(past) != list(range(1980, 2027)):
-    problems.append('co2_history.json needs one row for every year from 1980 to 2026')
+if sorted(past) != list(range(1990, 2027)):
+    problems.append('co2_history.json needs one row for every year from 1990 to 2026')
 mt = lambda fuel, gwh: gwh * burn[fuel]['factor_t_tj'] * .0036 / (burn[fuel]['efficiency_pct'] / 100) / 1000
 both = mt('coal', past[2025]['coal_gwh']) + mt('gas', past[2025]['gas_gwh'])
 check('CO2 from coal and gas plants in 2025, against DOE\'s projection for all power', both, high, 6)

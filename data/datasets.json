@@ -30,8 +30,8 @@
   {
     "id": "co2_history",
     "file": "co2_history.json",
-    "title": "Coal and gas power, 1980 to 2026",
-    "description": "What the CO2 history is worked out from. 1980 to 1987: coal burned by power plants, World Bank report 7269-PH. 1988 and 1989: coal used for electricity, World Bank report 10996-PH. 1990 to 2002: coal and gas shares of power from the World Bank (CC BY 4.0, IEA data), times DOE's totals. 2003 to 2025: DOE Power Statistics. 2026: Ember (CC BY 4.0), 12 months to September 2026.",
+    "title": "Coal and gas power, 1990 to 2026",
+    "description": "What the CO2 history is worked out from. 1990 to 2002: coal and gas shares of power from the World Bank (CC BY 4.0, IEA data), times DOE's totals. 2003 to 2025: DOE Power Statistics. 2026: Ember (CC BY 4.0), 12 months to September 2026.",
     "link": "https://prod-cms.doe.gov.ph/documents/d/guest/annex-1_summary-electric-consumption-system-demand-gross-generation-installed-and-dependable-capacity-2003-2025-pdf"
   },
   {
