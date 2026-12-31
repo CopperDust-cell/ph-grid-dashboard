@@ -492,6 +492,17 @@ i.wire{display:inline-block;width:20px;height:0;border-top:var(--w) solid var(--
 .tantiya h2{margin:0;font-family:var(--font-sign);font-weight:400;font-size:24px;line-height:1.2;color:var(--flow)}
 .tantiya p{margin:6px 0 0;font-size:var(--ui-font-size-body);line-height:1.45;max-width:60em}
 .tantiya a,#co2-credits a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.av ul{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 24px}
+.av li{padding:10px 0;border-top:1px solid var(--color-border-line)}
+.av p{margin:3px 0 0;font-size:var(--ui-font-size-body);line-height:1.4}
+.av-state{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:calc(var(--ui-font-size-body) + 1px);font-weight:600}
+.av-state small{font-size:var(--ui-font-size-caption);font-weight:400;color:var(--color-fg-muted)}
+.av-name{display:block;min-height:36px;padding:6px 0;border:0;background:none;color:var(--flow);font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.av .av-when{margin-top:0;font-weight:500}
+.av a,#availability .pg-sub a,.av-total td a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.av .av-from{font-size:var(--ui-font-size-caption)}
+.av-total{margin-top:22px}
+.av-total td small{display:block;color:var(--color-fg-muted)}
 .co2-unit{margin:10px 0 0}
 #co2-credits{scroll-margin-top:66px}
 #co2-credits h3{margin:14px 0 4px;font-size:var(--ui-font-size-body);font-weight:var(--ui-font-weight-medium);color:var(--color-fg)}

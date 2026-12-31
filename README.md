@@ -35,6 +35,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `js/map.js` | The map, with zooming and tapping |
 | `js/explore.js` | Search, the details card, the target-year slider and the section bar |
 | `js/signals.js` | Carbon output, grid frequency and power imports, with one live request to PSA’s OpenSTAT API |
+| `js/avail.js` | Plant availability: units NGCP or DOE named as out, on maintenance or on reduced output |
 | `js/co2.js` | CO₂ from coal and gas plants each year since 1990 |
 | `js/wall.js` | Headline figures, the flick-through panel, and the strip of short notes |
 | `js/weather.js` | Live wind and cloud on the map, from Open-Meteo |
@@ -100,12 +101,13 @@ If you have permission, save the file as `data/market/rtd.json` and the replay s
 
 - The hourly estimate doesn't know about storms, brownouts or holidays declared for one year only.
 - Capacity totals, and Luzon plants of 40 MW or more on the map, follow DOE's list at 30 September 2026. Smaller plants, and Visayas and Mindanao, mostly follow a public copy of DOE's 2024 list. They were kept only where they fit DOE's September 2026 totals by type, so an owner or a small plant may have changed since.
-- The map covers 97% of DOE's running MW in Luzon, 90% in Visayas and 96% in Mindanao. The biggest gap is about 350 MW of newer solar in Visayas. Power Barge 103 and five small Luzon diesel plants are left out because they couldn't be confirmed.
+- The map covers 97% of DOE's existing MW in Luzon, 90% in Visayas and 96% in Mindanao. The biggest gap is about 350 MW of newer solar in Visayas. Power Barge 103 and five small Luzon diesel plants are left out because they couldn't be confirmed.
 - Off-grid plants are not a full list. They cover about 40% of DOE's off-grid MW in Luzon, and about half in Visayas and Mindanao. The off-grid totals are DOE's own.
 - Committed and indicative projects come from lists with different dates, so a project can be in both. Don't add the two together.
 - The split of committed solar, wind, hydro and biomass between Luzon and Visayas was worked out from DOE's July 2026 Luzon list, and could be off by a few hundred MW.
 - Mapped sites cover 88% of committed MW in Luzon, 56% in Visayas and 52% in Mindanao. For indicative projects it is 83%, 91% and 90%.
 - Site positions are approximate: most are placed by town, and offshore wind farms by hand.
+- Plant availability shows only units named in public notices, with the date of the last report. It is not live status.
 - CO₂ from coal and gas plants is estimated from power made, not measured. Every year uses open data or Philippine government figures, but the likely range uses IPCC's guidelines, which have no open licence. See [DATA_SOURCES.md](DATA_SOURCES.md) for each step.
 - Power line routes and substations are from OpenStreetMap as of April 2019, so newer ones are missing. 49 of the 115 listed NGCP lines have no mapped route and are drawn straight and dashed.
 - 69 kV and local utility lines are mostly missing: no public official source with exact positions was found, and only 55 km of 69 kV line is mapped in the copy used.
