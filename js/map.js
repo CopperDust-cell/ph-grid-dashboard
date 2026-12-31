@@ -1,4 +1,5 @@
-/* The map: islands, lines, undersea cables, plants and project sites. Needs app.js. */
+/* The map: islands, lines, undersea cables, plants and project sites, with zoom. Needs app.js.
+   explore.js sets mapView.onPick and uses mapView.fly, fit, by and reset. */
 const TINT = {L: '#24505f', V: '#2f6b6a', M: '#3a5470', O: '#28333a', X: '#5b4d7d'}, LAND = {luz: 'L', vis: 'V', min: 'M'};
 const VIEW = {all: [[116.9, 4.9], [127.0, 19.2]], luz: [[119.4, 12.2], [124.6, 19.2]], vis: [[121.6, 8.75], [126.0, 12.8]], min: [[121.6, 5.3], [126.8, 10.05]]};
 const OFFVIEW = {all: [[116.9, 4.45], [127.0, 20.95]], luz: [[116.9, 7.7], [126.0, 20.95]], vis: [[121.1, 8.75], [126.0, 12.8]], min: [[118.1, 4.45], [126.9, 10.05]]};
@@ -12,7 +13,13 @@ const KV = {500: ['#dfe8ea', 2.4], 350: ['var(--flow)', 1.8], 230: ['#93a9b1', 1
 const LABEL = {'Luzon to Visayas': [-1, 0], 'Mindanao to Visayas': [-1, 0], 'Leyte to Cebu': [0, -1], 'Cebu to Negros, north': [-1, -.35], 'Cebu to Negros, south': [1, .5], 'Negros to Panay': [1, -.6], 'Cebu to Bohol': [1, 1], 'Leyte to Bohol': [1, .8]};
 const SRC = ['stations', 'sites', 'infra', 'lines', 'cables', 'offgrid_plants', 'microgrids'];
 const shown = (d) => (!state.fuel || d.fuel === state.fuel) && (!state.co || (d.groups || '').split('; ').includes(state.co));
-function buildMap(el) {
+// The last year a project's phases are due. Projects with no date count only under "All years".
+const dueBy = (d) => { const y = /no date/i.test(d.year || '') ? null : String(d.year || '').match(/\d{4}/g); return y ? Math.max(...y.map(Number)) : Infinity; };
+const planLayer = () => state.layer === 'committed' || state.layer === 'indicative';
+const onMap = (d) => shown(d) && (state.year == null || !planLayer() || dueBy(d) <= state.year);
+const mapView = {t: d3.zoomIdentity, onPick() {}};
+const calmly = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function buildMap(el, old) {
   el.replaceChildren();
   const isle = state.isle, all = isle === 'all', off = state.layer === 'offgrid', W = Math.max(280, el.clientWidth), proj = d3.geoMercator().center([122.05, 12.25]).scale(1).translate([0, 0]);
   const [lo, hi] = (off ? OFFVIEW : VIEW)[isle], a = proj(lo), b = proj(hi), k = W / (b[0] - a[0]), H = Math.round((a[1] - b[1]) * k);
@@ -20,57 +27,108 @@ function buildMap(el) {
   const u = W < 460 ? 1 : Math.min(1.3, W / 460), z = all ? 1 : 1.5, mine = (g) => all || g === isle;
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
     .attr('aria-label', 'Map of ' + (all ? 'the Luzon, Visayas and Mindanao grids' : NAMES[isle]) + (off ? ' with off-grid plants and microgrids' : ' with power stations, transmission lines and undersea cables'));
-  svg.append('g').selectAll('path').data(window.PHGEO || []).join('path').attr('d', ([, c]) => {
+  const geo = svg.append('g').attr('class', 'wl-geo');
+  geo.append('g').selectAll('path').data(window.PHGEO || []).join('path').attr('d', ([, c]) => {
     let s = ''; for (let i = 0; i < c.length; i += 2) { const p = proj([c[i], c[i + 1]]); s += (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); } return s + 'Z';
   }).style('fill', ([g]) => off ? (g === 'O' ? TINT.X : TINT.O) : all || g === LAND[isle] ? TINT[g] : TINT.O).style('stroke', '#081014').style('stroke-width', .6);
   const get = (id) => { const g = dash.data(id); return g.status === 'ok' ? g.data : []; };
   const path = d3.line().x((p) => proj(p)[0]).y((p) => proj(p)[1]);
   const lines = [...get('lines')].sort((x, y) => (x.kv === 350 ? 300 : x.kv) - (y.kv === 350 ? 300 : y.kv));
-  svg.append('g').selectAll('path').data(lines).join('path').attr('d', (d) => path(d.pts)).style('fill', 'none').style('stroke-linejoin', 'round').style('stroke-linecap', 'round')
+  geo.append('g').selectAll('path').data(lines).join('path').attr('d', (d) => path(d.pts)).style('fill', 'none').style('stroke-linejoin', 'round').style('stroke-linecap', 'round')
     .style('stroke', (d) => (KV[d.kv] || KV[138])[0]).style('stroke-width', (d) => (KV[d.kv] || KV[138])[1] * (all ? .8 : 1.15) * u).style('opacity', (d) => off ? .2 : mine(d.grid) ? .9 : .25);
   const cables = get('cables'), on = (c) => all || c.grids.split(' ').includes(isle), wide = (c) => (all ? 2.2 : 3) + c.mw / (all ? 700 : 400);
-  const cb = svg.append('g').selectAll('g').data(cables).join('g').style('opacity', (c) => off ? .25 : on(c) ? 1 : .3);
+  const cb = geo.append('g').selectAll('g').data(cables).join('g').style('opacity', (c) => off ? .25 : on(c) ? 1 : .3);
   cb.append('path').attr('d', (c) => path([c.a, c.b])).style('stroke', '#081014').style('stroke-width', (c) => wide(c) + 4).style('stroke-linecap', 'round');
   cb.append('path').attr('class', 'sea').attr('d', (c) => path([c.a, c.b])).style('stroke', 'var(--flow)').style('stroke-width', wide).style('stroke-dasharray', all ? '3 2' : '6 4');
   const running = state.layer === 'running', open = state.layer === 'indicative';
   const st = (running ? [...get('stations'), ...get('offgrid_plants')] : off ? [...get('offgrid_plants'), ...get('microgrids')] : get('sites').filter((d) => d.status === state.layer)).sort((x, y) => (y.mw || 0) - (x.mw || 0));
   const hollow = (d) => open || (off && d.status && d.status !== 'running');
   const area = (d) => (off ? (d.tech ? (all ? 16 : 34) : (all ? 42 : 80) + d.mw * (all ? 3 : 6)) : running ? (all ? 26 : 60) + d.mw * (all ? .1 : .2) : open ? (all ? 16 : 46) + d.mw * (all ? .05 : .11) : (all ? 24 : 60) + d.mw * (all ? .09 : .18)) * u * u;
-  const marks = svg.append('g').selectAll('path').data(st).join('path').attr('d', (d) => typeShape(d.fuel, area(d))).attr('transform', (d) => `translate(${proj([d.lon, d.lat])})`)
+  const marks = svg.append('g').selectAll('path').data(st).join('path').attr('d', (d) => typeShape(d.fuel, area(d)))
     .style('fill', (d) => hollow(d) ? '#0b1519' : typeColor(d.fuel)).style('fill-opacity', (d) => hollow(d) ? .55 : 1).style('stroke', (d) => hollow(d) ? typeColor(d.fuel) : '#081014').style('stroke-width', (d) => hollow(d) ? (all ? 1.1 : 1.6) : all ? .9 : 1.2);
   const fuelAt = running ? get('infra').filter((d) => d.lat) : [], hexR = (all ? 4.6 : 7) * u;
   const hex = svg.append('g').selectAll('path').data(fuelAt).join('path').attr('d', 'M' + d3.range(6).map((i) => [Math.sin(i * Math.PI / 3) * hexR, -Math.cos(i * Math.PI / 3) * hexR].map((v) => v.toFixed(1)).join(',')).join('L') + 'Z')
-    .attr('transform', (d) => `translate(${proj([d.lon, d.lat])})`).style('fill', '#0b1519').style('stroke', '#ffffff').style('stroke-width', all ? 1.3 : 1.8);
+    .style('fill', '#0b1519').style('stroke', '#ffffff').style('stroke-width', all ? 1.3 : 1.8);
   const halo = (t, w) => t.style('paint-order', 'stroke').style('stroke', '#081014').style('stroke-width', w).style('stroke-linejoin', 'round').style('font-variant-numeric', 'tabular-nums');
   const named = off ? [] : cables.filter((c) => all ? c.flow : on(c));
   const lab = halo(svg.append('g').selectAll('text').data(named).join('text'), 4).style('fill', 'var(--flow)').style('font-size', (all ? 12 : 12.5) * u + 'px').each(function (c) {
-    const p = proj(c.a), q = proj(c.b), [dx, dy] = LABEL[c.cable] || [1, 0], gap = 12 * u;
-    d3.select(this).attr('x', (p[0] + q[0]) / 2 + dx * gap).attr('y', (p[1] + q[1]) / 2 + dy * gap + 4).attr('text-anchor', dx < 0 ? 'end' : dx > 0 ? 'start' : 'middle');
+    const [dx, dy] = LABEL[c.cable] || [1, 0], gap = 12 * u;
+    d3.select(this).attr('dx', dx * gap).attr('dy', dy * gap + 4).attr('text-anchor', dx < 0 ? 'end' : dx > 0 ? 'start' : 'middle');
   });
-  let val = null;
+  let val = null, names = null, towns = null;
   if (off) {
-    halo(svg.append('g').selectAll('text').data(OFFPLACES.filter((d) => d[1] > lo[0] && d[1] < hi[0] && d[2] > lo[1] && d[2] < hi[1])).join('text'), 3).attr('x', (d) => proj([d[1], d[2]])[0]).attr('y', (d) => proj([d[1], d[2]])[1])
+    towns = halo(svg.append('g').selectAll('text').data(OFFPLACES.filter((d) => d[1] > lo[0] && d[1] < hi[0] && d[2] > lo[1] && d[2] < hi[1])).join('text'), 3)
       .attr('text-anchor', (d) => d[3] ? 'end' : 'start').style('font-size', 12 * u + 'px').style('fill', 'var(--color-fg)').text((d) => d[0]);
   } else if (all) {
-    const names = halo(svg.append('g').selectAll('text').data([{k: 'luz', n: 'Luzon', at: [122.75, 17.6]}, {k: 'vis', n: 'Visayas', at: [126.85, 13.45], end: 1}, {k: 'min', n: 'Mindanao', at: [122.35, 5.75]}])
-      .join('text').attr('transform', (d) => `translate(${proj(d.at)})`).attr('text-anchor', (d) => d.end ? 'end' : 'start'), 3);
-    names.append('tspan').attr('x', 0).style('font-size', 12.5 * u + 'px').style('fill', 'var(--color-fg-muted)').text((d) => d.n);
+    names = halo(svg.append('g').selectAll('text').data([{k: 'luz', n: 'Luzon', at: [122.75, 17.6]}, {k: 'vis', n: 'Visayas', at: [126.85, 13.45], end: 1}, {k: 'min', n: 'Mindanao', at: [122.35, 5.75]}])
+      .join('text').attr('class', 'wl-pickgrid').attr('text-anchor', (d) => d.end ? 'end' : 'start'), 3);
+    names.append('tspan').attr('x', 0).style('font-size', 12.5 * u + 'px').style('fill', 'var(--color-fg-muted)').text((d) => d.n + ' ›');
+    names.on('click', (e, d) => { e.stopPropagation(); state.isle = d.k; go(); });
     val = names.append('tspan').attr('x', 0).attr('dy', 19 * u).style('font-size', 18 * u + 'px').style('font-weight', 600);
   } else {
-    halo(svg.append('g').selectAll('text').data(PLACES[isle]).join('text'), 3).attr('x', (d) => proj([d[1], d[2]])[0]).attr('y', (d) => proj([d[1], d[2]])[1])
+    towns = halo(svg.append('g').selectAll('text').data(PLACES[isle]).join('text'), 3)
       .attr('text-anchor', (d) => ['start', 'end', 'middle'][d[3]]).style('font-size', 12 * u + 'px').text((d) => d[0]);
   }
-  const tip = tipFor(el), pts = [...st, ...fuelAt].map((d) => ({d, p: proj([d.lon, d.lat])})), segs = cables.map((c) => ({c, p: proj(c.a), q: proj(c.b)}));
-  const seg = (s, x, y) => { const dx = s.q[0] - s.p[0], dy = s.q[1] - s.p[1], t = Math.max(0, Math.min(1, ((x - s.p[0]) * dx + (y - s.p[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(s.p[0] + t * dx - x, s.p[1] + t * dy - y); };
-  svg.on('pointermove pointerdown', (e) => {
-    const [x, y] = d3.pointer(e, svg.node()), f = el.clientWidth / W, hit = d3.least(pts.filter((q) => shown(q.d)), (q) => Math.hypot(q.p[0] - x, q.p[1] - y));
-    const near = hit ? Math.hypot(hit.p[0] - x, hit.p[1] - y) : 99, wire = d3.least(segs, (s) => seg(s, x, y)), far = wire ? seg(wire, x, y) : 99;
-    if (near <= 16 && near <= far + 4) tip.show(hit.p[0] * f, hit.p[1] * f + 8, hit.d.name, hit.d.kind ? [['#ffffff', hit.d.kind, ''], [null, hit.d.company, ''], [null, hit.d.place, '']]
-      : hit.d.tech ? [[typeColor(hit.d.fuel), hit.d.tech, hit.d.kw == null ? '' : kwText(hit.d.kw) + ' kW'], [null, hit.d.company, ''], [null, hit.d.place, ''], ...(hit.d.homes ? [[null, 'Homes served', f0(hit.d.homes)]] : []), ...(hit.d.status !== 'running' ? [[null, hit.d.status === 'building' ? 'Being built' : 'Awarded, not built', '']] : [])]
-      : [[typeColor(hit.d.fuel), hit.d.fuel, mwText(hit.d.mw) + ' MW'], [null, hit.d.company, ''], [null, hit.d.place, ''], ...(hit.d.year ? [[null, 'Target:', hit.d.year]] : []), ...(hit.d.island ? [[null, 'Off-grid:', hit.d.island]] : []), [null, 'Source:', hit.d.source]]);
-    else if (far <= 14) tip.show(x * f, y * f + 8, wire.c.cable + ' cable', [[null, 'Carries up to', f0(wire.c.mw) + ' MW'], [null, 'Voltage', wire.c.kv + ' kV']]);
-    else tip.hide();
+  // ---- zoom: the land scales, while marks and names keep a readable size
+  const at = new Map([...st, ...fuelAt].map((d) => [d, proj([d.lon, d.lat])])), mid = (c) => { const p = proj(c.a), q = proj(c.b); return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; };
+  const tags = halo(svg.append('g').attr('class', 'wl-tags'), 3), ring = svg.append('circle').attr('class', 'wl-ring').style('display', 'none');
+  const move = (t, p) => `translate(${t.applyX(p[0]).toFixed(1)},${t.applyY(p[1]).toFixed(1)})`, grow = (k) => Math.min(2.2, 1 + (k - 1) * .17);
+  let t = d3.zoomIdentity;
+  const place = () => {
+    const s = grow(t.k).toFixed(2);
+    geo.attr('transform', t); marks.attr('transform', (d) => move(t, at.get(d)) + ` scale(${s})`); hex.attr('transform', (d) => move(t, at.get(d)) + ` scale(${s})`);
+    lab.attr('transform', (c) => move(t, mid(c))); if (names) names.attr('transform', (d) => move(t, proj(d.at))); if (towns) towns.attr('transform', (d) => move(t, proj([d[1], d[2]])));
+    tags.selectAll('text').attr('transform', (d) => move(t, at.get(d)));
+    const p = at.get(state.pick) || (state.pick && state.pick.cable ? mid(state.pick) : null);
+    ring.style('display', p ? null : 'none'); if (p) ring.attr('transform', move(t, p)).attr('r', state.pick.cable ? 16 : 7 + Math.sqrt(area(state.pick) || 40) * .55 * s);
+    svg.style('cursor', t.k > 1.01 ? 'grab' : null).style('touch-action', t.k > 1.01 ? 'none' : 'pan-y');
+    mapView.t = t; document.getElementById('zoom-out').disabled = document.getElementById('zoom-all').disabled = t.k <= 1.01;
+  };
+  // Name the largest plants in view once there is room, skipping any name that would touch another.
+  const nameThem = () => {
+    const svgAt = svg.node().getBoundingClientRect(), pick = [], used = [[0, 0, 50, 156], ...lab.nodes().map((n) => { const r = n.getBoundingClientRect(); return [r.left - svgAt.left - 3, r.top - svgAt.top, r.right - svgAt.left + 3, r.bottom - svgAt.top]; })];
+    if (t.k >= (all ? 2.6 : 1.7)) for (const d of at.has(state.pick) ? [state.pick, ...st.filter((x) => x !== state.pick)] : st) {
+      if (pick.length >= 16) break; if (!onMap(d) || !(all || off || d.grid === isle)) continue;
+      const [x, y] = t.apply(at.get(d)), w = Math.min(26, d.name.length) * 6.3 + 14, b = [x, y - 8, x + w, y + 8];
+      if (x < 4 || y < 10 || b[2] > W - 4 || y > H - 8 || used.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue;
+      used.push(b); pick.push(d);
+    }
+    const off9 = 7 + 3 * grow(t.k);
+    tags.selectAll('text').data(pick, (d) => d.name + d.lat).join('text').style('font-weight', (d) => d === state.pick ? 600 : null).attr('dx', (d) => d === state.pick ? off9 + 5 : off9).attr('dy', 4).style('font-size', '11.5px').text((d) => d.name.length > 26 ? d.name.slice(0, 25).trim() + '…' : d.name).attr('transform', (d) => move(t, at.get(d)));
+  };
+  const area2 = [[0, 0], [W, H]], most = all ? 18 : 10;
+  const zoom = d3.zoom().scaleExtent([1, most]).extent(area2).translateExtent(area2)
+    // One finger scrolls the page until the map is zoomed in. Wheel zoom needs Ctrl or Cmd.
+    .filter((e) => e.type === 'wheel' ? e.ctrlKey || e.metaKey : e.type.startsWith('touch') ? e.touches.length > 1 || t.k > 1.01 : !e.button)
+    .on('zoom', (e) => { t = e.transform; tip.hide(); place(); }).on('end', nameThem);
+  const glide = (to) => (calmly() ? svg : svg.transition().duration(650)).call(zoom.transform, zoom.constrain()(to, area2, area2));
+  const center = (p, k) => glide(d3.zoomIdentity.translate(W / 2 - p[0] * k, H / 2 - p[1] * k).scale(k));
+  Object.assign(mapView, {
+    by: (f) => (calmly() ? svg : svg.transition().duration(250)).call(zoom.scaleBy, f), reset: () => glide(d3.zoomIdentity), refresh: () => { place(); nameThem(); },
+    fly: (d) => { const p = at.get(d); if (p) center(p, Math.max(t.k, all ? 7 : 4)); return !!p; },
+    fit: (list) => { const ps = list.map((d) => d.cable ? [proj(d.a), proj(d.b)] : [at.get(d) || proj([d.lon, d.lat])]).flat(); if (!ps.length) return; const [x0, x1] = d3.extent(ps, (p) => p[0]), [y0, y1] = d3.extent(ps, (p) => p[1]); center([(x0 + x1) / 2, (y0 + y1) / 2], Math.max(1, Math.min(all ? 9 : 5, .72 * W / Math.max(8, x1 - x0), .72 * H / Math.max(8, y1 - y0)))); }
+  });
+  const tip = tipFor(el), pts = [...at.keys()], segs = cables.map((c) => ({c, p: proj(c.a), q: proj(c.b)}));
+  const seg = (s, x, y) => { const p = t.apply(s.p), q = t.apply(s.q), dx = q[0] - p[0], dy = q[1] - p[1], n = Math.max(0, Math.min(1, ((x - p[0]) * dx + (y - p[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] + n * dx - x, p[1] + n * dy - y); };
+  const hitAt = (x, y, reach) => {
+    const gap = (d) => { const p = t.apply(at.get(d)); return Math.hypot(p[0] - x, p[1] - y); }, d = d3.least(pts.filter(onMap), gap), near = d ? gap(d) : 99, wire = d3.least(segs, (s) => seg(s, x, y)), far = wire ? seg(wire, x, y) : 99;
+    return near <= reach && near <= far + 4 ? d : far <= reach - 2 ? wire.c : null;
+  };
+  svg.on('pointermove', (e) => { // a mouse gets a preview; a tap or click opens the full card
+    if (e.pointerType !== 'mouse' || e.buttons) return tip.hide();
+    const [x, y] = d3.pointer(e, svg.node()), f = el.clientWidth / W, d = hitAt(x, y, 14); svg.style('cursor', d ? 'pointer' : t.k > 1.01 ? 'grab' : null); if (!d) return tip.hide();
+    const p = d.cable ? [x, y] : t.apply(at.get(d));
+    tip.show(p[0] * f, p[1] * f + 8, d.cable ? d.cable + ' cable' : d.name, [d.cable ? [null, 'Up to', f0(d.mw) + ' MW'] : d.kind ? ['#ffffff', d.kind, ''] : [typeColor(d.fuel), d.tech || d.fuel, d.tech ? (d.kw == null ? '' : kwText(d.kw) + ' kW') : mwText(d.mw) + ' MW'], [null, 'Click for details', '']]);
   }).on('pointerleave', () => tip.hide());
+  let last = 0, spot = [0, 0];
+  svg.on('click', (e) => {
+    const p = d3.pointer(e, svg.node()), twice = e.timeStamp - last < 350 && Math.hypot(p[0] - spot[0], p[1] - spot[1]) < 24; last = twice ? 0 : e.timeStamp; spot = p; tip.hide();
+    if (twice) { (calmly() ? svg : svg.transition().duration(300)).call(zoom.scaleBy, 2, p); return; }
+    mapView.onPick(hitAt(p[0], p[1], matchMedia('(pointer: coarse)').matches ? 22 : 14));
+  });
+  svg.call(zoom).on('dblclick.zoom', null);
+  const same = old && old.isle === isle && old.w === el.clientWidth && (old.layer === 'offgrid') === off;
+  svg.call(zoom.transform, same ? mapView.t : d3.zoomIdentity);
   return {w: el.clientWidth, isle, layer: state.layer, src: SRC.map((i) => dash.data(i).data), cb, marks, hex, lab, val, all};
 }
 LIVE.push('map');
@@ -78,10 +136,11 @@ dash.draw('map', {
   mount: () => ({m: null}),
   update(el, made) {
     const same = made.m && made.m.w === el.clientWidth && made.m.isle === state.isle && made.m.layer === state.layer && SRC.every((i, n) => dash.data(i).data === made.m.src[n]);
-    if (!same) made.m = buildMap(el);
+    if (!same) made.m = buildMap(el, made.m);
     const row = cur(), m = made.m, now = isNow();
-    m.marks.style('opacity', (d) => !shown(d) ? .07 : m.all || d.grid === state.isle ? 1 : .25);
+    m.marks.style('opacity', (d) => !onMap(d) ? .07 : m.all || d.grid === state.isle ? 1 : .25);
     m.hex.style('opacity', (d) => shown(d) ? 1 : .07);
+    const key = [state.fuel, state.co, state.year].join(); if (m.key !== key) { m.key = key; mapView.refresh(); }
     if (m.val) m.val.text((d) => row ? about(row[d.k]) + ' GW' : '—');
     const flow = (c) => !now && row && c.flow ? row[c.flow] : null;
     m.cb.select('.sea').attr('class', (c) => 'sea' + (flow(c) ? ' wl-flow' + (flow(c) < 0 ? ' rev' : '') : ''));

@@ -1,6 +1,7 @@
-/* "Ask about this page": answers from this page's own data, with a button that takes the question to Claude.
-   Nothing typed here leaves the browser unless the visitor taps a button. Needs app.js.
-   To add an answer, add a rule to RULES: [pattern, function returning {say, go}]. The first rule that matches wins. */
+/* "Ask about this page": answers from this page's own data. It isn't AI, and it sends nothing anywhere.
+   Questions stay in the browser. Needs app.js.
+   Needs explore.js too. To add an answer, add a rule to RULES: [pattern, function returning {say, go}]. The first rule that matches wins.
+   A reply can also carry recs (records to open on the map), act ([button text, function]) and next (questions to offer). */
 (() => {
 const PAGE = 'https://copperdust-cell.github.io/ph-grid-dashboard/', REPO = 'https://github.com/CopperDust-cell/ph-grid-dashboard';
 const GRIDS = {luz: 'Luzon', vis: 'Visayas', min: 'Mindanao'};
@@ -30,13 +31,13 @@ function sayDemand(q, g) {
   if (/\b(record|highest ever|all time|this year)\b/.test(q)) return sayRecord(q, g);
   if (/\b(peak|highest|high|max\w*|pinakamataas|lowest|low|min(imum)?|pinakamababa)\b/.test(q)) {
     const hi = d3.greatest(day, (r) => estMw(r, g)), lo = d3.least(day, (r) => estMw(r, g));
-    return {say: ['Today’s estimate for ' + where(g) + ' is highest around ' + hhmm(hi.slot) + ' (≈' + gw(estMw(hi, g)) + ' GW) and lowest around ' + hhmm(lo.slot) + ' (≈' + gw(estMw(lo, g)) + ' GW).', ...sayRecord(q, g).say, base], go: 'day'};
+    return {say: ['Today’s estimate for ' + where(g) + ' is highest around ' + hhmm(hi.slot) + ' (≈' + gw(estMw(hi, g)) + ' GW) and lowest around ' + hhmm(lo.slot) + ' (≈' + gw(estMw(lo, g)) + ' GW).', ...sayRecord(q, g).say, base], act: ['Set the page to ' + hhmm(hi.slot), () => explore.time(hi.slot, g)], next: ['How accurate is this?', 'Is there enough supply' + (g ? ' in ' + GRIDS[g] : '') + '?'], go: 'day'};
   }
   if (/\b(tomorrow|bukas|next (week|month)|yesterday|kahapon|last (week|month))\b/.test(q)) return {say: ['This page estimates today only. It has no figure for another day.', ...(w.length ? ['DOE’s newest outlook found covers ' + span(w) + '.'] : [])], go: 'now'};
   const t = askedTime(q), slot = t == null ? clockSlot() : t, r = estAt(slot);
   const say = ['Estimated demand in ' + where(g) + ' at ' + hhmm(slot) + ' today: ' + estText(estMw(r, g)) + '.'];
   if (!g) say.push(Object.entries(GRIDS).map(([k, n]) => n + ' ≈' + gw(r[k]) + ' GW').join(', ') + '.');
-  return {say: [...say, base], go: t == null ? 'now' : 'day'};
+  return {say: [...say, base], act: t == null && !g ? null : ['Set the page to ' + [g ? GRIDS[g] : '', t == null ? '' : hhmm(t)].filter(Boolean).join(', '), () => explore.time(slot, g)], next: ['What is the peak demand' + (g ? ' in ' + GRIDS[g] : '') + ' today?', 'Is there enough supply' + (g ? ' in ' + GRIDS[g] : '') + '?', 'How accurate is this?'], go: t == null ? 'now' : 'day'};
 }
 function sayRecord(q, g) {
   const p = rows('peaks').filter((r) => !g || r.grid === GRIDS[g]);
@@ -48,7 +49,7 @@ const day_ = (s) => d3.utcFormat('%-d %b')(d3.utcParse('%Y-%m-%d')(s));
 let cachePlants = null;
 function plants() {
   if (cachePlants && cachePlants.src === rows('stations') && cachePlants.off === rows('offgrid_plants')) return cachePlants.all;
-  const put = (id, status) => rows(id).map((r) => ({...r, status: status || r.status, key: ' ' + clean([r.name, r.place, r.company, r.groups, r.island || ''].join(' ')) + ' ', nameKey: ' ' + clean(r.name) + ' ', placeKey: ' ' + clean(r.place) + ' '}));
+  const put = (id, status) => rows(id).map((r) => ({...r, rec: r, status: status || r.status, key: ' ' + clean([r.name, r.place, r.company, r.groups, r.island || ''].join(' ')) + ' ', nameKey: ' ' + clean(r.name) + ' ', placeKey: ' ' + clean(r.place) + ' '}));
   const all = [...put('stations', 'existing'), ...put('offgrid_plants', 'existing, off-grid'), ...put('sites'),
     ...put('microgrids').map((r) => ({...r, micro: true, status: r.status === 'running' ? 'existing microgrid' : r.status === 'building' ? 'microgrid being built' : 'microgrid awarded, not built'})), ...put('infra', ' ').map((r) => ({...r, infra: true}))];
   if (rows('stations').length) cachePlants = {src: rows('stations'), off: rows('offgrid_plants'), all};
@@ -86,17 +87,18 @@ function tally(found) {
   return c.length < 2 ? '' : ' (' + c.map(([k, t]) => k + ' ' + t + (t === 'microgrid' && k > 1 ? 's' : '')).join(', ') + ')';
 }
 function sayFound({found}) {
-  if (found.length === 1) { const r = found[0]; return {say: [stop(oneLine(r)), ...(r.source ? ['Source: ' + r.source + '.'] : [])], go: r.micro || r.island ? 'offgrid' : r.infra ? 'infra' : r.status === 'committed' || r.status === 'indicative' ? 'planned' : 'map'}; }
+  if (found.length === 1) { const r = found[0]; return {recs: found, say: [stop(oneLine(r)), ...(r.source ? ['Source: ' + r.source + '.'] : [])], go: r.micro || r.island ? 'offgrid' : r.infra ? 'infra' : r.status === 'committed' || r.status === 'indicative' ? 'planned' : 'map'}; }
   const big = found.filter((r) => !r.infra), say = [found.length + ' matches on this page' + tally(found) + ':'];
-  return {say, items: found.slice(0, 6).map(oneLine), more: found.length > 6 ? 'And ' + (found.length - 6) + ' more. Add a place, company or energy type to narrow it down.' : '', go: big.length && big.every((r) => r.island || r.micro) ? 'offgrid' : 'map'};
+  return {say, recs: found.slice(0, 6), items: found.slice(0, 6).map(oneLine), more: found.length > 6 ? 'And ' + (found.length - 6) + ' more. Add a place, company or energy type to narrow it down.' : '', go: big.length && big.every((r) => r.island || r.micro) ? 'offgrid' : 'map'};
 }
 const COMPANY = {smc: 'San Miguel', 'san miguel': 'San Miguel', smgp: 'San Miguel', aboitiz: 'Aboitiz Power', meralco: 'Meralco PowerGen', mgen: 'Meralco PowerGen', acen: 'ACEN', ayala: 'ACEN', dmci: 'DMCI and Semirara', semirara: 'DMCI and Semirara', 'first gen': 'First Gen and EDC', edc: 'First Gen and EDC', 'energy development corporation': 'First Gen and EDC', alsons: 'Alsons Power', citicore: 'Citicore',
   filinvest: 'Filinvest', petrogreen: 'PetroGreen', 'prime infra': 'Prime Infra', psalm: 'Government (NPC, PSALM)', napocor: 'Government (NPC, PSALM)', 'national power': 'Government (NPC, PSALM)', 'solar philippines': 'Solar Philippines', copenhagen: 'Copenhagen Infrastructure Partners', envision: 'Envision Energy'};
 function sayCompany(group, g, fuel, status) {
   if (fuel) { const f = plants().filter((r) => !r.micro && !r.infra && r.fuel === fuel && (!status || r.status.startsWith(status)) && r.groups.split('; ').includes(group) && inGrid(g)(r)).sort((a, b) => b.mw - a.mw); return f.length ? sayFound({found: f}) : {say: ['No ' + fuel.toLowerCase() + ' sites are matched to ' + group + ' in ' + where(g) + ' on this page’s map.'], go: 'owners'}; }
   const o = rows('owners').find((r) => r.group === group && r.isle === (g || 'all')); if (!o) return null;
+  const act = ['Show its sites on the map', () => { state.isle = g || 'all'; explore.company(group); }];
   const top = plants().filter((r) => !r.micro && !r.infra && r.status.startsWith('existing') && r.groups.split('; ').includes(group) && inGrid(g)(r)).sort((a, b) => b.mw - a.mw).slice(0, 5);
-  return {say: [group + ', ' + where(g) + ': ' + f0(o.running) + ' MW existing, ' + f0(o.committed) + ' MW committed and ' + f0(o.indicative) + ' MW indicative, counting only the sites on this page’s map.', ...(top.length ? ['Largest existing plants: ' + top.map((r) => r.name + ' (' + mws(r.mw) + ')').join(', ') + '.'] : []), 'Company groups were matched by hand, and shared plants count for each partner.'], go: 'owners'};
+  return {say: [group + ', ' + where(g) + ': ' + f0(o.running) + ' MW existing, ' + f0(o.committed) + ' MW committed and ' + f0(o.indicative) + ' MW indicative, counting only the sites on this page’s map.', ...(top.length ? ['Largest existing plants: ' + top.map((r) => r.name + ' (' + mws(r.mw) + ')').join(', ') + '.'] : []), 'Company groups were matched by hand, and shared plants count for each partner.'], act, next: ['Which company has the most planned projects?', group === 'San Miguel' ? 'Is San Miguel bigger than Aboitiz?' : 'Compare San Miguel with ' + group], go: 'owners'};
 }
 
 function sayCompanies(q, g) {
@@ -109,7 +111,7 @@ function sayCapacity(q, g, fuel) {
   const c = rows('isle_cap').filter((r) => r.isle === (g || 'all')), total = sum(c, (r) => r.fuel === 'Storage' ? 0 : r.mw);
   if (fuel) {
     const r = c.find((x) => x.fuel === fuel), mw = r ? r.mw : 0, top = plants().filter((x) => x.status === 'existing' && x.fuel === fuel && inGrid(g)(x)).sort((a, b) => b.mw - a.mw);
-    return {say: [fuel + ' in ' + where(g) + ': ' + f0(mw) + ' MW installed' + (r && r.share_pct != null ? ', or ' + f1(r.share_pct) + '% of capacity on the main grids' : '') + ', at 30 September 2026.', ...(top.length ? ['The map shows ' + top.length + ' of these plants, mostly 10 MW or more. Largest: ' + top.slice(0, 5).map((x) => x.name + ' (' + mws(x.mw) + ')').join(', ') + '.'] : [])], go: 'energy'};
+    return {say: [fuel + ' in ' + where(g) + ': ' + f0(mw) + ' MW installed' + (r && r.share_pct != null ? ', or ' + f1(r.share_pct) + '% of capacity on the main grids' : '') + ', at 30 September 2026.', ...(top.length ? ['The map shows ' + top.length + ' of these plants, mostly 10 MW or more. Largest: ' + top.slice(0, 5).map((x) => x.name + ' (' + mws(x.mw) + ')').join(', ') + '.'] : [])], act: ['Show them on the map', () => explore.fuel(fuel, g)], next: ['Largest ' + fuel.toLowerCase() + ' plants', 'Planned ' + fuel.toLowerCase() + ' projects'], go: 'energy'};
   }
   return {say: ['Installed capacity in ' + where(g) + ': ' + f0(total) + ' MW on the main grids at 30 September 2026, without storage.', c.filter((r) => r.mw && r.fuel !== 'Storage').sort((a, b) => b.mw - a.mw).map((r) => r.fuel + ' ' + f1(r.share_pct) + '%').join(', ') + '.', 'This is how much the plants could make at most, not what they are making now.'], go: 'energy'};
 }
@@ -125,11 +127,11 @@ function sayFirms(firms, g) {
 function sayPlanned(q, g, fuel) {
   const t = rows('planned_types'), k = g || 'all', at = (st) => sum(t.filter((r) => r.status === st && (fuel ? r.fuel === fuel : r.fuel !== 'Storage')), (r) => r[k]);
   const top = plants().filter((r) => (r.status === 'committed') && inGrid(g)(r) && (!fuel || r.fuel === fuel)).sort((a, b) => b.mw - a.mw).slice(0, 4);
-  return {say: ['Planned ' + (fuel ? fuel.toLowerCase() + ' ' : '') + 'projects in ' + where(g) + ', from DOE’s lists: ' + f0(at('committed')) + ' MW committed and ' + f0(at('indicative')) + ' MW indicative' + (fuel ? '' : ', without storage') + '.', ...(top.length ? ['Largest committed ones mapped: ' + top.map((r) => r.name + ' (' + mws(r.mw) + ')').join(', ') + '.'] : []), 'Committed projects are the firmer ones. Some indicative ones may never be built. The lists have different dates, so don’t add them together.'], go: 'planned'};
+  return {say: ['Planned ' + (fuel ? fuel.toLowerCase() + ' ' : '') + 'projects in ' + where(g) + ', from DOE’s lists: ' + f0(at('committed')) + ' MW committed and ' + f0(at('indicative')) + ' MW indicative' + (fuel ? '' : ', without storage') + '.', ...(top.length ? ['Largest committed ones mapped: ' + top.map((r) => r.name + ' (' + mws(r.mw) + ')').join(', ') + '.'] : []), 'Committed projects are the firmer ones. Some indicative ones may never be built. The lists have different dates, so don’t add them together.'], act: ['Show them on the map', () => explore.planned(fuel, g)], next: ['Which company has the most planned projects?', '2027 outlook'], go: 'planned'};
 }
 function sayLargest(g, fuel) {
   const top = plants().filter((r) => r.status === 'existing' && inGrid(g)(r) && (!fuel || r.fuel === fuel)).sort((a, b) => b.mw - a.mw).slice(0, 5);
-  return top.length ? {say: ['Largest existing ' + (fuel ? fuel.toLowerCase() + ' ' : '') + 'plants in ' + where(g) + ', by installed MW:'], items: top.map(oneLine), go: 'map'} : null;
+  return top.length ? {say: ['Largest existing ' + (fuel ? fuel.toLowerCase() + ' ' : '') + 'plants in ' + where(g) + ', by installed MW:'], recs: top, items: top.map(oneLine), go: 'map'} : null;
 }
 function sayMix(g) {
   const r = rows('isle_mix').find((x) => x.isle === (g || 'all'));
@@ -141,13 +143,13 @@ function sayOffgrid(q, g) {
 }
 function sayIsland(q) {
   const r = rows('offgrid_list').find((x) => clean(x.island).split(' ').some((w) => w.length > 4 && !['islands', 'zamboanga'].includes(w) && q.includes(w)));
-  return r ? {say: [(/ and |, /.test(r.island) ? r.island + ' run on small grids of their own' : r.island + ' runs on its own small grid') + '. Plants found: ' + r.plants.map((p) => p.name + ' (' + mws(p.mw) + ')').join(', ') + '.', stop('Run by: ' + r.companies), ...(r.note ? [r.note] : []), 'This isn’t every plant, so the island’s real total is likely higher.'], go: 'offgrid'} : null;
+  return r ? {say: [(/ and |, /.test(r.island) ? r.island + ' run on small grids of their own' : r.island + ' runs on its own small grid') + '. Plants found: ' + r.plants.map((p) => p.name + ' (' + mws(p.mw) + ')').join(', ') + '.', stop('Run by: ' + r.companies), ...(r.note ? [r.note] : []), 'This isn’t every plant, so the island’s real total is likely higher.'], act: ['Show it on the map', () => explore.island(r)], next: ['Off-grid islands', 'What is a microgrid?'], go: 'offgrid'} : null;
 }
 function sayGrid(g) {
   const r = rows('gridsize').filter(inGrid(g));
   return {say: ['NGCP’s transmission grid in ' + where(g) + ' at December 2025: ' + f0(sum(r, (x) => x.line_ckm)) + ' circuit km of lines, ' + f0(sum(r, (x) => x.substations)) + ' substations and ' + f0(sum(r, (x) => x.mva)) + ' MVA of capacity.', 'NGCP is a private company that runs the lines. The government still owns them, through TransCo.'], go: 'gridsys'};
 }
-function sayCables(q) { const named = rows('cables').filter((c) => c.cable.replace(/,.*/, '').split(' to ').every((n) => q.includes(n.toLowerCase()))); return {say: ['Undersea power cables, and the most each can carry in NGCP’s 2026 plan:'], items: (named.length ? named : rows('cables')).map((c) => c.cable + ': ' + f0(c.mw) + ' MW' + (c.sea_km ? ', about ' + c.sea_km + ' km under the sea' : '') + ' (' + c.landing + ')'), go: 'cables'}; }
+function sayCables(q) { const named = rows('cables').filter((c) => c.cable.replace(/,.*/, '').split(' to ').every((n) => q.includes(n.toLowerCase()))); return {say: ['Undersea power cables, and the most each can carry in NGCP’s 2026 plan:'], items: (named.length ? named : rows('cables')).map((c) => c.cable + ': ' + f0(c.mw) + ' MW' + (c.sea_km ? ', about ' + c.sea_km + ' km under the sea' : '') + ' (' + c.landing + ')'), act: named.length === 1 ? ['Show it on the map', () => explore.show(named[0])] : null, next: ['How much can the Luzon to Visayas cable carry?', 'Who runs the grid?'], go: 'cables'}; }
 function saySupply(g) {
   const w = rows('week').filter((r) => !g || r.key === g), r = estAt(clockSlot()); if (!w.length || !r) return null;
   const s = sum(w, (x) => x.supply_low), d = estMw(r, g);
@@ -166,11 +168,11 @@ const OFF_TOPIC = /\b(weather|panahon|president|election|news|joke|recipe|poem|t
 const sayUpdated = () => { const l = rows('lastcheck')[0], w = rows('week'); return {say: ['The page is checked for new DOE and NGCP figures each morning, around 8:19 AM Manila time.' + (l ? ' Last check: ' + new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Manila', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(new Date(l.checked_at)) + '.' : ''), ...(w.length ? ['The newest DOE outlook found covers ' + span(w) + '.'] : [])], go: 'now'}; };
 const RULES = [
   [/^(hi|hello|hey|kumusta|kamusta|good (morning|afternoon|evening)|magandang \w+)( po| there)?$/, () => ({say: ['Hello! Ask me about demand, power plants, companies, planned projects, off-grid islands or how the estimate works.']})],
-  [/^(help|tulong|menu)$|\bwhat can (you|i)\b|\bhow (do|can|to) .*\buse (this|the)\b.*\b(page|site|website|dashboard|map)\b/, () => ({say: ['Type a question in English or simple Taglish. You can ask about:'], items: ['Estimated demand now, at a set time or today’s peak, for each main grid', 'A plant, company, town, province or off-grid island', 'Planned projects, undersea cables, alerts and spot prices', 'How the estimate works and where the data comes from'], more: 'For anything else, tap “Ask Claude”.'})],
+  [/^(help|tulong|menu)$|\bwhat can (you|i)\b|\bhow (do|can|to) .*\buse (this|the)\b.*\b(page|site|website|dashboard|map)\b/, () => ({say: ['Type a question in English or simple Taglish. You can ask about:'], items: ['Estimated demand now, at a set time or today’s peak, for each main grid', 'A plant, company, town, province or off-grid island', 'Planned projects, undersea cables, alerts and spot prices', 'How the estimate works and where the data comes from']})],
   [/\b(map|mapa)\b|\b(colou?rs?|kulay|shapes?|symbols?|icons?|marks?|legend|hollow|hexagons?)\b.*\b(mean\w*|stand|for|ibig|what|ano)\b|\b(what|ano)\b.*\b(colou?rs?|kulay|shapes?|symbols?|icons?|legend|hollow|hexagons?)\b/, (q) => /\b(plants?|projects?|solar|wind|coal|hydro)\b/.test(q) ? null : ({say: ['Each color and shape on the map is an energy type, matching the list called “Power stations by energy type”. Bigger marks mean more megawatts, and white hexagons are gas, LNG and oil sites.', 'Hollow marks are less certain projects, or microgrids still being built. Tap any mark to see who runs it. The map doesn’t show which plants are generating right now.'], go: 'map'})],
   [/^(thanks?|thank you|salamat|ty|ok|okay)\b.{0,12}$/, () => ({say: ['You’re welcome!']})],
-  [/\b(are you|is this|ikaw ba)\b.*\b(ai|bot|robot|human|person|claude|chatgpt|tao)\b/, () => ({say: ['I’m an automatic helper that looks things up in this page’s data. I’m not AI and not a person. For an AI answer, tap “Ask Claude” below any reply.']})],
-  [/\b(privacy|tracking|cookies?)\b|\b(save|store|record|see|collect|track) (my|our|me)\b/, () => ({say: ['Questions you type here stay in your browser. They leave this page only if you tap “Ask Claude” or “Copy for another AI” and send them yourself.']})],
+  [/\b(are you|is this|ikaw ba)\b.*\b(ai|bot|robot|human|person|claude|chatgpt|tao)\b/, () => ({say: ['I’m an automatic helper that looks things up in this page’s data. I’m not AI and not a person.']})],
+  [/\b(privacy|tracking|cookies?)\b|\b(save|store|record|see|collect|track) (my|our|me)\b/, () => ({say: ['Questions you type here stay in your browser. This page doesn’t send them anywhere.']})],
   [/\b(real ?time|live|metered|meter|actual|totoo|totoong)\b/, () => ({say: ['No, it isn’t real time. The time moves, but the demand is an estimate, not a meter reading. This page hasn’t found a public live feed it can use.', 'It takes the usual hours from NGCP’s 2023 to 2025 records and scales them to DOE’s weekly outlook.'], go: 'now'})],
   [/\b(accura\w+|error|reliable|trust|tama|precise|correct|margin of)\b/, () => { const f = rows('fit_year')[0]; return {say: ['When tested on ' + (f ? f.test_year : 2025) + ', the method was off by ' + (f ? f1(f.avg_error_pct) : '2.9') + '% on average, but only when the week’s true highs were known.', 'DOE’s outlook is a forecast and adds its own error, so the page shows a rough 10% either way. That range hasn’t been tested against live readings.'], go: 'now'}; }],
   [/\b(sources?|references?|cite|citation|galing|pinagkunan|where .*(data|numbers|figures|info\w*).*(from|come)|where did you get)\b/, (q) => /\b(energy|power|electricity|renewable|fuel)\b.{0,12}\bsources?\b|\bsources? (of|ng) (energy|power|electricity|kuryente)\b/.test(q) ? null : ({say: ['Mainly DOE and NGCP. Some figures reached the page through news reports, public GitHub copies and open databases, and the November spot prices are IEMOP’s, as reported by Context.ph.', 'The full source list names where each file came from.'], link: [REPO + '/blob/main/DATA_SOURCES.md', 'Open the source list'], go: 'official'})],
@@ -209,7 +211,7 @@ function answer(text) {
   let r = run(RULES); if (r) return r;
   if (OFF_TOPIC.test(q)) return null;
   r = lookUp(q, g, fuel, status, run);
-  return r && /\b(why|bakit)\b/.test(q) ? {...r, say: [...r.say, 'This page shows the figures but not the reasons behind them. “Ask Claude” may help with those.']} : r;
+  return r && /\b(why|bakit)\b/.test(q) ? {...r, say: [...r.say, 'This page shows the figures but not the reasons behind them.']} : r;
 }
 function lookUp(q, g, fuel, status, run) {
   let r;
@@ -228,41 +230,58 @@ function lookUp(q, g, fuel, status, run) {
   return run(LATER) || (hits ? sayFound(hits) : null) || (g || fuel ? sayCapacity(q, g, fuel) : null);
 }
 
-// ---- the question and the page's facts, for Claude
-function forClaude(question, reply) {
-  const r = estAt(clockSlot()), w = rows('week'), c = rows('isle_cap').filter((x) => x.isle === 'all' && x.mw).map((x) => x.fuel + ' ' + f0(x.mw)), p = rows('planned_totals').find((x) => x.isle === 'all'), o = rows('offgrid_isle').find((x) => x.isle === 'all');
-  return ['I’m reading the Philippine Grid dashboard, an independent page by Aldrich Fenix: ' + PAGE, '', 'My question: ' + question, '', 'Facts from the page (' + manila({day: 'numeric', month: 'long', year: 'numeric'}) + ', ' + hhmm(clockSlot()) + ' Manila time):',
-    ...(r ? ['- Estimated demand now, not metered: ' + estText(r.total) + '. Luzon ≈' + gw(r.luz) + ', Visayas ≈' + gw(r.vis) + ', Mindanao ≈' + gw(r.min) + ' GW.'] : []),
-    ...(w.length ? ['- Method: NGCP hourly patterns for 2023 to 2025, scaled to DOE’s weekly outlook for ' + span(w) + '.', '- DOE’s expected supply that week, at least: ' + w.map((x) => x.grid + ' ' + f0(x.supply_low)).join(', ') + ' MW.'] : []),
-    '- Installed capacity, 30 September 2026, MW: ' + c.join(', ') + '.', ...(p ? ['- Planned, without storage: ' + f1(p.committed_gw) + ' GW committed, ' + f1(p.indicative_gw) + ' GW indicative.'] : []), ...(o ? ['- Off-grid: ' + f0(o.installed_mw) + ' MW installed, ' + o.running + ' existing community microgrids.'] : []),
-    ...(reply ? ['', 'The page’s own helper answered:', ...reply.say, ...(reply.items || []).map((i) => '- ' + i)] : []),
-    '', 'Please answer in plain words. Say when something isn’t in these facts, look it up if you can, and don’t call the demand figure real time. Sources: ' + REPO + '/blob/main/DATA_SOURCES.md'].join('\n');
-}
-
 // ---- the panel
 const $ = (id) => document.getElementById(id), panel = $('chat'), log = $('chat-log'), box = $('chat-q'), opener = $('chat-open');
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function bubble(who) { const b = make('div', 'ch-msg ' + who); b.append(make('span', 'ch-who', who === 'you' ? 'You asked: ' : 'Page helper: ')); log.append(b); return b; }
 function copy(text, note) {
-  const done = () => { note.textContent = 'Copied. Paste it into any AI chat.'; }, fail = () => { note.textContent = 'Your browser blocked copying.'; };
+  const done = () => { note.textContent = 'Copied.'; }, fail = () => { note.textContent = 'Your browser blocked copying.'; };
   try { navigator.clipboard.writeText(text).then(done, fail); } catch (e) { fail(); }
+}
+const btn = (text, fn, cls) => { const b = make('button', cls || '', text); b.type = 'button'; b.addEventListener('click', fn); return b; };
+const away = (fn) => () => { if (innerWidth < 900) close(); fn(); }; // on a phone the panel covers the map, so close it first
+const canShow = (r) => r && r.rec && r.lat != null;
+function offers(question, r) {
+  const one = r && r.recs && r.recs.length === 1 ? r.recs[0] : null, group = one && (one.groups || '').split('; ')[0], prov = one && one.place ? one.place.split(',').pop().replace(/\b(City|off|offshore)\b/gi, '').trim() : '';
+  const base = one ? [group ? 'What does ' + group + ' own?' : '', prov && prov.length < 22 && !/ and /.test(prov) ? 'Power plants in ' + prov : ''] : r && r.next || [];
+  const more = r ? ['What is demand in Luzon now?', 'Largest power plants in Mindanao', 'Planned solar in Mindanao', 'Which undersea cables are there?', 'What is the spot price?'] : ['What can you do?', 'Largest power plants in Mindanao', 'Off-grid islands'];
+  const asked = clean(question), said = new Set([...log.querySelectorAll('.you p')].map((p) => clean(p.textContent)));
+  return [...new Set([...base, ...more])].filter((t) => t && clean(t) !== asked && !said.has(clean(t)) && answer(t)).slice(0, 3);
 }
 function ask(text) {
   const question = text.trim().slice(0, 300); if (!question) return;
+  log.querySelectorAll('.ch-next').forEach((n) => n.remove()); hint();
   const mine = bubble('you'); mine.append(make('p', '', question));
-  const r = answer(question), b = bubble('page');
-  (r ? r.say : ['I couldn’t find that in this page’s data. Try a plant, company, island or energy type, or take the question to Claude.']).forEach((t) => b.append(make('p', '', t)));
-  if (r && r.items) { const ul = make('ul'); r.items.forEach((t) => ul.append(make('li', '', t))); b.append(ul); if (r.more) b.append(make('p', '', r.more)); }
-  const acts = make('div', 'ch-acts'), note = make('p', 'ch-note'), full = forClaude(question, r);
-  if (r && r.go && $(r.go)) { const s = make('button', '', 'See it on the page'); s.type = 'button'; s.addEventListener('click', () => { if (innerWidth < 900) close(); $(r.go).scrollIntoView({behavior: calm() ? 'auto' : 'smooth', block: 'start'}); }); acts.append(s); }
+  const r = answer(question), b = bubble('page'), recs = r && r.recs || [];
+  (r ? r.say : ['I couldn’t find that in this page’s data. Try a plant, company, island or energy type.']).forEach((t) => b.append(make('p', '', t)));
+  if (r && r.items) {
+    const ul = make('ul');
+    r.items.forEach((t, i) => { const li = make('li'), x = recs[i]; if (canShow(x)) { li.append(btn(x.name, away(() => explore.show(x.rec))), t.slice(x.name.length)); } else li.textContent = t; ul.append(li); });
+    b.append(ul); if (r.more) b.append(make('p', '', r.more)); if (recs.some(canShow)) b.append(make('p', 'ch-note', 'Tap a name to see it on the map.'));
+  }
+  const acts = make('div', 'ch-acts'), note = make('p', 'ch-note'); note.setAttribute('role', 'status');
+  if (recs.length === 1 && canShow(recs[0])) acts.append(btn('Show it on the map', away(() => explore.show(recs[0].rec)), 'main'));
+  else if (r && r.act) acts.append(btn(r.act[0], away(r.act[1]), 'main'));
+  if (r && r.go && $(r.go) && !(recs.length === 1 && canShow(recs[0]))) acts.append(btn('See it on the page', away(() => $(r.go).scrollIntoView({behavior: calm() ? 'auto' : 'smooth', block: 'start'}))));
   if (r && r.link) { const a = make('a', '', r.link[1]); a.href = r.link[0]; a.target = '_blank'; a.rel = 'noopener'; acts.append(a); }
-  const c = make('a', r ? '' : 'main', 'Ask Claude (AI)'); c.href = 'https://claude.ai/new?q=' + encodeURIComponent(full); c.target = '_blank'; c.rel = 'noopener noreferrer';
-  c.addEventListener('click', () => { copy(full, note); setTimeout(() => { note.textContent = 'Claude opens in a new tab and needs your own account. If its box is empty, paste: your question may already be copied.'; }, 150); });
-  const k = make('button', '', 'Copy for another AI'); k.type = 'button'; k.addEventListener('click', () => copy(full, note));
-  acts.append(c, k); b.append(acts, note); note.setAttribute('role', 'status');
+  if (r) acts.append(btn('Copy', () => copy([question, '', ...r.say, ...(r.items || []).map((i) => '- ' + i), '', PAGE].join('\n'), note)));
+  b.append(acts, note);
+  const ideas = offers(question, r); if (ideas.length) { const n = make('div', 'ch-next'), row = make('div', 'ch-acts'); row.append(...ideas.map((t) => btn(t, () => ask(t)))); n.append(make('p', '', 'Ask next'), row); b.append(n); }
   log.scrollTo({top: log.scrollTop + mine.getBoundingClientRect().top - log.getBoundingClientRect().top - 10, behavior: calm() ? 'auto' : 'smooth'}); // scroll the list only, never the panel
 }
+// Suggestions while typing: ready questions first, then plants, companies and places.
+const READY = ['Is this real time?', 'How accurate is this?', 'What is demand in Luzon now?', 'What is demand in Visayas now?', 'What is demand in Mindanao now?', 'What is the peak demand today?', 'What was the highest demand this year?', 'Is there enough supply?', 'What is the spot price?', 'Largest coal plants', 'Largest solar plants', 'Largest hydro plants', 'Largest power plants in Visayas', 'Planned solar in Mindanao', 'Planned wind projects', 'Which company has the most planned projects?', 'Off-grid islands', 'How many undersea cables are there?', '2027 outlook', 'How much renewable energy is there?', 'Yellow alerts in Visayas', 'Is there a nuclear power plant?', 'Where does the data come from?', 'Who made this page?', 'What is a microgrid?', 'What does committed mean?'];
+const sug = $('chat-sug');
+function hint() {
+  const q = clean(box.value), words = q.split(' ').filter(Boolean); let list = [];
+  if (q.length > 1) {
+    list = READY.filter((t) => { const k = ' ' + clean(t); return words.every((w) => k.includes(' ' + w)); }).slice(0, 2);
+    explore.search(box.value.replace(/^\s*(who (runs|owns)|what does|tell me about|show( me)?|where is|power plants in|plants in|sino.*?ng)\s+/i, ''), 4).forEach((x) => { if (list.length < 4) list.push(x.type === 'company' ? 'What does ' + x.name + ' own?' : x.type === 'place' ? 'Power plants in ' + x.name : x.rec.cable ? 'How much can the ' + x.rec.cable + ' cable carry?' : 'Who runs ' + x.name + '?'); });
+  }
+  sug.replaceChildren(...[...new Set(list)].map((t) => btn(t, () => { box.value = ''; ask(t); }))); sug.hidden = !list.length;
+}
+box.addEventListener('input', hint);
 function open() { panel.hidden = false; opener.setAttribute('aria-expanded', 'true'); opener.hidden = true; if (innerWidth >= 900) box.focus(); else $('chat-title').focus(); }
 function close() { panel.hidden = true; opener.hidden = false; opener.setAttribute('aria-expanded', 'false'); opener.focus({preventScroll: true}); }
 opener.addEventListener('click', open); $('chat-close').addEventListener('click', close);
@@ -270,5 +289,5 @@ panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 $('chat-form').addEventListener('submit', (e) => { e.preventDefault(); const t = box.value; box.value = ''; ask(t); });
 panel.querySelectorAll('[data-ask]').forEach((b) => b.addEventListener('click', () => ask(b.textContent)));
 opener.hidden = false;
-window.pageHelper = {answer, forClaude};
+window.pageHelper = {answer};
 })();
