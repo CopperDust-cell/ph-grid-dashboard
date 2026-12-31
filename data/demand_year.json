@@ -1,0 +1,5 @@
+[
+{"grid":"luz","year":2025,"hours":8760,"demand_mwh":85666029},
+{"grid":"vis","year":2025,"hours":8760,"demand_mwh":17130896},
+{"grid":"min","year":2025,"hours":8760,"demand_mwh":17388704}
+]

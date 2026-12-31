@@ -1,0 +1,109 @@
+/* Carbon output, grid frequency and power imports. Needs app.js. chat.js reads signals.carbon(), .share() and .transfers().
+   DATA_SOURCES.md explains each sum. Nothing here is a live reading. */
+const signals = (() => {
+const $ = (id) => document.getElementById(id), rows = (id) => { const g = dash.data(id); return g.status === 'ok' && g.data ? g.data : []; };
+const ISLES = ['luz', 'vis', 'min'], make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const near = (v) => v >= 1000 ? Math.round(v / 100) * 100 : Math.round(v / 10) * 10, twh = (mwh) => mwh / 1e6;
+
+// ---- carbon: tonnes of CO2 for each MWh used, low and high
+dash.calc('carbon', {inputs: ['isle_gen', 'grid_factors', 'demand_year', 'carbon_total'], title: 'Carbon output per MWh used', description: 'Low: DOE’s operating margin factor times the share of 2025 generation from coal, oil and gas. High: scaled up so that 2025 matches DOE’s projected total.',
+  fn: (gen, factors, demand, total) => {
+    const used = (g) => demand.find((d) => d.grid === g).demand_mwh;
+    const low = Object.fromEntries(factors.flatMap((f) => {
+      const area = gen.filter((r) => f.grids.split(' ').includes(r.grid)), burnt = d3.sum(area, (r) => r.coal_oil_mwh + r.gas_mwh), all = burnt + d3.sum(area, (r) => r.renewables_mwh);
+      return f.grids.split(' ').map((g) => [g, f.operating_margin_t_mwh * burnt / all]);
+    }));
+    const year = d3.sum(ISLES, (g) => low[g] * used(g)), up = total[0].mt_co2e * 1e6 / year;
+    return [...ISLES.map((g) => ({isle: g, low: low[g], high: low[g] * up, year_low_mt: twh(low[g] * used(g)), year_high_mt: twh(low[g] * used(g) * up)})), {isle: 'all', low: year / d3.sum(ISLES, used), high: year * up / d3.sum(ISLES, used), year_low_mt: twh(year), year_high_mt: twh(year * up)}];
+  }});
+// Tonnes an hour for one row of the day's demand. The whole country is the three grids added up.
+function carbon(r, isle) {
+  const c = rows('carbon'), one = (g, k) => r[g] * c.find((x) => x.isle === g)[k], sum = (k) => isle === 'all' ? d3.sum(ISLES, (g) => one(g, k)) : one(isle, k);
+  return c.length && r ? {low: sum('low'), high: sum('high')} : null;
+}
+const factor = (isle) => rows('carbon').find((x) => x.isle === isle);
+const span2 = (o, f) => o ? f(o.low) + ' to ' + f(o.high) : '—';
+const card = (name, get) => { LIVE.push(name); dash.draw(name, (el) => { const r = cur(); el.textContent = (r && rows('carbon').length && get(r)) || '—'; }); };
+card('co-time', (r) => hhmm(r.slot)); card('co-now', (r) => span2(carbon(r, state.isle), (v) => f0(near(v))));
+card('co-kwh', () => { const c = factor(state.isle); return f0(Math.round(c.low * 100) * 10) + ' to ' + f0(Math.round(c.high * 100) * 10); });
+card('co-day', () => { const d = dayRows(), s = (k) => d3.sum(d, (r) => carbon(r, state.isle)[k]) / 12000; return f0(s('low')) + ' to ' + f0(s('high')); });
+card('co-year', () => { const c = factor(state.isle), f = c.year_high_mt < 20 ? f1 : f0; return f(c.year_low_mt) + ' to ' + f(c.year_high_mt); });
+card('co-home', () => { const k = Number($('home-kwh').value), c = factor(state.isle); return f0(k * c.low) + ' to ' + f0(k * c.high); });
+dash.draw('co-kwhs', (el) => { el.textContent = f0(Number($('home-kwh').value)); });
+$('home-kwh').addEventListener('input', () => { dash.draw('co-home'); dash.draw('co-kwhs'); });
+
+// ---- frequency: a scale you can try, with the limits and what happened in 2022
+const LO = 58.6, HI = 61.4; let hz = 60, picked = null;
+const day = (d) => new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}).format(new Date(d + 'T00:00:00Z'));
+const f3 = d3.format('.3~f');
+function meaning(v) {
+  const [a, b] = rows('frequency_limits'); if (!a) return '';
+  if (picked) return day(picked.date) + ', ' + picked.grid + ': ' + picked.cause + ', and ' + f0(picked.lost_mw) + ' MW was lost. The frequency fell' + (picked.before_hz ? ' from ' + f3(picked.before_hz) : '') + ' to ' + f3(picked.low_hz) + ' Hz' + (picked.seconds ? ' in ' + picked.seconds + ' seconds' : '') + '.' + (picked.after ? ' ' + picked.after : '');
+  if (v >= a.low_hz && v <= a.high_hz) return (v === 60 ? 'On target. ' : 'Normal. ') + 'Supply and demand are in balance, or close to it.';
+  if (v >= b.low_hz && v <= b.high_hz) return 'Outside the normal limits. The Grid Code allows this much only after the loss of one major plant or line.';
+  return v < 60 ? 'Too low: demand is well above supply. Drops to about 59 Hz in 2022 set off automatic load dropping, which cuts off some customers to protect the rest.' : 'Too high: plants are making more power than is being used, so some must cut back.';
+}
+dash.draw('freq', (el) => {
+  const lim = rows('frequency_limits'), W = el.clientWidth, pad = 8, x = d3.scaleLinear([LO, HI], [pad, W - pad]).clamp(true); el.replaceChildren(); if (!lim.length || !W) return;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', 92).attr('viewBox', `0 0 ${W} 92`).attr('role', 'img').attr('aria-label', 'Frequency scale from 58.6 to 61.4 Hz. Normal is 59.7 to 60.3 Hz.');
+  const band = (a, b, c) => svg.append('rect').attr('x', x(a)).attr('width', x(b) - x(a)).attr('y', 34).attr('height', 22).style('fill', c);
+  band(LO, HI, '#4a2326'); band(lim[1].low_hz, lim[1].high_hz, '#6b5215'); band(lim[0].low_hz, lim[0].high_hz, '#1f6a52');
+  [59, 60, 61].forEach((v) => svg.append('text').attr('x', x(v)).attr('y', 74).attr('text-anchor', 'middle').text(v));
+  svg.append('text').attr('x', x(60)).attr('y', 49).attr('text-anchor', 'middle').attr('class', 'val').text(W > 330 ? 'Normal' : 'OK');
+  rows('frequency_events').forEach((e) => svg.append('path').attr('d', d3.symbol(d3.symbolDiamond, 64)()).attr('transform', `translate(${x(e.low_hz)},45)`).style('fill', e === picked ? '#fff' : '#f2a6a7').style('stroke', '#0f1a1f'));
+  const g = svg.append('g').attr('transform', `translate(${x(hz)},0)`); g.append('line').attr('y1', 22).attr('y2', 60).style('stroke', '#fff').style('stroke-width', 2.5);
+  g.append('text').attr('class', 'val').attr('y', 15).attr('text-anchor', x(hz) < 40 ? 'start' : x(hz) > W - 40 ? 'end' : 'middle').style('font-weight', 600).style('font-size', '14px').text(f3(hz) + ' Hz');
+});
+dash.draw('freq-say', (el) => { el.textContent = meaning(hz); });
+dash.draw('freq-picks', (el) => {
+  const btn = (text, on, fn) => { const b = make('button', '', text); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', fn); return b; };
+  const had = el.contains(document.activeElement) ? [...el.children].indexOf(document.activeElement) : -1;
+  el.replaceChildren(btn('Target', hz === 60 && !picked, () => setHz(60)), ...rows('frequency_events').map((e) => btn(day(e.date).replace(' 2022', '').replace(/(\w{3})\w*$/, '$1') + ' 2022', picked === e, () => setHz(e.low_hz, e)))); if (had >= 0) el.children[had].focus();
+});
+function setHz(v, e) { hz = v; picked = e || null; $('hz').value = v; $('hz').setAttribute('aria-valuetext', f3(v) + ' hertz'); ['freq', 'freq-say', 'freq-picks'].forEach((n) => dash.draw(n)); }
+$('hz').addEventListener('input', () => setHz(Number($('hz').value)));
+
+// ---- imports: what the island cables could bring in, and how 2025 balanced out
+dash.calc('transfers', {inputs: ['isle_gen', 'demand_year'], title: 'Power moved between grids, 2025', description: 'Demand minus the grid’s own generation, after taking off the same share for plants’ own use on every grid. The bound leaves that share out.',
+  fn: (gen, demand) => {
+    const made = (g) => { const r = gen.find((x) => x.grid === g); return r.coal_oil_mwh + r.gas_mwh + r.renewables_mwh; }, kept = d3.sum(demand, (d) => d.demand_mwh) / d3.sum(demand, (d) => made(d.grid));
+    return demand.map((d) => ({grid: d.grid, net_twh: twh(d.demand_mwh - made(d.grid) * kept), bound_twh: twh(d.demand_mwh - made(d.grid)), pct: 100 * (d.demand_mwh - made(d.grid) * kept) / d.demand_mwh, avg_mw: (d.demand_mwh - made(d.grid) * kept) / d.hours}));
+  }});
+const transfers = () => rows('transfers'), most = () => d3.sum(rows('links'), (l) => l.max_mw);
+const share = (r) => r ? 100 * most() / r.vis : null; // both cables full, against Visayas demand
+card('im-time', (r) => hhmm(r.slot)); card('im-share', (r) => f0(share(r)) + '%'); card('im-most', () => f0(most()));
+dash.draw('im-luz', (el) => { const l = rows('links').find((x) => x.link === 'luz_to_vis'); el.textContent = l ? f0(l.max_mw) : '—'; });
+dash.draw('im-min', (el) => { const l = rows('links').find((x) => x.link === 'min_to_vis'); el.textContent = l ? f0(l.max_mw) : '—'; });
+const say = (t) => Math.abs(t.pct) < 1 ? ['About even', ''] : t.net_twh > 0 ? ['≈' + f1(t.net_twh) + ' TWh in', '≈' + f0(t.pct) + '% of its demand; at least ' + f1(t.bound_twh) + ' TWh'] : ['≈' + f1(-t.net_twh) + ' TWh out', 'at most ' + f1(-t.bound_twh) + ' TWh'];
+LIVE.push('im-rows'); dash.draw('im-rows', (el) => {
+  const t = transfers(), max = d3.max(t, (r) => Math.abs(r.net_twh)) || 1;
+  el.replaceChildren(...t.map((r) => {
+    const [a, b] = say(r), li = make('li', state.isle !== 'all' && state.isle !== r.grid ? 'dim' : ''), bar = make('span', 'im-bar'), fill = make('i', r.net_twh > 0 ? 'in' : 'out');
+    fill.style.width = (Math.abs(r.pct) < 1 ? 1 : 50 * Math.abs(r.net_twh) / max) + '%'; bar.append(fill); bar.setAttribute('aria-hidden', 'true');
+    const text = make('span', 'im-text', a); if (b) text.append(make('small', '', b)); li.append(make('b', '', NAMES[r.grid]), bar, text); return li;
+  }));
+});
+
+// ---- imported energy, straight from PSA's OpenSTAT API (CC BY 4.0). If the request fails, the card says so and links to the table.
+const API = 'https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/3G/ELE/ES/0012F2BPES1.px';
+const json = async (r) => { if (!r.ok) throw new Error('PSA answered ' + r.status); return JSON.parse((await r.text()).replace(/^\uFEFF/, '')); };
+async function imported() {
+  const wait = () => AbortSignal.timeout ? {signal: AbortSignal.timeout(15000)} : {};
+  const v = (await json(await fetch(API, wait()))).variables, src = v.find((x) => x.valueTexts.some((t) => /imported/i.test(t))), yr = v.find((x) => x !== src);
+  const code = (re) => src.values[src.valueTexts.findIndex((t) => re.test(t.replace(/^[^a-z]+/i, '')))], all = code(/^total energy/i), inn = code(/^imported energy/i); if (all == null || inn == null) throw new Error('PSA’s table has changed');
+  // No content type is set, so the browser sends this as a simple request.
+  const got = await json(await fetch(API, {method: 'POST', body: JSON.stringify({query: [{code: src.code, selection: {filter: 'item', values: [all, inn]}}], response: {format: 'json'}}), ...wait()}));
+  const keys = got.columns.filter((c) => c.type !== 'c').map((c) => c.code), s = keys.indexOf(src.code), y = keys.indexOf(yr.code), year = (k) => yr.valueTexts[yr.values.indexOf(k)] || k, by = d3.rollup(got.data, (r) => Number(r[0].values[0]), (r) => year(r.key[y]), (r) => r.key[s]);
+  const last = [...by].filter(([, m]) => m.get(all) > 0 && m.get(inn) > 0 && m.get(inn) < m.get(all)).sort((a, b) => d3.ascending(a[0], b[0])).at(-1); if (!last) throw new Error('No usable year in PSA’s table');
+  return {year: last[0], pct: 100 * last[1].get(inn) / last[1].get(all)};
+}
+let psa = null;
+function loadPsa() {
+  if (psa) return psa; const el = $('psa'); el.textContent = 'Loading from PSA…';
+  psa = imported().then((r) => { el.replaceChildren(make('b', '', f0(r.pct) + '%'), ' of the country’s energy supply was imported in ' + r.year + ', counting fuel for every use, not only power.'); return r; },
+    (e) => { console.info('PSA OpenSTAT: ' + e.message); el.textContent = 'PSA’s figure didn’t load here. The link below opens the table.'; return null; });
+  return psa;
+}
+if ('IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); loadPsa(); } }, {rootMargin: '200px'}); io.observe($('psa')); } else loadPsa();
+return {carbon, factor, share, transfers, most, meaning, loadPsa};
+})();

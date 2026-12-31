@@ -34,6 +34,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `js/app.js` | Derived tables, charts and controls |
 | `js/map.js` | The map, with zooming and tapping |
 | `js/explore.js` | Search, the details card, the target-year slider and the section bar |
+| `js/signals.js` | Carbon output, grid frequency and power imports, with one live request to PSA’s OpenSTAT API |
 | `js/chat.js` | “Ask about this page”: looks answers up in the page’s data, without AI |
 | `js/dash.js` | Loads the data files and redraws the page |
 | `js/geo.js` | Island outlines |
@@ -44,7 +45,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `scripts/offgrid_lists.py` | Off-grid islands, their plants and microgrids, edited by hand |
 | `scripts/build_sites.py` | Turns those lists into `data/sites/`, `stations.json`, `infra.json` and the off-grid files |
 | `scripts/add_updates.py` | Checks and adds new DOE and NGCP outlooks |
-| `scripts/build_day_pattern.py` | Turns NGCP's hourly demand file into `data/day_pattern.json` and `data/day_fit.json` |
+| `scripts/build_day_pattern.py` | Turns NGCP's hourly demand file into `data/day_pattern.json`, `data/day_fit.json` and `data/demand_year.json` |
 | `scripts/check_data.py` | Checks totals against DOE's printed figures |
 
 After changing a script or the styles, change the `?v=` tag on its line in `index.html`, so browsers fetch the new file.

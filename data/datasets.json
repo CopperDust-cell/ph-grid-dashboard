@@ -21,6 +21,13 @@
     "link": "https://prod-cms.doe.gov.ph/documents/d/guest/annex-2_installed-and-dependable-capacity-per-grid-and-per-technology-2003-2025-pdf"
   },
   {
+    "id": "carbon_total",
+    "file": "carbon_total.json",
+    "title": "DOE projection of power emissions, 2025",
+    "description": "Emissions from energy transformation in million tonnes of CO2 equivalent, Reference Scenario, from Table 5 of the same DOE plan. A projection, not a measurement.",
+    "link": "https://legacy.doe.gov.ph/sites/default/files/pdf/pep/PEP%202023-2050%20Vol.%20III_0.pdf"
+  },
+  {
     "id": "day_fit",
     "file": "day_fit.json",
     "title": "Fit and test of the hourly pattern",
@@ -32,6 +39,13 @@
     "file": "day_pattern.json",
     "title": "Usual hourly demand by month and kind of day",
     "description": "Medians worked out from NGCP's Hourly Demand per Grid file, 2023 to 2025: demand at 00:00 to 24:00 as a share of the week's usual weekday afternoon high.",
+    "link": "https://www.ngcp.ph/Attachment-Uploads/operations/Hourly%20Demand%20per%20Grid.xlsx"
+  },
+  {
+    "id": "demand_year",
+    "file": "demand_year.json",
+    "title": "Demand in 2025 by grid",
+    "description": "All 8,760 hours of 2025 in NGCP's Hourly Demand per Grid file, added up in MWh.",
     "link": "https://www.ngcp.ph/Attachment-Uploads/operations/Hourly%20Demand%20per%20Grid.xlsx"
   },
   {
@@ -48,11 +62,32 @@
     "description": "Supply and demand by grid from DOE's weekly assessments. Add a row for each new week."
   },
   {
+    "id": "frequency_events",
+    "file": "frequency_events.json",
+    "title": "Frequency drops in 2022",
+    "description": "The three incidents in DOE's list of significant transmission incidents that state how low the frequency fell.",
+    "link": "https://legacy.doe.gov.ph/sites/default/files/pdf/electric_power/power_situationer/ANNEX%202.%20TRANSMISSION%20SIGNIFICANT%20INCIDENTS.pdf"
+  },
+  {
+    "id": "frequency_limits",
+    "file": "frequency_limits.json",
+    "title": "Grid frequency limits",
+    "description": "Limits around 60 Hz from the Philippine Grid Code 2016 Edition, approved by ERC. The wider limit is as described in a DOE draft circular on plant and grid audits.",
+    "link": "https://legacy.doe.gov.ph/sites/default/files/pdf/announcements/draft-dc-on-paa-annex-a.pdf"
+  },
+  {
     "id": "generation",
     "file": "generation.json",
     "title": "Monthly generation, 2025",
     "description": "DOE 2025 Power Statistics: gross generation in MWh, nationwide, with natural gas from the Luzon table.",
     "link": "https://prod-cms.doe.gov.ph/documents/d/guest/01_2025-monthly-grid-off-grid-gross-generation-per-technology-pdf"
+  },
+  {
+    "id": "grid_factors",
+    "file": "grid_factors.json",
+    "title": "DOE grid emission factors",
+    "description": "National Grid Emission Factors for 2019 to 2021 in tonnes of CO2 per MWh, from Table 7 of DOE's Philippine Energy Plan 2023-2050, Volume III. The operating margin covers plants other than low-cost and must-run ones, which here means mostly coal, gas and oil.",
+    "link": "https://legacy.doe.gov.ph/sites/default/files/pdf/pep/PEP%202023-2050%20Vol.%20III_0.pdf"
   },
   {
     "id": "gridsize",

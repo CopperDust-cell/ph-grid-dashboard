@@ -74,5 +74,19 @@ for r in pattern:
         problems.append(f"day_pattern.json: odd values for month {r['month']}, {r['daytype']}")
 print(f"     hourly estimate: off by {sum(r['avg_error_pct'] * r['days_tested'] for r in fit) / sum(r['days_tested'] for r in fit):.1f}% on average in the test")
 
+gen, used = {r['grid']: r for r in load('isle_gen.json')}, {r['grid']: r for r in load('demand_year.json')}
+if any(r['hours'] < 8760 for r in used.values()):
+    problems.append('demand_year.json has missing hours')
+made = {g: r['coal_oil_mwh'] + r['gas_mwh'] + r['renewables_mwh'] for g, r in gen.items()}
+low = 0
+for f in load('grid_factors.json'):
+    area = f['grids'].split()
+    low += f['operating_margin_t_mwh'] * sum(gen[g]['coal_oil_mwh'] + gen[g]['gas_mwh'] for g in area) / sum(made[g] for g in area) * sum(used[g]['demand_mwh'] for g in area) / 1e6
+high = load('carbon_total.json')[0]['mt_co2e']
+print(f'     carbon in 2025: {low:.1f} to {high:.1f} million tonnes')
+if not 0.6 * high < low < high:
+    problems.append('The two carbon figures for 2025 are too far apart')
+print(f"     Visayas took in at least {(used['vis']['demand_mwh'] - made['vis']) / 1e6:.2f} TWh in 2025")
+
 print('\n'.join(['', 'Problems:'] + problems) if problems else '\nAll checks passed.')
 sys.exit(bool(problems))

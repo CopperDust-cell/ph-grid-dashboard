@@ -25,11 +25,16 @@ Figures from DOE, NGCP and IEMOP belong to those agencies. Some were read from D
 | `data/alerts.json` | Visayas grid alerts, 2026. NGCP count of generation-related alerts, January to November 2026, as reported by Malaya Business Insight. | [Link](https://malaya.com.ph/special-features/the-visayas52-megawatt-margin/) |
 | `data/cables.json` | Undersea power cables. Transfer capacity from NGCP's Transmission Development Plan 2026 to 2050; landing points from NGCP and PIA where stated, otherwise approximate. | [Link](https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf) |
 | `data/capacity.json` | Installed capacity, 2025. DOE 2025 Power Statistics: nameplate capacity in MW by technology, nationwide. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/annex-2_installed-and-dependable-capacity-per-grid-and-per-technology-2003-2025-pdf) |
+| `data/carbon_total.json` | DOE projection of power emissions, 2025. Emissions from energy transformation in million tonnes of CO2 equivalent, Reference Scenario, from Table 5 of the same DOE plan. A projection, not a measurement. | [Link](https://legacy.doe.gov.ph/sites/default/files/pdf/pep/PEP%202023-2050%20Vol.%20III_0.pdf) |
 | `data/day_fit.json` | Fit and test of the hourly pattern. The usual evening high divided by the afternoon high, from the same NGCP file, and the average error when a pattern from 2023 and 2024 was tested on 2025. | [Link](https://www.ngcp.ph/Attachment-Uploads/operations/Hourly%20Demand%20per%20Grid.xlsx) |
 | `data/day_pattern.json` | Usual hourly demand by month and kind of day. Medians worked out from NGCP's Hourly Demand per Grid file, 2023 to 2025: demand at 00:00 to 24:00 as a share of the week's usual weekday afternoon high. | [Link](https://www.ngcp.ph/Attachment-Uploads/operations/Hourly%20Demand%20per%20Grid.xlsx) |
+| `data/demand_year.json` | Demand in 2025 by grid. All 8,760 hours of 2025 in NGCP's Hourly Demand per Grid file, added up in MWh. | [Link](https://www.ngcp.ph/Attachment-Uploads/operations/Hourly%20Demand%20per%20Grid.xlsx) |
 | `data/doe_capacity.json` | DOE capacity by grid. DOE List of Existing Power Plants at 30 September 2026, in MW. | [Link](https://d24qbtp4vooyzi.cloudfront.net/api/media/file/DOE-EPIMB_LoEPP%20as%20of%20September%202026_LVM%20Summary.pdf?prefix=dev%2Fmedia) |
 | `data/doe_weeks.json` | DOE weekly outlooks. Supply and demand by grid from DOE's weekly assessments. Add a row for each new week. | See description |
+| `data/frequency_events.json` | Frequency drops in 2022. The three incidents in DOE's list of significant transmission incidents that state how low the frequency fell. | [Link](https://legacy.doe.gov.ph/sites/default/files/pdf/electric_power/power_situationer/ANNEX%202.%20TRANSMISSION%20SIGNIFICANT%20INCIDENTS.pdf) |
+| `data/frequency_limits.json` | Grid frequency limits. Limits around 60 Hz from the Philippine Grid Code 2016 Edition, approved by ERC. The wider limit is as described in a DOE draft circular on plant and grid audits. | [Link](https://legacy.doe.gov.ph/sites/default/files/pdf/announcements/draft-dc-on-paa-annex-a.pdf) |
 | `data/generation.json` | Monthly generation, 2025. DOE 2025 Power Statistics: gross generation in MWh, nationwide, with natural gas from the Luzon table. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/01_2025-monthly-grid-off-grid-gross-generation-per-technology-pdf) |
+| `data/grid_factors.json` | DOE grid emission factors. National Grid Emission Factors for 2019 to 2021 in tonnes of CO2 per MWh, from Table 7 of DOE's Philippine Energy Plan 2023-2050, Volume III. The operating margin covers plants other than low-cost and must-run ones, which here means mostly coal, gas and oil. | [Link](https://legacy.doe.gov.ph/sites/default/files/pdf/pep/PEP%202023-2050%20Vol.%20III_0.pdf) |
 | `data/gridsize.json` | Transmission grid size. NGCP lines, substations and transformer capacity at December 2025. Mindanao is the national total minus Luzon and Visayas. | [Link](https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf) |
 | `data/iemop.json` | Spot market averages, November 2026. IEMOP averages for the billing month that ended 25 November 2026, as reported by Context.ph. | [Link](https://context.ph/2026/12/16/lower-power-market-proces-in-november-maybease-december-electricity-bills/) |
 | `data/infra.json` | Fuel and grid companies. Gas, LNG and oil sites from DOE's downstream report and news reports. Grid companies are from general knowledge. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/doe-downstream-oil-and-natural-gas) |
@@ -51,6 +56,31 @@ Figures from DOE, NGCP and IEMOP belong to those agencies. Some were read from D
 | `data/sales.json` | Monthly electricity sales, 2025. DOE 2025 Power Statistics: nationwide electricity sales and system losses in MWh. December sales weren't captured. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/annex-9_2025-monthly-electricity-sales-and-power-consumption-data-pdf) |
 | `data/sites/` | Planned project sites. Committed and indicative projects with company, town, MW and target year, from DOE and NGCP lists dated 2025 to July 2026. Phases are merged; positions are approximate. | [Link](https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf) |
 | `data/stations.json` | Power stations on the main grids. Plants of 40 MW or more in Luzon from DOE's list at 30 September 2026. Smaller plants, Visayas and Mindanao mostly from a public copy of DOE's 2024 list, kept where they fit DOE's September 2026 totals. Each row names its source. | [Link](https://d24qbtp4vooyzi.cloudfront.net/api/media/file/DOE-EPIMB_LoEPP%20as%20of%20September%202026_Luzon%20Grid.pdf?prefix=dev%2Fmedia) |
+
+## Loaded from a government API
+
+| Source | Used in | License |
+|---|---|---|
+| [Philippine Statistics Authority, OpenSTAT Table 14.1a](https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__3G__ELE__ES/0012F2BPES1.px), Total Primary Energy Supply by Source | the imported energy line, requested by each visitor's browser from PSA's open data API | [CC BY 4.0](https://openstat.psa.gov.ph/Terms). The import share is worked out here: imported energy divided by total energy. |
+
+DOE and NGCP publish documents and spreadsheets. No public API for live grid data was found on either site.
+
+## About the carbon estimate
+
+- **Low end:** DOE's operating margin factor for 2019 to 2021 (0.6935 t/MWh for Luzon and Visayas together, 0.85223 for Mindanao), times the share of 2025 generation that came from coal, oil and gas. The operating margin leaves out low-cost and must-run plants, taken here to be the renewables.
+- **High end:** the same figures scaled up so that 2025 adds up to 78.16 million tonnes. That is what DOE's plan projected for energy transformation in 2025. In 2020 nearly all of that sector was power generation: 71.2 of 71.75 million tonnes.
+- Both are multiplied by the page's demand estimate, which has its own error. One yearly mix is used, so hours with more solar or more coal look the same. Mining, shipping and building plants are not counted.
+
+## About frequency
+
+- The limits are from the Philippine Grid Code 2016 Edition: 59.7 to 60.3 Hz normally. The 59.4 to 60.6 Hz limit after the loss of one major element is as described in a DOE draft circular on audits.
+- The three drops are the only incidents in DOE's 2022 list that state a frequency. Nothing on the page is a live or estimated frequency.
+
+## About power moved between grids
+
+- For each grid: NGCP's demand for 2025, minus what its own plants generated in DOE's 2025 Power Statistics. Generation is counted before plants use some themselves, so the same share (6.7%, the gap between the two national totals) is taken off every grid.
+- The "at least" and "at most" figures leave that share out. Real losses differ by plant type, so treat the middle figures as rough.
+- IEMOP publishes schedules for the cables, but they are not used here. See "Not included".
 
 ## About the power station lists
 

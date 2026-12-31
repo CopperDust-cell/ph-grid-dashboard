@@ -3,7 +3,7 @@
     python scripts/build_day_pattern.py "Hourly Demand per Grid.xlsx"
 
 Download the workbook from https://www.ngcp.ph/operations first. It is not kept
-in this repository. The script writes two small files of averages:
+in this repository. The script writes three small files:
 
   data/day_pattern.json   for each month and kind of day, demand at 00:00, 01:00
                           ... 24:00 as a share of that week's usual weekday
@@ -11,6 +11,7 @@ in this repository. The script writes two small files of averages:
   data/day_fit.json       for each month, the usual evening high divided by the
                           afternoon high, and how far off the method was when
                           tested on the newest year
+  data/demand_year.json   each grid's demand over the newest year, in MWh
 
 The pattern uses the newest three years in the file. The test builds it from the
 two years before the newest one, then compares it with the newest year, given
@@ -113,6 +114,8 @@ if __name__ == '__main__':
     days = [{'month': m, 'daytype': k, **{g: numbers(shape[g, m, k]) for g in GRIDS}} for m in range(1, 13) for k in TYPES]
     fit = [{'month': m, **{g + '_ratio': round(float(ratio[g, m]), 4) for g in GRIDS}, 'years': f'{newest - 2} to {newest}', 'test_year': newest,
             'days_tested': int((error.index.month == m).sum()), 'avg_error_pct': round(float(error[error.index.month == m].mean()), 2)} for m in range(1, 13)]
-    for name, rows in (('day_pattern.json', days), ('day_fit.json', fit)):
+    whole = {g: t.loc[str(newest), list(range(1, 25))] for g, t in tables.items()}
+    year = [{'grid': g, 'year': newest, 'hours': int(t.count().sum()), 'demand_mwh': round(float(t.sum().sum()))} for g, t in whole.items()]
+    for name, rows in (('day_pattern.json', days), ('day_fit.json', fit), ('demand_year.json', year)):
         (DATA / name).write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in rows) + '\n]\n', encoding='utf-8')
     print(f'Pattern from {newest - 2} to {newest}. Tested on {len(error)} days of {newest}: off by {error.mean():.1f}% on average, {error.quantile(.9):.1f}% or less on 9 days in 10.')
