@@ -11,6 +11,8 @@ Every file is listed below with its source. The same list, with links, is in `da
 | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | `data/lines.json`, `data/routes/`, `data/substations.json` | ODbL 1.0. Credit is required, and changed versions of these files must stay under ODbL. The routes and substations came through [OpenGridMap](https://github.com/OpenGridMap/transnet-models), April 2019. |
 | [WRI Global Power Plant Database](https://github.com/wri/global-power-plant-database) | some positions in `data/stations.json` | CC BY 4.0 |
 | [GeoNames](https://www.geonames.org/) | town positions in `data/sites/` and `data/stations.json` | CC BY 4.0 |
+| [World Bank](https://data.worldbank.org/indicator/EG.ELC.COAL.ZS?locations=PH), from IEA | coal and gas shares for 1990 to 2002 in `data/co2_history.json` | CC BY 4.0 |
+| [Ember](https://ember-energy.org/data/monthly-electricity-data/) | the 2026 row in `data/co2_history.json` | CC BY 4.0 |
 | [Natural Earth](https://www.naturalearthdata.com/) | `js/geo.js` | Public domain |
 | [D3](https://d3js.org/) | loaded by `index.html` from jsDelivr | ISC |
 | [Lilita One](https://fonts.google.com/specimen/Lilita+One) lettering | loaded by `css/styles.css` from jsDelivr | SIL Open Font License 1.1 |
@@ -27,6 +29,8 @@ Figures from DOE, NGCP and IEMOP belong to those agencies. Some were read from D
 | `data/cables.json` | Undersea power cables. Transfer capacity from NGCP's Transmission Development Plan 2026 to 2050; landing points from NGCP and PIA where stated, otherwise approximate. | [Link](https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf) |
 | `data/capacity.json` | Installed capacity, 2025. DOE 2025 Power Statistics: nameplate capacity in MW by technology, nationwide. No longer shown on the page, which now uses September 2026 figures. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/annex-2_installed-and-dependable-capacity-per-grid-and-per-technology-2003-2025-pdf) |
 | `data/carbon_total.json` | DOE projection of power emissions, 2025. Emissions from energy transformation in million tonnes of CO2 equivalent, Reference Scenario, from Table 5 of the same DOE plan. A projection, not a measurement. | [Link](https://legacy.doe.gov.ph/sites/default/files/pdf/pep/PEP%202023-2050%20Vol.%20III_0.pdf) |
+| `data/co2_factors.json` | CO2 factors for coal and gas plants. IPCC 2006 default factors for sub-bituminous coal and natural gas, in tonnes of CO2 per terajoule, with their 95% range. The plant efficiencies are this page's own assumptions. | [Link](https://www.ipcc-nggip.iges.or.jp/public/2006gl/vol2.html) |
+| `data/co2_history.json` | Coal and gas power, 1980 to 2026. What the CO2 history is worked out from. 1980 to 1987: coal burned by power plants, World Bank report 7269-PH. 1988 and 1989: coal used for electricity, World Bank report 10996-PH. 1990 to 2002: coal and gas shares of power from the World Bank (CC BY 4.0, IEA data), times DOE's totals. 2003 to 2025: DOE Power Statistics. 2026: Ember (CC BY 4.0), 12 months to September 2026. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/annex-1_summary-electric-consumption-system-demand-gross-generation-installed-and-dependable-capacity-2003-2025-pdf) |
 | `data/day_fit.json` | Fit and test of the hourly pattern. The usual evening high divided by the afternoon high, from the same NGCP file, and the average error when a pattern from 2023 and 2024 was tested on 2025. | [Link](https://www.ngcp.ph/Attachment-Uploads/operations/Hourly%20Demand%20per%20Grid.xlsx) |
 | `data/day_pattern.json` | Usual hourly demand by month and kind of day. Medians worked out from NGCP's Hourly Demand per Grid file, 2023 to 2025: demand at 00:00 to 24:00 as a share of the week's usual weekday afternoon high. | [Link](https://www.ngcp.ph/Attachment-Uploads/operations/Hourly%20Demand%20per%20Grid.xlsx) |
 | `data/demand_year.json` | Demand in 2025 by grid. All 8,760 hours of 2025 in NGCP's Hourly Demand per Grid file, added up in MWh. | [Link](https://www.ngcp.ph/Attachment-Uploads/operations/Hourly%20Demand%20per%20Grid.xlsx) |
@@ -79,6 +83,17 @@ DOE and NGCP publish documents and spreadsheets. No public API for live grid dat
 - **2026 mix:** each grid's coal, oil and gas share in 2025, scaled so that the national renewable share moves from 24.7% to the 26% DOE gave in December 2026. DOE hasn't published 2026 generation by grid.
 - **High end:** raised by 15%. That is the gap between the same sum for 2025 and the 78.16 million tonnes DOE's plan projected for energy transformation that year. In 2020 nearly all of that sector was power generation: 71.2 of 71.75 million tonnes.
 - Both are multiplied by the page's demand estimate, which has its own error. One yearly mix is used, so hours with more solar or more coal look the same. Mining, shipping and building plants are not counted.
+
+## How the CO₂ history is worked out
+
+`js/co2.js` works out CO₂ from coal and gas plants for each year. Nothing here is measured at a plant.
+
+- **1990 to 2026:** power made × the IPCC factor ÷ plant efficiency. The factors are 96.1 t of CO₂ per TJ for sub-bituminous coal, the type the Philippines' own greenhouse gas inventory uses for coal, and 56.1 for gas. The efficiencies, 37% and 54%, are this page's assumptions. That gives 0.935 and 0.374 t per MWh.
+- **1980 to 1987:** coal burned by power plants in thousand tons, from the table "Coal Consumption by End-Use (1977-87)" in World Bank report 7269-PH (1988) × IPCC's 18.9 GJ per tonne × the coal factor.
+- **1988 and 1989:** coal used for electricity in million barrels of fuel oil equivalent, from Annex 2, Table 3 of World Bank report 10996-PH (1992) × 6.04 GJ per barrel × the coal factor.
+- **Range:** IPCC's 95% range with efficiencies of 34 to 40% for coal and 48 to 60% for gas. For the 1980s, 20% either way.
+- **1990 to 2002 power:** the World Bank's coal and gas shares × total generation. The shares were read from an older public copy of the World Bank's file. They give exactly the coal figures published for 1992, 1998 and 2000 in [PIDS Discussion Paper 2002-26](https://pidswebs.pids.gov.ph/CDN/PUBLICATIONS/pidsdps0226.pdf), and Ember's for 2000 to 2002.
+- **2026:** the 12 months from October 2025 to September 2026, so it overlaps 2025. Replace it with DOE's full year when that is published.
 
 ## About frequency
 

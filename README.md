@@ -35,6 +35,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `js/map.js` | The map, with zooming and tapping |
 | `js/explore.js` | Search, the details card, the target-year slider and the section bar |
 | `js/signals.js` | Carbon output, grid frequency and power imports, with one live request to PSA’s OpenSTAT API |
+| `js/co2.js` | CO₂ from coal and gas plants each year since 1980 |
 | `js/wall.js` | Headline figures, the flick-through panel, and the strip of short notes |
 | `js/weather.js` | Live wind and cloud on the map, from Open-Meteo |
 | `js/friendly.js` | The plain answer at the top, word explanations, help, larger text, and the folding groups |
@@ -105,6 +106,7 @@ If you have permission, save the file as `data/market/rtd.json` and the replay s
 - The split of committed solar, wind, hydro and biomass between Luzon and Visayas was worked out from DOE's July 2026 Luzon list, and could be off by a few hundred MW.
 - Mapped sites cover 88% of committed MW in Luzon, 56% in Visayas and 52% in Mindanao. For indicative projects it is 83%, 91% and 90%.
 - Site positions are approximate: most are placed by town, and offshore wind farms by hand.
+- CO₂ from coal and gas plants is estimated from power made or coal burned, not measured. The 1980s figures rest on two scanned World Bank reports and are the least certain. See [DATA_SOURCES.md](DATA_SOURCES.md) for each step.
 - Power line routes and substations are from OpenStreetMap as of April 2019, so newer ones are missing. 49 of the 115 listed NGCP lines have no mapped route and are drawn straight and dashed.
 - 69 kV and local utility lines are mostly missing: no public official source with exact positions was found, and only 55 km of 69 kV line is mapped in the copy used.
 - Watts per person divide estimated demand by PSA's 2024 census. The census also counts people on off-grid islands, so the figure is slightly low.

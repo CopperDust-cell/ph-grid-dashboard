@@ -101,5 +101,14 @@ print(f"     power lines: {sum(r['km'] for r in routes):,.0f} km of mapped route
 if sum(r['people'] for r in load('population.json')) != 112729484:
     problems.append("population.json doesn't add up to the 2024 census")
 
+past, burn = {r['year']: r for r in load('co2_history.json')}, {r['fuel']: r for r in load('co2_factors.json')}
+if sorted(past) != list(range(1980, 2027)):
+    problems.append('co2_history.json needs one row for every year from 1980 to 2026')
+mt = lambda fuel, gwh: gwh * burn[fuel]['factor_t_tj'] * .0036 / (burn[fuel]['efficiency_pct'] / 100) / 1000
+both = mt('coal', past[2025]['coal_gwh']) + mt('gas', past[2025]['gas_gwh'])
+check('CO2 from coal and gas plants in 2025, against DOE\'s projection for all power', both, high, 6)
+check('coal power in 2025, GWh, against coal and oil in isle_gen.json', past[2025]['coal_gwh'], sum(r['coal_oil_mwh'] for r in gen.values()) / 1000, 3500)
+check('gas power in 2025, GWh, against isle_gen.json', past[2025]['gas_gwh'], sum(r['gas_mwh'] for r in gen.values()) / 1000, 2)
+
 print('\n'.join(['', 'Problems:'] + problems) if problems else '\nAll checks passed.')
 sys.exit(bool(problems))

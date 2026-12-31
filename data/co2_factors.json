@@ -1,0 +1,4 @@
+[
+{"fuel": "coal", "factor_t_tj": 96.1, "factor_low": 92.8, "factor_high": 100, "efficiency_pct": 37, "efficiency_best": 40, "efficiency_worst": 34},
+{"fuel": "gas", "factor_t_tj": 56.1, "factor_low": 54.3, "factor_high": 58.3, "efficiency_pct": 54, "efficiency_best": 60, "efficiency_worst": 48}
+]
