@@ -1,5 +1,6 @@
 [
 {"date": "2022-02-06", "grid": "Mindanao", "lost_mw": 110, "before_hz": null, "low_hz": 59.015, "seconds": null, "cause": "GNPower Kauswagan unit 1 tripped because of a turbine problem", "after": "It was back at 59.771 Hz after 30 seconds."},
 {"date": "2022-03-16", "grid": "Luzon", "lost_mw": 668, "before_hz": 60.049, "low_hz": 58.855, "seconds": 8, "cause": "GNPower Dinginin unit 1 tripped", "after": ""},
-{"date": "2022-07-25", "grid": "Luzon", "lost_mw": 474, "before_hz": null, "low_hz": 58.986, "seconds": 7, "cause": "GNPower Dinginin unit 2 tripped", "after": ""}
+{"date": "2022-07-25", "grid": "Luzon", "lost_mw": 474, "before_hz": null, "low_hz": 58.986, "seconds": 7, "cause": "GNPower Dinginin unit 2 tripped", "after": ""},
+{"date": "2026-05-13", "grid": "Luzon", "lost_mw": 2462.1, "before_hz": null, "low_hz": 58.74, "seconds": null, "cause": "Both 500 kV lines from Ilijan in Batangas tripped, cutting off gas plants", "after": "Masinloc unit 3 (324 MW) then tripped too, and rotating brownouts followed."}
 ]

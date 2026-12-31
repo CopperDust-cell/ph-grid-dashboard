@@ -83,7 +83,7 @@ for f in load('grid_factors.json'):
     area = f['grids'].split()
     low += f['operating_margin_t_mwh'] * sum(gen[g]['coal_oil_mwh'] + gen[g]['gas_mwh'] for g in area) / sum(made[g] for g in area) * sum(used[g]['demand_mwh'] for g in area) / 1e6
 high = load('carbon_total.json')[0]['mt_co2e']
-print(f'     carbon in 2025: {low:.1f} to {high:.1f} million tonnes')
+print(f'     carbon in 2025: {low:.1f} to {high:.1f} million tonnes, a gap of {100 * high / low - 100:.0f}%')
 if not 0.6 * high < low < high:
     problems.append('The two carbon figures for 2025 are too far apart')
 print(f"     Visayas took in at least {(used['vis']['demand_mwh'] - made['vis']) / 1e6:.2f} TWh in 2025")

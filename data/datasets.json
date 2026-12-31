@@ -14,13 +14,6 @@
     "link": "https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf"
   },
   {
-    "id": "capacity",
-    "file": "capacity.json",
-    "title": "Installed capacity, 2025",
-    "description": "DOE 2025 Power Statistics: nameplate capacity in MW by technology, nationwide.",
-    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/annex-2_installed-and-dependable-capacity-per-grid-and-per-technology-2003-2025-pdf"
-  },
-  {
     "id": "carbon_total",
     "file": "carbon_total.json",
     "title": "DOE projection of power emissions, 2025",
@@ -64,9 +57,9 @@
   {
     "id": "frequency_events",
     "file": "frequency_events.json",
-    "title": "Frequency drops in 2022",
-    "description": "The three incidents in DOE's list of significant transmission incidents that state how low the frequency fell.",
-    "link": "https://legacy.doe.gov.ph/sites/default/files/pdf/electric_power/power_situationer/ANNEX%202.%20TRANSMISSION%20SIGNIFICANT%20INCIDENTS.pdf"
+    "title": "Frequency drops, 2022 and 2026",
+    "description": "The three incidents in DOE's 2022 incident list that state how low the frequency fell, and the 13 May 2026 disturbance, from the Philippine Information Agency's report and DOE figures quoted by the Inquirer.",
+    "link": "https://pia.gov.ph/news/doe-probes-ngcp-over-massive-outages-insists-baseline-power-remains-stable/"
   },
   {
     "id": "frequency_limits",
@@ -86,8 +79,8 @@
     "id": "grid_factors",
     "file": "grid_factors.json",
     "title": "DOE grid emission factors",
-    "description": "National Grid Emission Factors for 2019 to 2021 in tonnes of CO2 per MWh, from Table 7 of DOE's Philippine Energy Plan 2023-2050, Volume III. The operating margin covers plants other than low-cost and must-run ones, which here means mostly coal, gas and oil.",
-    "link": "https://legacy.doe.gov.ph/sites/default/files/pdf/pep/PEP%202023-2050%20Vol.%20III_0.pdf"
+    "description": "National Grid Emission Factors in tonnes of CO2 per MWh. Luzon and Visayas: DOE's 2022 to 2024 factors, as quoted in a November 2026 preprint because DOE's own file is a scanned image. The operating margin is worked back from the two quoted combined margins, a sum that gives DOE's printed value exactly for both earlier periods tried. Mindanao: 2019 to 2021, from Table 7 of DOE's Philippine Energy Plan, Volume III.",
+    "link": "https://doe.gov.ph/national-grid-emission-factor"
   },
   {
     "id": "gridsize",
@@ -109,6 +102,13 @@
     "title": "Fuel and grid companies",
     "description": "Gas, LNG and oil sites from DOE's downstream report and news reports. Grid companies are from general knowledge.",
     "link": "https://prod-cms.doe.gov.ph/documents/d/guest/doe-downstream-oil-and-natural-gas"
+  },
+  {
+    "id": "island_imports",
+    "file": "island_imports.json",
+    "title": "Power sent to Visayas, July 2026",
+    "description": "DOE Undersecretary Mario Marasigan at a July 2026 briefing, as reported by The Freeman: about 450 MW from Mindanao and as much as 250 MW from Luzon.",
+    "link": "https://www.philstar.com/the-freeman/cebu-news/2026/07/14/2542013/doe-assures-enough-power-supply-despite-visayas-woes"
   },
   {
     "id": "isle_capacity",
@@ -157,6 +157,13 @@
     "title": "Community microgrids",
     "description": "DOE's open microgrid file, read on 30 December 2026. Single-use systems such as solar pumps are left out, kW leaves out batteries, and a few place names were corrected.",
     "link": "https://doe.gov.ph/api/open/v1/microgrids.csv"
+  },
+  {
+    "id": "mix_now",
+    "file": "mix_now.json",
+    "title": "Renewable share of generation, 2026",
+    "description": "Energy Secretary Sharon Garin at a DOE briefing on 21 December 2026, as reported by BusinessWorld: nearly 26%, up from 24% the year before.",
+    "link": "https://www.bworldonline.com/economy/2026/12/23/803223/doe-sets-intermediate-goal-of-30-re-by-2028/"
   },
   {
     "id": "offgrid_areas",
