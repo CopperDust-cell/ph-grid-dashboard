@@ -49,6 +49,18 @@ dash.calc('isle_grid', {inputs: ['gridsize'], title: 'Transmission grid by islan
     return {isle, line_ckm: Math.round(s('line_ckm')), substations: s('substations'), gva: Math.round(s('mva') / 100) / 10};
   })});
 
+// ---- power lines and substations by voltage: name, color, width on the map
+const WIRES = {500: ['500 kV', '#fff2c4', 3.2], 350: ['350 kV DC', '#ff9b5e', 2.2], 230: ['230 kV', '#ffcf4a', 2.2], 138: ['138 and 115 kV', '#e8953a', 1.7], 69: ['69 kV', '#ff7f93', 2], none: ['Voltage not stated', '#a9c4c0', 1.1], local: ['Local lines', '#7fa8a4', .9]};
+const bandOf = (r) => { const v = Array.isArray(r.kv) ? r.kv[0] : r.kv; return r.local || (v && v < 60) ? 'local' : !v ? 'none' : v >= 400 ? '500' : v >= 300 ? '350' : v >= 200 ? '230' : v >= 100 ? '138' : '69'; };
+const kvText = (r) => r.kv.length ? r.kv.join(', ') + ' kV' : 'Voltage not stated';
+dash.calc('subs', {inputs: ['substations'], title: 'Mapped substations', description: 'Substations from OpenStreetMap, with a readable name.',
+  fn: (substations) => substations.map((r) => ({...r, sub: true, named: !!r.name, name: r.name ? r.name + (/(station|terminal|switchyard|company|cooperative|coop\. inc\.\(zone3\)|13\.8|power co\.)$/i.test(r.name) ? '' : ' substation') : r.operator ? 'Substation of ' + r.operator : 'Unnamed substation'}))});
+dash.calc('wires', {inputs: ['routes', 'subs'], title: 'Mapped power lines, km', description: 'Length of mapped routes and number of mapped substations by voltage, for each island group.',
+  fn: (routes, subs) => ['all', 'luz', 'vis', 'min'].flatMap((isle) => ['500', '350', '230', '138', '69', 'local', 'none'].map((band) => {
+    const mine = (r) => (isle === 'all' || r.grid === isle) && bandOf(r) === band;
+    return {isle, band, km: Math.round(d3.sum(routes.filter(mine), (r) => r.km)), subs: subs.filter(mine).length};
+  }))});
+
 const FUEL = ['var(--fossil)', 'var(--gas)', 'var(--renew)'];
 const num = (v) => typeof v === 'number' && isFinite(v);
 
@@ -357,7 +369,7 @@ document.querySelectorAll('#reading-form').forEach((form) => {
 
 // ---- replay state: which 5 minutes of which day the wall is showing
 const SLOTS = 288, LIVE = [];
-const state = {isle: 'all', plan: 'committed', layer: 'running', co: null, more: false, micro: 'running', moreMicro: false, moreOff: false, fuel: null, year: null, pick: null, view: 'now', day: null, slot: 0, mode: 'clock', timer: null};
+const state = {isle: 'all', plan: 'committed', layer: 'running', kv: null, co: null, more: false, micro: 'running', moreMicro: false, moreOff: false, fuel: null, year: null, pick: null, view: 'now', day: null, slot: 0, mode: 'clock', timer: null};
 let cacheOf = null, cache = new Map();
 function days() {
   const g = dash.data('rtd');
@@ -535,9 +547,10 @@ each('[data-micro]', (b) => b.addEventListener('click', () => { state.micro = b.
 each('#more-micro', (b) => b.addEventListener('click', () => { state.moreMicro = !state.moreMicro; refilter(); }));
 each('#more-off', (b) => b.addEventListener('click', () => { state.moreOff = !state.moreOff; refilter(); }));
 each('#map-off', (b) => b.addEventListener('click', () => { state.layer = 'offgrid'; refilter(); toMap(); }));
-each('[data-layer]', (b) => b.addEventListener('click', () => { state.layer = b.getAttribute('data-layer'); state.year = null; refilter(); }));
+each('[data-layer]', (b) => b.addEventListener('click', () => { state.layer = b.getAttribute('data-layer'); state.year = null; state.kv = null; if (state.layer === 'wires') { state.co = null; state.fuel = null; } refilter(); }));
 each('#only-clear', (b) => b.addEventListener('click', () => { state.co = null; state.fuel = null; refilter(); }));
 each('#more-sites', (b) => b.addEventListener('click', () => { state.more = !state.more; refilter(); }));
+each('#map-wires', (b) => b.addEventListener('click', () => { Object.assign(state, {layer: 'wires', kv: null, co: null, fuel: null, pick: null}); refilter(); toMap(); }));
 each('#map-sites', (b) => b.addEventListener('click', () => { state.layer = state.plan; refilter(); toMap(); }));
 dash.onData(controls);
 
@@ -594,6 +607,17 @@ dash.draw('energy', {
     });
   }
 });
+
+LIVE.push('wire-rows');
+dash.draw('wire-rows', (tb) => {
+  const g = dash.data('wires'), rows = g.status === 'ok' ? g.data.filter((r) => r.isle === state.isle) : [];
+  tb.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr'), a = document.createElement('td'), k = document.createElement('i'); tr.dataset.key = r.band; k.className = 'wire'; k.style.cssText = '--c:' + WIRES[r.band][1] + ';--w:' + Math.max(2, WIRES[r.band][2]) + 'px'; a.append(k, r.band === 'local' ? 'Below 69 kV' : WIRES[r.band][0]);
+    const n = (v) => { const td = document.createElement('td'); td.textContent = f0(v); return td; }; tr.append(a, n(r.km), n(r.subs)); return tr;
+  }));
+});
+const wire = (band, key) => (dash.data('wires').data.find((r) => r.isle === 'all' && r.band === band) || {})[key];
+dash.draw('wire-69', (el) => { el.textContent = f0(wire('69', 'km') || 0); });
 
 LIVE.push('plan-rows');
 dash.draw('plan-rows', (tb) => {
@@ -691,7 +715,7 @@ dash.draw('daychart', {
   update(el, made) {
     const rows = dayRows();
     if (!rows) { el.replaceChildren(); el.textContent = dash.data(isNow() ? 'estimate' : 'rtd').status === 'error' ? 'This chart’s data didn’t load.' : '—'; made.k = null; return; }
-    const W = el.clientWidth, H = 170, m = {t: 24, r: 8, b: 20, l: 8}, src = isNow() ? estOf : cacheOf, key = state.isle + state.view + (isNow() ? patternKey() : state.day) + W;
+    const W = el.clientWidth, H = 188, m = {t: 24, r: 8, b: 38, l: 8}, src = isNow() ? estOf : cacheOf, key = state.isle + state.view + (isNow() ? patternKey() : state.day) + W;
     if (made.k !== key || made.src !== src) {
       el.replaceChildren();
       const x = d3.scaleLinear([0, SLOTS - 1], [m.l, W - m.r]), y = d3.scaleLinear([0, d3.max(rows, demand) * 1.18], [H - m.b, m.t]);
@@ -699,7 +723,8 @@ dash.draw('daychart', {
       svg.append('path').attr('d', d3.area().x((d) => x(d.slot)).y0(y(0)).y1((d) => y(demand(d)))(rows)).style('fill', 'var(--flow)').style('fill-opacity', .14);
       svg.append('path').attr('d', d3.line().x((d) => x(d.slot)).y((d) => y(demand(d)))(rows)).style('fill', 'none').style('stroke', 'var(--flow)').style('stroke-width', 2).style('stroke-dasharray', isNow() ? '5 4' : null);
       svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--ui-chart-reference)');
-      [0, 6, 12, 18, 24].forEach((h) => svg.append('text').attr('x', x(Math.min(SLOTS - 1, h * 12))).attr('y', H - 4).attr('text-anchor', h === 0 ? 'start' : h === 24 ? 'end' : 'middle').text(String(h).padStart(2, '0') + ':00'));
+      [0, 6, 12, 18, 24].forEach((h) => svg.append('text').attr('x', x(Math.min(SLOTS - 1, h * 12))).attr('y', H - 22).attr('text-anchor', h === 0 ? 'start' : h === 24 ? 'end' : 'middle').text(String(h).padStart(2, '0') + ':00'));
+      [[2.9, 'madaling-araw'], [8.6, 'umaga'], [12, 'tanghali'], [15.4, 'hapon'], [21, 'gabi']].forEach(([h, t]) => svg.append('text').attr('class', 'araw').attr('lang', 'fil').attr('x', x(h * 12)).attr('y', H - 4).attr('text-anchor', 'middle').text(t));
       const clamp = (v) => Math.max(70, Math.min(W - 70, v));
       svg.append('text').attr('class', 'val').attr('x', clamp(x(hi.slot))).attr('y', y(demand(hi)) - 8).attr('text-anchor', 'middle').text('High ' + aboutShort(demand(hi)) + ' GW, ' + hhmm(hi.slot));
       svg.append('text').attr('class', 'val').attr('x', clamp(x(lo.slot))).attr('y', y(demand(lo)) + 20).attr('text-anchor', 'middle').text('Low ' + aboutShort(demand(lo)) + ' GW, ' + hhmm(lo.slot));
@@ -728,7 +753,7 @@ dash.draw('gridbars', (el) => {
 dash.draw('alertbars', (el) => {
   const rows = frame(el, 'alerts'); if (!rows) return;
   hbars(el, rows, {max: d3.max(rows, (d) => d.count), valueWidth: 44, name: (d) => d.alert + ' alerts', value: (d) => d.count,
-    color: (d) => d.alert === 'Red' ? '#dc3c3d' : '#fbb315', text: (d) => f0(d.count), aria: rows.map((d) => d.alert + ' alerts ' + d.count).join(', '), tip: (d) => [[null, 'Alerts', f0(d.count)]]});
+    color: (d) => d.alert === 'Red' ? '#e0483f' : '#ffcf4a', text: (d) => f0(d.count), aria: rows.map((d) => d.alert + ' alerts ' + d.count).join(', '), tip: (d) => [[null, 'Alerts', f0(d.count)]]});
 });
 
 LIVE.push('mixbar');
