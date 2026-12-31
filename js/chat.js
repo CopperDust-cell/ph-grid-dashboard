@@ -8,7 +8,7 @@ const GRIDS = {luz: 'Luzon', vis: 'Visayas', min: 'Mindanao'};
 const FUELS = [['Natural gas', /\b(natural gas|gas|lng)\b/], ['Coal', /\b(coal|karbon)\b/], ['Oil', /\b(oil|diesel|bunker)\b/], ['Hydro', /\b(hydro\w*|dams?)\b/], ['Geothermal', /\bgeothermal\b/],
   ['Solar', /\bsolar\b/], ['Wind', /\bwind\b/], ['Biomass', /\bbio(mass|gas)\b/], ['Storage', /\b(storage|batter(y|ies)|bess)\b/]];
 const rows = (id) => { const g = dash.data(id); return g.status === 'ok' && g.data ? g.data : []; };
-const clean = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'`]/g, '').replace(/[^a-z0-9:.%]+/g, ' ').replace(/\.(?!\d)/g, ' ').trim();
+const clean = (s) => s.toLowerCase().replace(/₂/g, '2').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'`]/g, '').replace(/[^a-z0-9:.%]+/g, ' ').replace(/\.(?!\d)/g, ' ').trim();
 const sum = (a, f) => a.reduce((n, r) => n + (f(r) || 0), 0), mws = (v) => mwText(v) + ' MW', list = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
 const where = (g) => g ? GRIDS[g] : 'the whole country', inGrid = (g) => (r) => !g || r.grid === g;
 
@@ -173,6 +173,13 @@ const contact = {say: ['Aldrich Fenix designed this page, with help from Claude 
 
 const OFF_TOPIC = /\b(weather|panahon|president|election|news|joke|recipe|poem|translate|homework|capital of|exchange rate|stocks?)\b/;
 const sayUpdated = () => { const l = rows('lastcheck')[0], w = rows('week'); return {say: ['The page is checked for new DOE and NGCP figures each morning, around 8:19 AM Manila time.' + (l ? ' Last check: ' + new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Manila', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(new Date(l.checked_at)) + '.' : ''), ...(w.length ? ['The newest DOE outlook found covers ' + span(w) + '.'] : [])], go: 'now'}; };
+function sayCo2Years(q) {
+  const ys = /\bsince\b|\bfrom (19|20)\d\d\b/.test(q) ? [] : (q.match(/\b(19\d\d|20\d\d)\b/g) || []).map(Number), much = (v) => v === 0 ? 'none' : v < .05 ? 'under 0.1 million' : 'about ' + co2.text(v) + ' million', t = (r) => 'coal plants ' + much(r.coal) + ' tonnes, gas plants ' + much(r.gas), r = ys.length === 1 ? co2.year(ys[0]) : null;
+  if (ys.length === 1 && !r) return {say: ['The CO₂ record on this page covers 1980 to 2026.'], go: 'co2-history'};
+  if (r) return {say: ['Estimated CO₂ in ' + co2.label(r.year) + ': ' + t(r) + '. Both together: likely ' + co2.text(r.low) + ' to ' + co2.text(r.high) + ' million tonnes.', 'It’s worked out from the power made or coal burned, not measured.'], act: ['Show ' + r.year + ' on the chart', () => co2.pick(r.year)], go: 'co2-history'};
+  const pick = ys.length > 1 ? [...new Set(ys)].sort() : [1980, 1990, 2000, 2010, 2020, 2025, 2026];
+  return {say: ['Estimated CO₂ from coal and gas plants, nationwide:'], items: pick.map((y) => co2.year(y)).filter(Boolean).map((x) => co2.label(x.year) + ': ' + t(x)), more: 'It’s worked out from the power made or coal burned, not measured.', next: ['CO₂ from coal plants in 2024', 'How much CO₂ does the grid emit now?'], go: 'co2-history'};
+}
 function sayCarbon(q, g) {
   const t = askedTime(q), slot = t == null ? clockSlot() : t, r = estAt(slot), k = g || 'all', c = signals.carbon(r, k), f = signals.factor(k); if (!c) return null;
   const n = (v) => f0(v >= 1000 ? Math.round(v / 100) * 100 : Math.round(v / 10) * 10);
@@ -191,7 +198,7 @@ const RULES = [
   [/^(thanks?|thank you|salamat|ty|ok|okay)\b.{0,12}$/, () => ({say: ['Walang anuman! You’re welcome.']})],
   [/\b(are you|is this|ikaw ba)\b.*\b(ai|bot|robot|human|person|claude|chatgpt|tao)\b/, () => ({say: ['I’m an automatic helper that looks things up in this page’s data. I’m not AI and not a person.']})],
   [/\b(privacy|tracking|cookies?)\b|\b(save|store|record|see|collect|track) (my|our|me)\b/, () => ({say: ['Questions you type here stay in your browser. This page doesn’t send them anywhere.']})],
-  [/\b(carbon|co2|emissions?|greenhouse|ghg|pollution)\b/, (q, g) => sayCarbon(q, g)],
+  [/\b(carbon|co2|emissions?|greenhouse|ghg|pollution)\b/, (q, g, f) => /\b(19\d\d|20\d\d)\b/.test(q) || ((f === 'Coal' || /\bgas plants?\b/.test(q)) && !/\b(now|today|ngayon)\b/.test(q)) || /\b(history|histor\w+|since|yearly|every year|per year|taon taon|over the years|trend)\b/.test(q) ? sayCo2Years(q) : sayCarbon(q, g)],
   [/\b(frequency|hertz|hz)\b/, () => sayFrequency()],
   [/\b(imports?|imported|importing|exports?|exported|exporting|other countr(y|ies)|ibang bansa|sabah|malaysia)\b/, () => sayImports()],
   [/\b(real ?time|live|metered|meter|actual|totoo|totoong)\b/, () => ({say: ['No, it isn’t real time. The time moves, but the demand is an estimate, not a meter reading. This page hasn’t found a public live feed it can use.', 'It takes the usual hours from NGCP’s 2023 to 2025 records and scales them to DOE’s weekly outlook.'], go: 'now'})],
