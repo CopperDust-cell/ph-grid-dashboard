@@ -7,22 +7,24 @@ const norm = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 const redraw = () => { go(); refilter(); };
 
 // ---- what a record is
-const layerOf = (r) => r.kind || r.cable ? 'running' : r.tech || r.island ? 'offgrid' : r.status === 'committed' || r.status === 'indicative' ? r.status : 'running';
-const sizeOf = (r) => r.kind ? r.kind : r.cable ? f0(r.mw) + ' MW' : r.tech ? (r.kw == null ? 'Size not stated' : kwText(r.kw) + ' kW') : mwText(r.mw) + ' MW';
-const stateOf = (r) => r.cable ? 'Undersea cable' : r.kind ? '' : r.tech ? {running: 'Existing microgrid', building: 'Microgrid being built', awarded: 'Microgrid awarded, not built'}[r.status] : r.island ? 'Existing, off-grid' : r.status === 'committed' ? 'Firm plan (DOE: committed)' : r.status === 'indicative' ? 'Early plan (DOE: indicative)' : 'Existing';
+const f4 = (v) => v.toFixed(4);
+const layerOf = (r) => r.sub ? 'wires' : r.kind || r.cable ? 'running' : r.tech || r.island ? 'offgrid' : r.status === 'committed' || r.status === 'indicative' ? r.status : 'running';
+const sizeOf = (r) => r.sub ? kvText(r) : r.kind ? r.kind : r.cable ? f0(r.mw) + ' MW' : r.tech ? (r.kw == null ? 'Size not stated' : kwText(r.kw) + ' kW') : mwText(r.mw) + ' MW';
+const stateOf = (r) => r.sub ? 'Substation' : r.cable ? 'Undersea cable' : r.kind ? '' : r.tech ? {running: 'Existing microgrid', building: 'Microgrid being built', awarded: 'Microgrid awarded, not built'}[r.status] : r.island ? 'Existing, off-grid' : r.status === 'committed' ? 'Firm plan (DOE: committed)' : r.status === 'indicative' ? 'Early plan (DOE: indicative)' : 'Existing';
 
 // ---- moving the page to something
 function show(r, scroll = true) {
-  Object.assign(state, {co: null, fuel: null, year: null, pick: r});
+  Object.assign(state, {co: null, fuel: null, year: null, kv: null, pick: r});
   if (!(r.island && state.layer === 'running' && r.lat < 19)) state.layer = layerOf(r); // Batanes only fits on the off-grid map
   const in_ = r.grids ? r.grids.split(' ') : [r.grid];
   if (state.isle !== 'all' && !in_.includes(state.isle)) state.isle = 'all';
   redraw(); mapView.refresh(); if (r.cable) mapView.fit([r]); else mapView.fly(r); if (scroll) toMap();
 }
-function filter(o, scroll = true) { Object.assign(state, {co: null, fuel: null, year: null, pick: null}, o); redraw(); mapView.reset(); if (scroll) toMap(); }
+function filter(o, scroll = true) { Object.assign(state, {co: null, fuel: null, year: null, kv: null, pick: null}, o); redraw(); mapView.reset(); if (scroll) toMap(); }
 function island(row) { const list = rows('offgrid_plants').filter((p) => p.island === row.island); filter({layer: 'offgrid', isle: state.isle === 'all' || state.isle === row.grid ? state.isle : 'all'}); mapView.fit(list); }
 function company(name) { const r = rows('owners').find((o) => o.group === name && o.isle === state.isle) || {}; filter({co: name, layer: ['running', 'committed', 'indicative'].find((k) => r[k]) || 'running', isle: r.group ? state.isle : 'all'}); }
 const fuel = (name, isle) => filter({fuel: name, layer: 'running', isle: isle || 'all'});
+const wires = (kv, isle) => { filter({layer: 'wires', isle: isle || 'all'}); if (kv) { state.kv = kv; refilter(); } };
 const planned = (name, isle, layer) => filter({fuel: name || null, layer: layer || 'committed', isle: isle || 'all'});
 function place(p) {
   const on = p.recs.filter((r) => layerOf(r) === state.layer), layer = on.length ? state.layer : layerOf(p.recs[0]), list = p.recs.filter((r) => layerOf(r) === layer);
@@ -43,15 +45,16 @@ function card(focus) {
   if (r.fuel) top.append(mark(r.fuel)); top.append(name, shut); box.append(top);
   const what = [sizeOf(r) + (r.fuel ? ' ' + (r.tech || r.fuel).toLowerCase() : ''), stateOf(r)].filter(Boolean).join(' · '); box.append(make('p', 'wl-pick-size', what));
   const dl = make('dl'), row = (k, v) => { if (v) { dl.append(make('dt', '', k), make('dd', '', v)); } };
-  row('Company', r.company); row(r.cable ? 'Landing points' : 'Place', r.landing || r.place); row('Target year', r.year); row('Voltage', r.kv && (/ DC$/.test(r.kv) ? r.kv.replace(' DC', ' kV DC') : r.kv + ' kV')); row('Under the sea', r.sea_km && r.sea_km + ' km'); row('Homes served', r.homes && f0(r.homes)); row('Battery', r.battery_kwh && f0(r.battery_kwh) + ' kWh'); row('Note', r.note); row('Source', r.source);
+  row('Company', r.company); row(r.cable ? 'Landing points' : 'Place', r.landing || r.place); row('Target year', r.year); row('Run by', r.operator); row('Position', r.sub && f4(r.lat) + '° N, ' + f4(r.lon) + '° E'); row('Voltage', !r.sub && r.kv && (/ DC$/.test(r.kv) ? r.kv.replace(' DC', ' kV DC') : r.kv + ' kV')); row('Under the sea', r.sea_km && r.sea_km + ' km'); row('Homes served', r.homes && f0(r.homes)); row('Battery', r.battery_kwh && f0(r.battery_kwh) + ' kWh'); row('Note', r.note); row('Source', r.sub ? 'OpenStreetMap volunteers, April 2019 copy' : r.source);
   box.append(dl);
   const acts = make('div', 'wl-ctl'), add = (text, fn) => { const b = make('button', '', text); b.type = 'button'; b.addEventListener('click', fn); acts.append(b); return b; };
   if (!r.kind && !r.cable) {
     if (mapView.t.k < 3) add('Zoom in', () => mapView.fly(r));
     (r.groups || '').split('; ').filter(Boolean).slice(0, 2).forEach((g) => add('All ' + g + ' sites', () => company(g)));
+    if (r.sub) { const a = make('a', 'wl-link', 'See it on OpenStreetMap'); a.href = 'https://www.openstreetmap.org/?mlat=' + r.lat + '&mlon=' + r.lon + '#map=17/' + r.lat + '/' + r.lon; a.target = '_blank'; a.rel = 'noopener'; acts.append(a); }
     if (r.fuel && !r.tech) add('Only ' + r.fuel.toLowerCase(), () => filter({fuel: r.fuel, layer: state.layer}, false));
   }
-  if (!r.kind && !r.cable && !r.tech && !r.island && !r.status && r.fuel !== 'Storage' && whatIf(r)) {
+  if (!r.sub && !r.kind && !r.cable && !r.tech && !r.island && !r.status && r.fuel !== 'Storage' && whatIf(r)) {
     const b = add('What if it stopped?', () => { asked = !asked; card(); $('pick').querySelector('[aria-expanded]').focus(); }); b.setAttribute('aria-expanded', String(asked));
     if (asked) { const p = make('p', 'wl-what'); p.dataset.draw = 'what-if'; p.textContent = whatIf(r); box.append(acts, p, make('p', 'wl-cap', 'A rough idea only. It assumes the plant was running in full and that DOE’s supply figure counted it.')); }
   }
@@ -101,16 +104,17 @@ function build() {
   if (index && from === rows('stations')) return index;
   const recs = [...rows('stations'), ...rows('offgrid_plants'), ...rows('sites'), ...rows('microgrids'), ...rows('infra').filter((r) => r.lat)].map((r) => ({type: 'plant', name: r.name, rec: r, mw: r.kw != null ? r.kw / 1000 : r.mw || 0, n: ' ' + norm(r.name), key: ' ' + norm([r.name, r.company, r.groups || '', r.place, r.island || ''].join(' ')),
     sub: [sizeOf(r) + (r.fuel ? ' ' + (r.tech || r.fuel).toLowerCase() : ''), r.place, r.status === 'committed' ? 'firm plan' : r.status === 'indicative' ? 'early plan' : ''].filter(Boolean).join(' · ')}));
+  const subs = rows('subs').filter((r) => r.named).map((r) => ({type: 'sub', name: r.name, rec: r, mw: 0, n: ' ' + norm(r.name), key: ' ' + norm(r.name + ' ' + r.operator), sub: [kvText(r), r.operator].filter(Boolean).join(', ')}));
   const near = recs.map((x) => [' ' + norm(x.rec.place) + ' ', x.rec]);
   const places = PROVINCES.map((p) => { const k = ' ' + norm(p) + ' ', list = near.filter(([w]) => w.includes(k) && !(p === 'Quezon' && w.includes(' quezon city '))).map(([, r]) => r); return {type: 'place', name: p, recs: list, n: ' ' + norm(p), key: ' ' + norm(p), sub: list.length + (list.length === 1 ? ' site' : ' plants and projects')}; }).filter((p) => p.recs.length);
   const firms = rows('owners').filter((o) => o.isle === 'all').map((o) => ({type: 'company', name: o.group, n: ' ' + norm(o.group), key: ' ' + norm(o.group), sub: 'Company group · ' + f0(o.running) + ' MW existing'}));
   const cables = rows('cables').map((c) => ({type: 'plant', name: c.cable + ' cable', rec: c, mw: c.mw, n: ' ' + norm(c.cable + ' cable'), key: ' ' + norm(c.cable + ' undersea cable'), sub: 'Undersea cable · ' + f0(c.mw) + ' MW'}));
-  if (rows('stations').length) { index = [...firms, ...places, ...recs, ...cables]; from = rows('stations'); }
+  if (rows('stations').length) { index = [...firms, ...places, ...recs, ...cables, ...subs]; from = rows('stations'); }
   return index || [];
 }
 function search(text, most = 7) {
   const q = norm(text), want = q.split(' ').filter(Boolean); if (!q) return [];
-  const score = (x) => (x.n === ' ' + q ? 90 : 0) + (x.n.startsWith(' ' + q) ? 60 : want.every((w) => x.n.includes(' ' + w)) ? 40 : 0) + (x.type === 'plant' ? 0 : 25) + (x.type === 'plant' && !x.rec.status ? 8 : 0) + Math.min(14, Math.log2(1 + (x.mw || 0)) * 1.3);
+  const score = (x) => (x.n === ' ' + q ? 90 : 0) + (x.n.startsWith(' ' + q) ? 60 : want.every((w) => x.n.includes(' ' + w)) ? 40 : 0) + (x.type === 'plant' ? 0 : x.type === 'sub' ? (/\bsub ?station\b/.test(q) ? 12 : -30) : 25) + (x.type === 'plant' && !x.rec.status ? 8 : 0) + Math.min(14, Math.log2(1 + (x.mw || 0)) * 1.3);
   return build().filter((x) => want.every((w) => x.key.includes(' ' + w))).map((x) => [score(x), x]).sort((a, b) => b[0] - a[0]).slice(0, most).map((x) => x[1]);
 }
 const open = (x) => x.type === 'company' ? company(x.name) : x.type === 'place' ? place(x) : show(x.rec);
@@ -138,7 +142,7 @@ document.querySelector('.wl-find').addEventListener('submit', (e) => { e.prevent
 
 // ---- the section bar, shown once the grid buttons scroll away
 const bar = $('bar'), chips = $('bar-chips'), isle = $('bar-isle');
-const SECTIONS = [['now', 'Demand'], ['map', 'Map'], ['mix', 'Power mix'], ['panel', 'Today'], ['frequency', 'Frequency'], ['g-plants', 'Plants and cables'], ['g-supply', 'Supply and alerts'], ['g-plans', 'New plants'], ['g-islands', 'Islands'], ['g-owners', 'Owners'], ['g-2025', '2025'], ['official', 'Sources']];
+const SECTIONS = [['now', 'Demand'], ['map', 'Map'], ['mix', 'Power mix'], ['panel', 'Today'], ['frequency', 'Frequency'], ['g-plants', 'Plants and lines'], ['g-supply', 'Supply and alerts'], ['g-plans', 'New plants'], ['g-islands', 'Islands'], ['g-owners', 'Owners'], ['g-2025', '2025'], ['official', 'Sources']];
 const jump = SECTIONS.filter(([id]) => $(id)).map(([id, text]) => { const b = make('button', '', text); b.type = 'button'; b.addEventListener('click', () => { const g = $(id); if (g.matches('details')) friendly.open(g); friendly.reveal(g); }); return {id, b}; });
 chips.append(...jump.map((j) => j.b));
 isle.addEventListener('change', () => { state.isle = isle.value; go(); letGo(); });
@@ -151,5 +155,5 @@ function spy() {
   chips.scrollTo({left: at.b.offsetLeft - (chips.clientWidth - at.b.offsetWidth) / 2, behavior: calmly() ? 'auto' : 'smooth'});
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, {passive: true});
-return {show, island, company, fuel, planned, time, search, open, place};
+return {show, island, company, fuel, wires, planned, time, search, open, place};
 })();

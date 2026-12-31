@@ -43,6 +43,7 @@ const WORDS = {
   offgrid: ['Off-grid', 'Islands and remote towns that aren’t connected to the main Luzon, Visayas or Mindanao grids. They run their own small plants.'],
   microgrid: ['Microgrid', 'A small local system that makes and shares its own power, often for one island or village.'],
   dependable: ['Dependable capacity', 'How much a plant can be counted on to supply. It’s lower than installed capacity, which is the most it was built for.'],
+  subtrans: ['69 kV and local lines', 'The smaller lines between a big substation and your street. Electric cooperatives and companies like Meralco run most of them. Engineers call the 69 kV ones subtransmission and the smaller ones distribution lines.'],
   yellow: ['Yellow and red alerts', 'Yellow means spare power is thin. Red means supply isn’t enough, so rotating brownouts are possible. NGCP declares them.'],
   kv: ['Kilovolt (kV)', '1,000 volts. The higher the number, the more power a line can carry over a long distance.'],
   gva: ['Gigavolt-ampere (GVA)', 'The size of the transformers in substations. More GVA means they can handle more power.'],
@@ -94,7 +95,13 @@ live('g5', (el) => { const o = rows('owners').filter((r) => r.isle === state.isl
 // ---- the map's key also filters it
 SHOW.push('mapkey'); dash.draw('mapkey', (el) => {
   const had = el.contains(document.activeElement) ? [...el.children].indexOf(document.activeElement) : -1;
-  el.replaceChildren(...Object.keys(TYPES).map((f) => { const b = make('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(state.fuel === f)); const m = mark(f); m.removeAttribute('role'); m.removeAttribute('aria-label'); m.setAttribute('aria-hidden', 'true'); b.append(m, f); b.addEventListener('click', () => { state.fuel = state.fuel === f ? null : f; refilter(); }); return b; })); if (had >= 0) el.children[had].focus();
+  el.setAttribute('aria-label', state.layer === 'wires' ? 'Show only one voltage' : 'Show only one energy type');
+  if (state.layer === 'wires') el.replaceChildren(...['500', '350', '230', '138', '69', 'local', 'none'].map((k) => { const b = make('button'), i = make('i', 'wire'); b.type = 'button'; b.dataset.kv = k; b.setAttribute('aria-pressed', String(state.kv === k)); i.style.cssText = '--c:' + WIRES[k][1] + ';--w:' + Math.max(2, WIRES[k][2]) + 'px'; b.append(i, WIRES[k][0]); b.addEventListener('click', () => { state.kv = state.kv === k ? null : k; refilter(); }); return b; }));
+  else el.replaceChildren(...Object.keys(TYPES).map((f) => { const b = make('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(state.fuel === f)); const m = mark(f); m.removeAttribute('role'); m.removeAttribute('aria-label'); m.setAttribute('aria-hidden', 'true'); b.append(m, f); b.addEventListener('click', () => { state.fuel = state.fuel === f ? null : f; refilter(); }); return b; })); if (had >= 0 && el.children[had]) el.children[had].focus();
 });
-return {reveal, open, WORDS};
+// ---- a wide table gets a shadow at its edge while there is more to swipe to
+const wide = new ResizeObserver((all) => all.forEach(({target}) => { const t = target.closest('.pg-tw'); t.classList.toggle('swipe', t.scrollWidth > t.clientWidth + 8); }));
+document.querySelectorAll('.pg-tw').forEach((t) => { wide.observe(t); wide.observe(t.firstElementChild); });
+const levels = () => { const a = GRIDS.map(spare); return a.every(Boolean) ? a : null; };
+return {reveal, open, levels, WORDS};
 })();
