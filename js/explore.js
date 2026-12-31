@@ -138,7 +138,7 @@ document.querySelector('.wl-find').addEventListener('submit', (e) => { e.prevent
 
 // ---- the section bar, shown once the grid buttons scroll away
 const bar = $('bar'), chips = $('bar-chips'), isle = $('bar-isle');
-const SECTIONS = [['now', 'Demand'], ['map', 'Map'], ['carbon', 'Carbon'], ['imports', 'Imports'], ['frequency', 'Frequency'], ['energy', 'Energy types'], ['cables', 'Cables'], ['mix', '2025 mix'], ['offgrid', 'Off-grid'], ['planned', 'Planned'], ['owners', 'Companies'], ['infra', 'Fuel and grid'], ['doe-week', 'DOE outlook'], ['gridfacts-card', 'Capacity'], ['daily', 'Daily'], ['november', 'November'], ['generation', '2025 months'], ['outlook', '2027'], ['official', 'Sources']];
+const SECTIONS = [['now', 'Demand'], ['map', 'Map'], ['mix', 'Power mix'], ['frequency', 'Frequency'], ['panel', 'Today and links'], ['energy', 'Energy types'], ['cables', 'Cables'], ['imports', 'Imports'], ['offgrid', 'Off-grid'], ['planned', 'Planned'], ['owners', 'Companies'], ['infra', 'Fuel and grid'], ['doe-week', 'DOE outlook'], ['gridfacts-card', 'Capacity'], ['daily', 'Daily'], ['november', 'November'], ['generation', '2025 months'], ['outlook', '2027'], ['official', 'Sources']];
 const jump = SECTIONS.filter(([id]) => $(id)).map(([id, text]) => { const b = make('button', '', text); b.type = 'button'; b.addEventListener('click', () => $(id).scrollIntoView({behavior: calmly() ? 'auto' : 'smooth', block: 'start'})); return {id, b}; });
 chips.append(...jump.map((j) => j.b));
 isle.addEventListener('change', () => { state.isle = isle.value; go(); letGo(); });
