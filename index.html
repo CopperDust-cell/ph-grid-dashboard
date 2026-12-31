@@ -7,7 +7,7 @@
 <meta name="description" content="Estimated hourly demand (not real time), power plants, planned projects, transmission lines and undersea cables for Luzon, Visayas and Mindanao, from DOE and NGCP figures.">
 <meta name="theme-color" content="#082c35">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/styles.css?v=2026-12-31g">
+<link rel="stylesheet" href="css/styles.css?v=2026-12-31h">
 </head>
 <body>
 <p id="load-error" hidden>The data files didn’t load. Open this page through a web server, not by double-clicking the file. See the README.</p>
@@ -213,6 +213,7 @@
           <input class="wl-range" id="home-kwh" type="range" min="0" max="1000" step="10" value="200">
           <p>About <b data-draw="co-home" data-source="carbon">—</b> kg of CO₂ a month.</p>
         </div>
+        <div class="wl-ctl"><button type="button" id="co2-more">CO₂ of coal and gas plants since 1980</button></div>
         <details class="wl-how"><summary>How is this estimated?</summary>
           <p class="pg-sub">The page’s demand estimate, times how much CO₂ each unit of power causes. The low end uses <a href="https://doe.gov.ph/national-grid-emission-factor" target="_blank" rel="noopener">DOE’s grid emission factors</a> for 2022 to 2024 and <a href="https://www.bworldonline.com/economy/2026/12/23/803223/doe-sets-intermediate-goal-of-30-re-by-2028/" target="_blank" rel="noopener">DOE’s renewable share for 2026</a>, nearly 26%.</p>
           <p class="pg-sub">The high end adds the gap found for 2025, when <a href="https://legacy.doe.gov.ph/sites/default/files/pdf/pep/PEP%202023-2050%20Vol.%20III_0.pdf" target="_blank" rel="noopener">DOE’s plan</a> projected more CO₂ than this sum gives.</p>
@@ -530,6 +531,40 @@
   </section>
     </div>
   </details>
+  <details class="grp" id="g-co2">
+    <summary><h2>CO₂ from coal and gas plants, 1980 to 2026<span class="fil" lang="fil">CO₂ ng mga plantang coal at gas mula 1980</span></h2><span class="grp-say"><span data-draw="g6"></span></span></summary>
+    <div class="grp-in one">
+  <section class="pg-card" id="co2-history">
+    <h2 class="pg-h2">Million tonnes of CO₂ a year, nationwide</h2>
+    <p class="pg-sub" data-draw="co2-lead" data-source="co2_years"></p>
+    <p class="pg-sub">These are estimates, not smokestack readings.</p>
+    <div class="pg-chart" data-draw="co2-chart" data-source="co2_years" style="min-height:250px"></div>
+    <div class="pg-leg"><span class="k-f">Coal plants</span><span class="k-g">Gas plants</span><span class="plain">Paler bar: 12 months to September 2026</span></div>
+    <label class="co2-pick" for="co2-slide">Year: <b data-draw="co2-year">2025</b></label>
+    <input class="wl-range" id="co2-slide" type="range" min="1980" max="2026" step="1" value="2025">
+    <div class="wl-three" aria-live="polite">
+      <div><div class="wl-lab">Coal plants</div><div class="wl-num"><span data-draw="co2-coal" data-source="co2_years">—</span></div></div>
+      <div><div class="wl-lab">Gas plants</div><div class="wl-num"><span data-draw="co2-gas" data-source="co2_years">—</span></div></div>
+      <div><div class="wl-lab">Both</div><div class="wl-num"><span data-draw="co2-both" data-source="co2_years">—</span></div></div>
+    </div>
+    <p class="pg-sub"><span data-draw="co2-range"></span> <span data-draw="co2-note"></span></p>
+    <details class="wl-how"><summary>See every year in a table</summary>
+      <div class="pg-tw"><table class="pg-tbl" data-source="co2_years" data-row-key="year">
+        <thead><tr><th data-field="year">Year</th><th data-field="coal">Coal, million tonnes</th><th data-field="gas">Gas, million tonnes</th><th data-field="both">Both</th></tr></thead>
+        <tbody data-draw="co2-rows"></tbody>
+      </table></div>
+    </details>
+    <details class="wl-how"><summary>How is this worked out?</summary>
+      <p class="pg-sub"><b>1990 to 2026:</b> the power that coal and gas plants made, times the CO₂ for each unit: about 935 grams per kWh for coal and 374 for gas. Those use <a href="https://www.ipcc-nggip.iges.or.jp/public/2006gl/vol2.html" target="_blank" rel="noopener">the UN climate panel’s standard factors</a> and assume plants turn 37% of coal’s energy, and 54% of gas’s, into electricity.</p>
+      <p class="pg-sub"><b>1980 to 1989:</b> the coal that power plants burned, from two World Bank reports (<a href="https://documents1.worldbank.org/curated/en/952681468108286388/pdf/multi-page.pdf" target="_blank" rel="noopener">1988</a> and <a href="https://documents1.worldbank.org/curated/en/372731468143989663/pdf/multi-page.pdf" target="_blank" rel="noopener">1992</a>). Gas production only started in 1994, so gas is zero before then.</p>
+      <p class="pg-sub"><b>Where the power figures come from:</b> <a href="https://prod-cms.doe.gov.ph/documents/d/guest/annex-1_summary-electric-consumption-system-demand-gross-generation-installed-and-dependable-capacity-2003-2025-pdf" target="_blank" rel="noopener">DOE</a> for 2003 to 2025. For 1990 to 2002, <a href="https://data.worldbank.org/indicator/EG.ELC.COAL.ZS?locations=PH" target="_blank" rel="noopener">the World Bank’s shares</a> of DOE’s totals, which match <a href="https://pidswebs.pids.gov.ph/CDN/PUBLICATIONS/pidsdps0226.pdf" target="_blank" rel="noopener">published figures for 1992, 1998 and 2000</a>. For 2026, Ember’s figures as shown by <a href="https://energystats.org/countries/PHL/" target="_blank" rel="noopener">Energy Stats</a>.</p>
+      <p class="pg-sub"><b>The range</b> allows for better and worse plants: 34 to 40% for coal and 48 to 60% for gas. For the 1980s it’s 20% either way, because coal quality varied a lot.</p>
+      <p class="pg-sub"><b>How it compares:</b> from 2002 to 2023, the gas figures are within about 5% on average of <a href="https://github.com/owid/co2-data" target="_blank" rel="noopener">the Global Carbon Budget’s</a> total for all gas use. For 2024 and 2025 that total is higher: 8.6 and 11 million tonnes, against 6.7 and 8.1 here. The International Energy Agency’s estimates run higher: <a href="https://www.agora-energiewende.org/fileadmin/Projects/2023/2023-06_INT_Coal_in_SEA_brief/A-EW_314_Coal_in_SEA_WEB.pdf" target="_blank" rel="noopener">72 million tonnes</a> for all power and heat in 2020, against about 62 million here for coal and gas.</p>
+      <p class="pg-sub">It counts only the fuel burned at the plants. Mining, shipping, gas leaks and oil plants aren’t included.</p>
+    </details>
+  </section>
+    </div>
+  </details>
   <details class="grp" id="g-2025">
     <summary><h2>The year 2025 in charts<span class="fil" lang="fil">Ang taong 2025 sa mga tsart</span></h2><span class="grp-say">How power was made, sold and used, month by month.</span></summary>
     <div class="grp-in">
@@ -613,16 +648,17 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
-<script src="js/geo.js?v=2026-12-31g"></script>
-<script src="js/dash.js?v=2026-12-31g"></script>
-<script src="js/app.js?v=2026-12-31g"></script>
-<script src="js/map.js?v=2026-12-31g"></script>
-<script src="js/explore.js?v=2026-12-31g"></script>
-<script src="js/signals.js?v=2026-12-31g"></script>
-<script src="js/wall.js?v=2026-12-31g"></script>
-<script src="js/weather.js?v=2026-12-31g"></script>
-<script src="js/friendly.js?v=2026-12-31g"></script>
-<script src="js/kultura.js?v=2026-12-31g"></script>
-<script src="js/chat.js?v=2026-12-31g"></script>
+<script src="js/geo.js?v=2026-12-31h"></script>
+<script src="js/dash.js?v=2026-12-31h"></script>
+<script src="js/app.js?v=2026-12-31h"></script>
+<script src="js/map.js?v=2026-12-31h"></script>
+<script src="js/explore.js?v=2026-12-31h"></script>
+<script src="js/signals.js?v=2026-12-31h"></script>
+<script src="js/co2.js?v=2026-12-31h"></script>
+<script src="js/wall.js?v=2026-12-31h"></script>
+<script src="js/weather.js?v=2026-12-31h"></script>
+<script src="js/friendly.js?v=2026-12-31h"></script>
+<script src="js/kultura.js?v=2026-12-31h"></script>
+<script src="js/chat.js?v=2026-12-31h"></script>
 </body>
 </html>
