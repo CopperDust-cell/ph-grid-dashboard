@@ -7,7 +7,7 @@
 <meta name="description" content="Estimated hourly demand (not real time), power plants, planned projects, transmission lines and undersea cables for Luzon, Visayas and Mindanao, from DOE and NGCP figures.">
 <meta name="theme-color" content="#0a1216">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/styles.css?v=2026-12-31b">
+<link rel="stylesheet" href="css/styles.css?v=2026-12-31c">
 </head>
 <body>
 <p id="load-error" hidden>The data files didn’t load. Open this page through a web server, not by double-clicking the file. See the README.</p>
@@ -87,6 +87,24 @@
           <div><div class="wl-lab">Their capacity</div><div class="wl-num"><span data-draw="gs-mva" data-source="isle_grid">—</span> <small>GVA</small></div></div>
         </div>
       </section>
+      <section class="pg-card" id="imports">
+        <h2 class="pg-h2">Power imports</h2>
+        <div class="sg-split">
+          <div><div class="wl-lab">From other countries</div><div class="wl-num">0 <small>MW</small></div></div>
+          <p class="pg-sub">No cable links the grid to another country yet. DOE says a <a href="https://www.unescap.org/sites/default/d8files/event-documents/3b_Philippines%20Intervention.pdf" target="_blank" rel="noopener">cross-border link is being studied</a> with Brunei, Indonesia and Malaysia.</p>
+        </div>
+        <h3 class="wl-h3">Between islands: most DOE plans to send by cable</h3>
+        <div class="im-flow" role="img" aria-label="Luzon and Mindanao can both send power to Visayas"><b>Luzon</b><span><em data-draw="im-luz" data-source="links">—</em> MW</span><b class="mid">Visayas</b><span class="rev"><em data-draw="im-min" data-source="links">—</em> MW</span><b>Mindanao</b></div>
+        <p class="pg-sub">At <span data-draw="im-time" data-source="estimate">—</span>, both cables at DOE’s limits (<span data-draw="im-most" data-source="links">—</span> MW) could cover up to <b data-draw="im-share" data-source="links estimate">—</b> of Visayas’ estimated demand. The real flow isn’t shown, because this page has no public live feed it may use.</p>
+        <h3 class="wl-h3">Net power moved in 2025, estimated</h3>
+        <ul class="im-rows" data-draw="im-rows" data-source="transfers"></ul>
+        <h3 class="wl-h3">Imported energy, from PSA</h3>
+        <p class="pg-sub" id="psa" aria-live="polite">—</p>
+        <p class="wl-cap" style="margin-left:0">Philippine Statistics Authority, <a href="https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__3G__ELE__ES/0012F2BPES1.px" target="_blank" rel="noopener">OpenSTAT Table 14.1a</a>, <a href="https://openstat.psa.gov.ph/Terms" target="_blank" rel="noopener">CC BY 4.0</a>. Loaded from PSA’s open data API; the share is worked out here.</p>
+        <details class="wl-how"><summary>How is 2025 estimated?</summary>
+          <p class="pg-sub">Each grid’s demand in NGCP’s hourly file, minus what its own plants generated in DOE’s 2025 statistics. Plants use some power themselves, so the same share (about 7%) is taken off every grid. The “at least” and “at most” figures leave that share out.</p>
+        </details>
+      </section>
     </div>
 
     <div class="wl-side">
@@ -125,6 +143,26 @@
         <p class="wl-cap pg-src" style="margin-left:0">Spot price: IEMOP, as reported by <a href="https://context.ph/2026/12/16/lower-power-market-proces-in-november-maybease-december-electricity-bills/" target="_blank" rel="noopener">Context.ph</a>.</p>
       </section>
 
+      <section class="pg-card" id="carbon">
+        <h2 class="pg-h2">Estimated carbon output, <span data-draw="isle-11">—</span></h2>
+        <div class="wl-lab" style="margin-top:10px">CO₂ from the power being used at <span data-draw="co-time" data-source="estimate">—</span></div>
+        <div class="sg-big"><b data-draw="co-now" data-source="carbon estimate">—</b> <span>tonnes an hour</span></div>
+        <div class="wl-three">
+          <div><div class="wl-lab">Per kWh used, grams</div><div class="wl-num sg-num"><span data-draw="co-kwh" data-source="carbon">—</span></div></div>
+          <div><div class="wl-lab">All of today, thousand tonnes</div><div class="wl-num sg-num"><span data-draw="co-day" data-source="carbon estimate">—</span></div></div>
+          <div><div class="wl-lab">All of 2025, million tonnes</div><div class="wl-num sg-num"><span data-draw="co-year" data-source="carbon">—</span></div></div>
+        </div>
+        <div class="sg-try">
+          <label for="home-kwh">Your home’s use: <b><span data-draw="co-kwhs">200</span> kWh a month</b></label>
+          <input class="wl-range" id="home-kwh" type="range" min="0" max="1000" step="10" value="200">
+          <p>About <b data-draw="co-home" data-source="carbon">—</b> kg of CO₂ a month.</p>
+        </div>
+        <details class="wl-how"><summary>How is this estimated?</summary>
+          <p class="pg-sub">The page’s demand estimate, times how much CO₂ each unit of power causes. The low end uses <a href="https://legacy.doe.gov.ph/sites/default/files/pdf/pep/PEP%202023-2050%20Vol.%20III_0.pdf" target="_blank" rel="noopener">DOE’s grid emission factors</a> and the share of 2025 power that came from coal, oil and gas. The high end is scaled up to match the total DOE’s plan projected for 2025.</p>
+          <p class="pg-sub">It uses one yearly mix, so it can’t show cleaner hours, such as sunny middays. DOE gives Luzon and Visayas one shared factor. The demand estimate’s own 10% either way comes on top.</p>
+        </details>
+      </section>
+
       <section class="pg-card" id="energy">
         <h2 class="pg-h2">Power stations by energy type, <span data-draw="isle-4">—</span></h2>
         <p class="pg-sub">Installed capacity in MW on the main grids, from DOE’s list at 30 September 2026. Off-grid islands are counted separately. Tap a type to show only its stations on the map.</p>
@@ -149,6 +187,15 @@
           <p class="pg-sub">January to November, by NGCP’s count.</p>
           <div class="pg-chart" data-draw="alertbars" data-source="alerts" style="min-height:92px"></div>
         </section>
+      <section class="pg-card" id="frequency">
+        <h2 class="pg-h2">Grid frequency</h2>
+        <p class="pg-sub">The grid aims for 60 Hz. It drops when demand outruns supply and rises when there is too much. <b>This isn’t a live reading:</b> this page hasn’t found a public one. Drag the slider, or tap a date to see a real drop.</p>
+        <div class="pg-chart sg-freq" data-draw="freq" data-source="frequency_limits frequency_events" style="min-height:92px"></div>
+        <input class="wl-range sg-hz" id="hz" type="range" min="58.6" max="61.4" step="0.01" value="60" aria-label="Try a frequency, in hertz">
+        <div class="wl-ctl" data-draw="freq-picks" role="group" aria-label="Target and real events"></div>
+        <p class="sg-say" data-draw="freq-say" aria-live="polite"></p>
+        <p class="wl-cap" style="margin-left:0">Green: 59.7 to 60.3 Hz, the Philippine Grid Code’s normal limits. Amber: 59.4 to 60.6 Hz, allowed <a href="https://legacy.doe.gov.ph/sites/default/files/pdf/announcements/draft-dc-on-paa-annex-a.pdf" target="_blank" rel="noopener">after one major loss</a>. Diamonds: drops in <a href="https://legacy.doe.gov.ph/sites/default/files/pdf/electric_power/power_situationer/ANNEX%202.%20TRANSMISSION%20SIGNIFICANT%20INCIDENTS.pdf" target="_blank" rel="noopener">DOE’s 2022 incident list</a>. Direct-current cables join the three grids, so each keeps its own frequency.</p>
+      </section>
     </div>
   </div>
 
@@ -384,6 +431,7 @@
         <li><a href="https://doe.gov.ph/data-and-prices/energy-statistics/electric-power-industry/2025-power-statistics" target="_blank" rel="noopener">2025 Power Statistics</a></li>
         <li><a href="https://d24qbtp4vooyzi.cloudfront.net/api/media/file/DOE-EPIMB_LoEPP%20as%20of%20September%202026_LVM%20Summary.pdf?prefix=dev%2Fmedia" target="_blank" rel="noopener">List of existing power plants</a></li>
         <li><a href="https://prod-cms.doe.gov.ph/documents/d/guest/6-list-of-existing-power-plants-off-grid-as-of-31-march-2026-pdf" target="_blank" rel="noopener">Off-grid power plants, March 2026 (PDF)</a></li>
+        <li><a href="https://legacy.doe.gov.ph/sites/default/files/pdf/pep/PEP%202023-2050%20Vol.%20III_0.pdf" target="_blank" rel="noopener">Energy plan with grid emission factors (PDF)</a></li>
         <li><a href="https://doe.gov.ph/data/microgrid-mapping" target="_blank" rel="noopener">Microgrid map</a></li>
         <li><a href="https://d24qbtp4vooyzi.cloudfront.net/api/media/file/Luzon_Committed_Power_Projects_as_of_July_2026.pdf?prefix=dev%2Fmedia" target="_blank" rel="noopener">Committed projects in Luzon, July 2026 (PDF)</a></li>
         <li><a href="https://prod-cms.doe.gov.ph/documents/d/guest/09-lvm-indicative-summary-5-pdf" target="_blank" rel="noopener">Indicative projects, November 2025 (PDF)</a></li>
@@ -394,6 +442,9 @@
         <li><a href="https://www.ngcp.ph/Attachment-Uploads/operations/System%20Peak.xlsx" target="_blank" rel="noopener">System peak demand (Excel)</a></li>
         <li><a href="https://www.ngcp.ph/Attachment-Uploads/operations/Gross%20Energy%20Generation%20Per%20Plant%20Type.xlsx" target="_blank" rel="noopener">Generation per plant type (Excel)</a></li>
         <li><a href="https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf" target="_blank" rel="noopener">Transmission plan 2026 to 2050 (PDF)</a></li>
+      </ul></div>
+      <div><h3>PSA</h3><ul>
+        <li><a href="https://openstat.psa.gov.ph/" target="_blank" rel="noopener">OpenSTAT, with an open data API</a></li>
       </ul></div>
       <div><h3>IEMOP</h3><ul>
         <li><a href="https://www.iemop.ph/" target="_blank" rel="noopener">Electricity market operator’s home page</a></li>
@@ -418,11 +469,12 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
-<script src="js/geo.js?v=2026-12-31b"></script>
-<script src="js/dash.js?v=2026-12-31b"></script>
-<script src="js/app.js?v=2026-12-31b"></script>
-<script src="js/map.js?v=2026-12-31b"></script>
-<script src="js/explore.js?v=2026-12-31b"></script>
-<script src="js/chat.js?v=2026-12-31b"></script>
+<script src="js/geo.js?v=2026-12-31c"></script>
+<script src="js/dash.js?v=2026-12-31c"></script>
+<script src="js/app.js?v=2026-12-31c"></script>
+<script src="js/map.js?v=2026-12-31c"></script>
+<script src="js/explore.js?v=2026-12-31c"></script>
+<script src="js/signals.js?v=2026-12-31c"></script>
+<script src="js/chat.js?v=2026-12-31c"></script>
 </body>
 </html>
