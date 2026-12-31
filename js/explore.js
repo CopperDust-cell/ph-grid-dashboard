@@ -9,7 +9,7 @@ const redraw = () => { go(); refilter(); };
 // ---- what a record is
 const layerOf = (r) => r.kind || r.cable ? 'running' : r.tech || r.island ? 'offgrid' : r.status === 'committed' || r.status === 'indicative' ? r.status : 'running';
 const sizeOf = (r) => r.kind ? r.kind : r.cable ? f0(r.mw) + ' MW' : r.tech ? (r.kw == null ? 'Size not stated' : kwText(r.kw) + ' kW') : mwText(r.mw) + ' MW';
-const stateOf = (r) => r.cable ? 'Undersea cable' : r.kind ? '' : r.tech ? {running: 'Existing microgrid', building: 'Microgrid being built', awarded: 'Microgrid awarded, not built'}[r.status] : r.island ? 'Existing, off-grid' : r.status === 'committed' ? 'Committed project' : r.status === 'indicative' ? 'Indicative project' : 'Existing';
+const stateOf = (r) => r.cable ? 'Undersea cable' : r.kind ? '' : r.tech ? {running: 'Existing microgrid', building: 'Microgrid being built', awarded: 'Microgrid awarded, not built'}[r.status] : r.island ? 'Existing, off-grid' : r.status === 'committed' ? 'Firm plan (DOE: committed)' : r.status === 'indicative' ? 'Early plan (DOE: indicative)' : 'Existing';
 
 // ---- moving the page to something
 function show(r, scroll = true) {
@@ -100,7 +100,7 @@ let index = null, from = null;
 function build() {
   if (index && from === rows('stations')) return index;
   const recs = [...rows('stations'), ...rows('offgrid_plants'), ...rows('sites'), ...rows('microgrids'), ...rows('infra').filter((r) => r.lat)].map((r) => ({type: 'plant', name: r.name, rec: r, mw: r.kw != null ? r.kw / 1000 : r.mw || 0, n: ' ' + norm(r.name), key: ' ' + norm([r.name, r.company, r.groups || '', r.place, r.island || ''].join(' ')),
-    sub: [sizeOf(r) + (r.fuel ? ' ' + (r.tech || r.fuel).toLowerCase() : ''), r.place, r.status === 'committed' || r.status === 'indicative' ? r.status : ''].filter(Boolean).join(' · ')}));
+    sub: [sizeOf(r) + (r.fuel ? ' ' + (r.tech || r.fuel).toLowerCase() : ''), r.place, r.status === 'committed' ? 'firm plan' : r.status === 'indicative' ? 'early plan' : ''].filter(Boolean).join(' · ')}));
   const near = recs.map((x) => [' ' + norm(x.rec.place) + ' ', x.rec]);
   const places = PROVINCES.map((p) => { const k = ' ' + norm(p) + ' ', list = near.filter(([w]) => w.includes(k) && !(p === 'Quezon' && w.includes(' quezon city '))).map(([, r]) => r); return {type: 'place', name: p, recs: list, n: ' ' + norm(p), key: ' ' + norm(p), sub: list.length + (list.length === 1 ? ' site' : ' plants and projects')}; }).filter((p) => p.recs.length);
   const firms = rows('owners').filter((o) => o.isle === 'all').map((o) => ({type: 'company', name: o.group, n: ' ' + norm(o.group), key: ' ' + norm(o.group), sub: 'Company group · ' + f0(o.running) + ' MW existing'}));
@@ -138,8 +138,8 @@ document.querySelector('.wl-find').addEventListener('submit', (e) => { e.prevent
 
 // ---- the section bar, shown once the grid buttons scroll away
 const bar = $('bar'), chips = $('bar-chips'), isle = $('bar-isle');
-const SECTIONS = [['now', 'Demand'], ['map', 'Map'], ['mix', 'Power mix'], ['frequency', 'Frequency'], ['panel', 'Today and links'], ['energy', 'Energy types'], ['cables', 'Cables'], ['imports', 'Imports'], ['offgrid', 'Off-grid'], ['planned', 'Planned'], ['owners', 'Companies'], ['infra', 'Fuel and grid'], ['doe-week', 'DOE outlook'], ['gridfacts-card', 'Capacity'], ['daily', 'Daily'], ['november', 'November'], ['generation', '2025 months'], ['outlook', '2027'], ['official', 'Sources']];
-const jump = SECTIONS.filter(([id]) => $(id)).map(([id, text]) => { const b = make('button', '', text); b.type = 'button'; b.addEventListener('click', () => $(id).scrollIntoView({behavior: calmly() ? 'auto' : 'smooth', block: 'start'})); return {id, b}; });
+const SECTIONS = [['now', 'Demand'], ['map', 'Map'], ['mix', 'Power mix'], ['panel', 'Today'], ['frequency', 'Frequency'], ['g-plants', 'Plants and cables'], ['g-supply', 'Supply and alerts'], ['g-plans', 'New plants'], ['g-islands', 'Islands'], ['g-owners', 'Owners'], ['g-2025', '2025'], ['official', 'Sources']];
+const jump = SECTIONS.filter(([id]) => $(id)).map(([id, text]) => { const b = make('button', '', text); b.type = 'button'; b.addEventListener('click', () => { const g = $(id); if (g.matches('details')) friendly.open(g); friendly.reveal(g); }); return {id, b}; });
 chips.append(...jump.map((j) => j.b));
 isle.addEventListener('change', () => { state.isle = isle.value; go(); letGo(); });
 LIVE.push('bar-isle'); dash.draw('bar-isle', (el) => { el.value = state.isle; });

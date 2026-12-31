@@ -1,6 +1,6 @@
 /* "Ask about this page": answers from this page's own data. It isn't AI, and it sends nothing anywhere.
    Questions stay in the browser. Needs app.js.
-   Needs explore.js and signals.js too. To add an answer, add a rule to RULES: [pattern, function returning {say, go}]. The first rule that matches wins.
+   Needs explore.js, signals.js and friendly.js too. To add an answer, add a rule to RULES: [pattern, function returning {say, go}]. The first rule that matches wins.
    A reply can also carry recs (records to open on the map), act ([button text, function]) and next (questions to offer). */
 (() => {
 const PAGE = 'https://copperdust-cell.github.io/ph-grid-dashboard/', REPO = 'https://github.com/CopperDust-cell/ph-grid-dashboard';
@@ -98,7 +98,7 @@ function sayCompany(group, g, fuel, status) {
   const o = rows('owners').find((r) => r.group === group && r.isle === (g || 'all')); if (!o) return null;
   const act = ['Show its sites on the map', () => { state.isle = g || 'all'; explore.company(group); }];
   const top = plants().filter((r) => !r.micro && !r.infra && r.status.startsWith('existing') && r.groups.split('; ').includes(group) && inGrid(g)(r)).sort((a, b) => b.mw - a.mw).slice(0, 5);
-  return {say: [group + ', ' + where(g) + ': ' + f0(o.running) + ' MW existing, ' + f0(o.committed) + ' MW committed and ' + f0(o.indicative) + ' MW indicative, counting only the sites on this page’s map.', ...(top.length ? ['Largest existing plants: ' + top.map((r) => r.name + ' (' + mws(r.mw) + ')').join(', ') + '.'] : []), 'Company groups were matched by hand, and shared plants count for each partner.'], act, next: ['Which company has the most planned projects?', group === 'San Miguel' ? 'Is San Miguel bigger than Aboitiz?' : 'Compare San Miguel with ' + group], go: 'owners'};
+  return {say: [group + ', ' + where(g) + ': ' + f0(o.running) + ' MW existing, ' + f0(o.committed) + ' MW in firm plans and ' + f0(o.indicative) + ' MW in early plans, counting only the sites on this page’s map.', ...(top.length ? ['Largest existing plants: ' + top.map((r) => r.name + ' (' + mws(r.mw) + ')').join(', ') + '.'] : []), 'Company groups were matched by hand, and shared plants count for each partner.'], act, next: ['Which company has the most planned projects?', group === 'San Miguel' ? 'Is San Miguel bigger than Aboitiz?' : 'Compare San Miguel with ' + group], go: 'owners'};
 }
 
 function sayCompanies(q, g) {
@@ -117,17 +117,17 @@ function sayCapacity(q, g, fuel) {
 }
 function sayFuels(fuels, g, planned) {
   const k = g || 'all', c = rows('isle_cap').filter((r) => r.isle === k), t = rows('planned_types'), at = (f, st) => sum(t.filter((r) => r.status === st && r.fuel === f), (r) => r[k]);
-  if (planned) return {say: ['Planned projects in ' + where(g) + ', from DOE’s lists:'], items: fuels.map((f) => f + ': ' + f0(at(f, 'committed')) + ' MW committed, ' + f0(at(f, 'indicative')) + ' MW indicative'), more: 'Committed projects are the firmer ones. Some indicative ones may never be built.', go: 'planned'};
+  if (planned) return {say: ['Planned projects in ' + where(g) + ', from DOE’s lists:'], items: fuels.map((f) => f + ': ' + f0(at(f, 'committed')) + ' MW in firm plans, ' + f0(at(f, 'indicative')) + ' MW in early plans'), more: 'Firm plans are what DOE calls committed projects. Early plans are its indicative ones, and some may never be built.', go: 'planned'};
   return {say: ['Installed capacity in ' + where(g) + ' on the main grids, at 30 September 2026:'], items: fuels.map((f) => { const r = c.find((x) => x.fuel === f); return f + ': ' + f0(r ? r.mw : 0) + ' MW' + (r && r.share_pct != null ? ' (' + f1(r.share_pct) + '%)' : ''); }), more: 'This is how much the plants could make at most, not what they are making now.', go: 'energy'};
 }
 function sayFirms(firms, g) {
   const o = firms.map((n) => rows('owners').find((r) => r.group === n && r.isle === (g || 'all'))).filter(Boolean); if (o.length < 2) return null;
-  return {say: ['In ' + where(g) + ', counting only the sites on this page’s map:'], items: o.map((r) => r.group + ': ' + f0(r.running) + ' MW existing, ' + f0(r.committed) + ' MW committed, ' + f0(r.indicative) + ' MW indicative'), more: 'Groups were matched by hand, and shared plants count for each partner.', go: 'owners'};
+  return {say: ['In ' + where(g) + ', counting only the sites on this page’s map:'], items: o.map((r) => r.group + ': ' + f0(r.running) + ' MW existing, ' + f0(r.committed) + ' MW in firm plans, ' + f0(r.indicative) + ' MW in early plans'), more: 'Groups were matched by hand, and shared plants count for each partner.', go: 'owners'};
 }
 function sayPlanned(q, g, fuel) {
   const t = rows('planned_types'), k = g || 'all', at = (st) => sum(t.filter((r) => r.status === st && (fuel ? r.fuel === fuel : r.fuel !== 'Storage')), (r) => r[k]);
   const top = plants().filter((r) => (r.status === 'committed') && inGrid(g)(r) && (!fuel || r.fuel === fuel)).sort((a, b) => b.mw - a.mw).slice(0, 4);
-  return {say: ['Planned ' + (fuel ? fuel.toLowerCase() + ' ' : '') + 'projects in ' + where(g) + ', from DOE’s lists: ' + f0(at('committed')) + ' MW committed and ' + f0(at('indicative')) + ' MW indicative' + (fuel ? '' : ', without storage') + '.', ...(top.length ? ['Largest committed ones mapped: ' + top.map((r) => r.name + ' (' + mws(r.mw) + ')').join(', ') + '.'] : []), 'Committed projects are the firmer ones. Some indicative ones may never be built. The lists have different dates, so don’t add them together.'], act: ['Show them on the map', () => explore.planned(fuel, g)], next: ['Which company has the most planned projects?', '2027 outlook'], go: 'planned'};
+  return {say: ['Planned ' + (fuel ? fuel.toLowerCase() + ' ' : '') + 'projects in ' + where(g) + ', from DOE’s lists: ' + f0(at('committed')) + ' MW in firm plans and ' + f0(at('indicative')) + ' MW in early plans' + (fuel ? '' : ', without storage') + '.', ...(top.length ? ['Largest firm plans mapped: ' + top.map((r) => r.name + ' (' + mws(r.mw) + ')').join(', ') + '.'] : []), 'Firm plans are what DOE calls committed projects. Early plans are its indicative ones, and some may never be built. The lists have different dates, so don’t add them together.'], act: ['Show them on the map', () => explore.planned(fuel, g)], next: ['Which company has the most planned projects?', '2027 outlook'], go: 'planned'};
 }
 function sayLargest(g, fuel) {
   const top = plants().filter((r) => r.status === 'existing' && inGrid(g)(r) && (!fuel || r.fuel === fuel)).sort((a, b) => b.mw - a.mw).slice(0, 5);
@@ -159,7 +159,7 @@ function sayPrice(g) {
   const r = rows('iemop').find((x) => x.grid === (g ? GRIDS[g] : 'System'));
   return r ? {say: ['Average spot price in ' + where(g) + ' in November 2026: ₱' + f2(r.price_php_kwh) + ' per kWh, ' + (r.price_chg_pct < 0 ? 'down ' : 'up ') + f1(Math.abs(r.price_chg_pct)) + '% from October. Source: IEMOP, as reported by Context.ph.', 'That is the wholesale price between power companies. Your bill also has transmission, distribution, taxes and other charges, which this page doesn’t show.'], go: 'november'} : null;
 }
-const GLOSSARY = [[/\bdependable\b|can be relied on/, 'Dependable capacity is how much a plant can be counted on to supply. It is lower than installed capacity, which is the most it was built for.'], [/\bcommitted\b/, 'Committed projects are the firmer ones on DOE’s list of planned plants.'], [/\bindicative\b/, 'Indicative projects are on DOE’s list but still being developed. Some may never be built.'],
+const GLOSSARY = [[/\bdependable\b|can be relied on/, 'Dependable capacity is how much a plant can be counted on to supply. It is lower than installed capacity, which is the most it was built for.'], [/\bcommitted\b/, 'Committed projects are the firmer ones on DOE’s list of planned plants. This page calls them firm plans.'], [/\bindicative\b/, 'Indicative projects are on DOE’s list but still being developed. Some may never be built.'],
   [/\bspot market\b|\bwesm\b/, 'The spot market (WESM) is where power companies buy and sell electricity. The spot price is what a kilowatt-hour sells for there.'], [/\bmicro ?grids?\b/, 'A microgrid is a small local system that makes and shares its own power, often for one island or village.'], [/\bhvdc\b|\bdc\b/, 'HVDC is high-voltage direct current. It is used for the long undersea links between Luzon, Visayas and Mindanao.'],
   [/\b(yellow|red) alert\b/, 'A yellow alert means spare supply is thin. A red alert means supply isn’t enough, so rotating brownouts are possible.'], [/\bdoe\b/, 'DOE is the Department of Energy. Its plant lists and weekly outlooks are the main sources for this page.'], [/\biemop\b/, 'IEMOP is the Independent Electricity Market Operator of the Philippines. It runs the wholesale spot market.'], [/\binstalled\b/, 'Installed capacity is the most a plant was built to make.'], [/\b(mw|gw|megawatts?|gigawatts?)\b/, 'A megawatt (MW) is 1,000 kilowatts. A gigawatt (GW) is 1,000 MW.']];
 const contact = {say: ['Aldrich Fenix designed this page, with help from Claude Code. It’s a personal project, not an official DOE, NGCP or IEMOP page.', 'To report a mistake or suggest something, open an issue on GitHub.'], link: [REPO + '/issues', 'Open GitHub issues']};
@@ -196,6 +196,8 @@ const RULES = [
   [/^(doe|iemop|ngcp|wesm|transco|gw|mw|kw|twh|microgrids?)$/, (q) => { const e = GLOSSARY.find(([p]) => p.test(q)); return e ? {say: [e[1]]} : null; }],
   [/\b(who|sino)\b.*\b(operates?|runs?|manages?|owns?|controls?|nagpapatakbo|may ari)\b.*\bgrids?\b/, (q, g) => sayGrid(g)],
   [/\b(nuclear|bataan nuclear|smr)\b/, () => ({say: ['No nuclear plant is on the lists this page uses, whether existing, committed or indicative.'], go: 'planned'})],
+  [/\bfirm plans?\b/, () => ({say: ['Firm plans are what DOE calls committed projects: the firmer ones on its lists of new plants.'], go: 'planned'})],
+  [/\bearly plans?\b/, () => ({say: ['Early plans are what DOE calls indicative projects. They are still being developed, and some may never be built.'], go: 'planned'})],
   [/\b(what is|whats|what does|what are|meaning|mean|define|ano ang|ano yung|ibig sabihin)\b/, (q, g, fuel) => { if (/\b(demand|price in|largest|biggest|total|capacity (in|of))\b/.test(q) || (fuel && !/\bmean/.test(q))) return null; const e = GLOSSARY.find(([p]) => p.test(q)); return e ? {say: [e[1]]} : null; }]
 ];
 const LATER = [
@@ -276,7 +278,7 @@ function ask(text) {
   const acts = make('div', 'ch-acts'), note = make('p', 'ch-note'); note.setAttribute('role', 'status');
   if (recs.length === 1 && canShow(recs[0])) acts.append(btn('Show it on the map', away(() => explore.show(recs[0].rec)), 'main'));
   else if (r && r.act) acts.append(btn(r.act[0], away(r.act[1]), 'main'));
-  if (r && r.go && $(r.go) && !(recs.length === 1 && canShow(recs[0]))) acts.append(btn('See it on the page', away(() => $(r.go).scrollIntoView({behavior: calm() ? 'auto' : 'smooth', block: 'start'}))));
+  if (r && r.go && $(r.go) && !(recs.length === 1 && canShow(recs[0]))) acts.append(btn('See it on the page', away(() => friendly.reveal($(r.go)))));
   if (r && r.link) { const a = make('a', '', r.link[1]); a.href = r.link[0]; a.target = '_blank'; a.rel = 'noopener'; acts.append(a); }
   if (r) acts.append(btn('Copy', () => copy([question, '', ...r.say, ...(r.items || []).map((i) => '- ' + i), '', PAGE].join('\n'), note)));
   b.append(acts, note);
