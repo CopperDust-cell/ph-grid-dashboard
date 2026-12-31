@@ -488,6 +488,15 @@ i.wire{display:inline-block;width:20px;height:0;border-top:var(--w) solid var(--
 @media (max-width:359px){.wl-h1{font-size:23px;gap:5px}.parol{width:26px;height:30px}.swatches li{grid-template-columns:60px minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.habi i{transition:none}}
 
+.tantiya{border:2px dashed var(--flow);border-radius:8px;padding:12px 14px;margin-bottom:16px}
+.tantiya h2{margin:0;font-family:var(--font-sign);font-weight:400;font-size:24px;line-height:1.2;color:var(--flow)}
+.tantiya p{margin:6px 0 0;font-size:var(--ui-font-size-body);line-height:1.45;max-width:60em}
+.tantiya a,#co2-credits a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.co2-unit{margin:10px 0 0}
+#co2-credits{scroll-margin-top:66px}
+#co2-credits h3{margin:14px 0 4px;font-size:var(--ui-font-size-body);font-weight:var(--ui-font-weight-medium);color:var(--color-fg)}
+#co2-credits ul{margin:4px 0 8px;padding-left:18px;max-width:60em}
+#co2-credits li{margin:4px 0}
 .co2-pick{display:block;margin-top:14px}
 #co2-history .wl-three{margin-top:8px}
 .pg-leg .plain::before{content:none}
