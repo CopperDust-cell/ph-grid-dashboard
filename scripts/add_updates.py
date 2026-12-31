@@ -1,4 +1,4 @@
-"""Add new DOE weekly outlooks and NGCP daily outlooks to the data files.
+"""Add new DOE weekly outlooks, NGCP daily outlooks and plant availability reports to the data files.
 
     python scripts/add_updates.py updates.json
 
@@ -10,12 +10,22 @@ updates.json looks like this. Leave a list empty when there is nothing new.
                     "luz_dem_low": 11700, "luz_dem_high": 11900, ... the same for vis_ and min_ ...,
                     "alerts": "None projected", "source": "DOE", "url": "https://..."}],
      "readings": [{"date": "2027-01-06", "grid": "Luzon", "available_mw": 15900, "peak_mw": 11800,
-                   "source": "NGCP via PNA", "url": "https://..."}]}
+                   "source": "NGCP via PNA", "url": "https://..."}],
+     "units": [{"plant": "Therma Visayas", "unit": "Unit 2", "state": "forced", "reported": "2027-01-06",
+                "mw": 169, "running_mw": null, "due": null, "said_by": "NGCP", "short": "TVI",
+                "source": "Philippine News Agency", "url": "https://..."}],
+     "totals": [{"date": "2027-01-06", "forced": 24, "derated": 19, "mw": 609.5,
+                 "source": "GMA News", "url": "https://..."}]}
 
-Rows already in the files are skipped, never changed. A row that fails a check is
+units: plant is a name from data/stations.json. state is reduced (derated), planned (planned outage),
+forced (forced outage) or back (back in service). mw, running_mw, due and short can be null.
+A newer report replaces the unit's old one. The script writes the description itself.
+totals: NGCP's Visayas counts on one alert day. forced and derated can be null.
+
+Other rows already in the files are skipped, never changed. A row that fails a check is
 left out and named. The script then prints CHANGED and the files to publish.
 """
-import datetime as dt, json, pathlib, re, sys
+import datetime as dt, json, pathlib, re, sys, unicodedata
 
 DATA = pathlib.Path(__file__).parent.parent / 'data'
 GRIDS = {'Luzon': 'luz', 'Visayas': 'vis', 'Mindanao': 'min'}
@@ -87,6 +97,99 @@ def reading(row):
             'source': words(row, 'source', 60), 'url': link(row)}
 
 
+STATES = {'reduced': 'on reduced output', 'planned': 'on planned maintenance', 'forced': 'on an unplanned outage', 'back': 'back in service'}
+
+
+def plain(text):
+    text = unicodedata.normalize('NFD', text).encode('ascii', 'ignore').decode().lower()
+    return re.sub(r'[^a-z0-9]+', ' ', text).strip()
+
+
+def said(day):
+    d = dt.date.fromisoformat(day)
+    return f'{d.day} {d:%B %Y}'
+
+
+def recent(row, key):
+    d = dt.date.fromisoformat(str(row.get(key)))
+    need(TODAY - dt.timedelta(days=60) <= d <= TODAY, f'{key} is too old or in the future')
+    return str(d)
+
+
+def one_unit(row, rows, stations):
+    """Check one report and put it in rows. Returns what was done."""
+    station = stations.get(row.get('plant'))
+    need(station, f'{row.get("plant")} is not a plant name in stations.json')
+    state, reported = row.get('state'), recent(row, 'reported')
+    need(state in STATES, 'state must be reduced, planned, forced or back')
+    need(row.get('said_by') in ('NGCP', 'DOE'), 'said_by must be NGCP or DOE')
+    unit = str(row.get('unit') or '').strip()
+    unit = 'Unit ' + unit.split()[-1] if re.fullmatch(r'(?i)(unit )?\d+[a-z]?', unit) else unit
+    need(re.fullmatch(r'[\w .,/()-]{0,40}', unit), 'unit is odd')
+    size, now = row.get('mw'), row.get('running_mw')
+    size = None if size is None else number(row, 'mw', (1, station['mw'] * 1.1))
+    due = row.get('due')
+    if due is not None:
+        due = str(dt.date.fromisoformat(str(due)))
+        need(reported <= due <= str(TODAY + dt.timedelta(days=400)), 'due is before the report or too far ahead')
+        need(state != 'back', 'a unit back in service has no due date')
+    same = [r for r in rows if r['plant'] == station['name']]
+    old = next((r for r in same if r['unit'] == unit or r['unit'] == ''), None)
+    need(old or unit or not same, 'this plant is listed unit by unit, so name the unit')
+    need(old or state != 'back', 'it was never listed as out')
+    if old and reported <= old['reported']:
+        return 'already saved'
+    size = size or (old or {}).get('mw')
+    if now is not None:
+        need(state == 'reduced', 'running_mw is only for reduced output')
+        now = number(row, 'running_mw', (1, (size or station['mw']) * .999))
+    short = row.get('short')
+    need(short is None or re.fullmatch(r'[A-Za-z]{3,8}', str(short)), 'short must be 3 to 8 letters')
+    place = station['place'].split(';')[0]
+    text = f'A {size:g} MW {"unit" if (old or {"unit": unit})["unit"] else "plant"} in {place}.' if size else f'In {place}.'
+    if now is not None:
+        text += f' It was running at {now:g} MW.'
+    since = old['since'] if old and old['state'] == state else reported
+    if old and old['state'] == state:
+        text += f' It was first reported this way on {said(since)}.'
+    elif old:
+        text += f' Before that, it was reported {STATES[old["state"]]} on {said(old["reported"])}.'
+    if old:
+        name, unit, ident, words_ = old['name'], old['unit'], old['id'], old['words'].split('|')
+    else:
+        brief = station['name'].split(',')[0]
+        name = brief + (' ' + unit if unit else '')
+        ident, words_ = plain(name).replace(' ', '-'), [plain(brief)]
+    if short and short.lower() not in words_:
+        words_.append(short.lower())
+    out = {'id': ident, 'name': name, 'unit': unit, 'plant': station['name'], 'grid': station['grid'], 'state': state, 'mw': size, 'detail': text, 'since': since, 'reported': reported,
+           'due': due, 'said_by': row['said_by'], 'source': words(row, 'source', 60), 'url': link(row), 'words': '|'.join(words_)}
+    if old:
+        rows[rows.index(old)] = out
+        return 'updated'
+    rows.append(out)
+    return 'added'
+
+
+def add_units(rows, new, stations):
+    for r in sorted(new, key=lambda r: str(r.get('reported'))):
+        label = f'unit {r.get("plant")} {r.get("unit") or ""}'.strip()
+        try:
+            print(f'{one_unit(r, rows, stations)}: {label}, {r["state"]}, {r["reported"]}')
+        except (ValueError, TypeError, KeyError) as e:
+            print(f'LEFT OUT: {label}: {e}')
+    return rows
+
+
+def total(row):
+    out = {'date': recent(row, 'date')}
+    for key in ('forced', 'derated'):
+        v = row.get(key)
+        need(v is None or (type(v) is int and 0 <= v <= 80), f'{key} is not a count from 0 to 80')
+        out[key] = v
+    return {**out, 'mw': number(row, 'mw', (50, 2500)), 'source': words(row, 'source', 60), 'url': link(row)}
+
+
 def add(rows, new, key, check, label):
     have = {key(r) for r in rows}
     for r in new:
@@ -109,8 +212,12 @@ if __name__ == '__main__':
     last = max(weeks, key=lambda w: w['week_start'])
     weeks = add(weeks, new.get('doe_weeks', []), lambda r: r['week_start'], lambda r: week(r, last), 'DOE week')
     readings = add(readings, new.get('readings', []), lambda r: (r['date'], r['grid']), reading, 'NGCP outlook')
+    units = add_units(load('availability.json'), new.get('units', []), {s['name']: s for s in load('stations.json')})
+    totals = add(load('outage_totals.json'), new.get('totals', []), lambda r: r['date'], total, 'Visayas total')
     at = dt.datetime.fromisoformat(new['checked_at'].replace('Z', '+00:00')).astimezone(dt.timezone.utc)
     changed = save('doe_weeks.json', sorted(weeks, key=lambda r: r['week_start'])) \
         + save('readings.json', sorted(readings, key=lambda r: (r['date'], list(GRIDS).index(r['grid'])))) \
+        + save('availability.json', units) \
+        + save('outage_totals.json', sorted(totals, key=lambda r: r['date'])) \
         + save('lastcheck.json', [{'checked_at': at.strftime('%Y-%m-%dT%H:%M:%SZ')}])
     print('CHANGED', *changed)

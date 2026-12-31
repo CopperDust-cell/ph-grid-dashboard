@@ -115,7 +115,7 @@ check('gas power in 2025, GWh, against isle_gen.json', past[2025]['gas_gwh'], su
 
 units, names = load('availability.json'), {r['name'] for r in load('stations.json')}
 for r in units:
-    if r['plant'] not in names or r['state'] not in ('reduced', 'planned', 'forced', 'back') or not r['url'].startswith('https://') or (r['due'] and r['due'] < r['reported']):
+    if r['plant'] not in names or r['state'] not in ('reduced', 'planned', 'forced', 'back') or not r['url'].startswith('https://') or (r['due'] and r['due'] < r['reported']) or r['since'] > r['reported']:
         problems.append('availability.json: check ' + r['id'])
 if len({r['id'] for r in units}) != len(units):
     problems.append('availability.json needs one row for each unit')

@@ -10,14 +10,14 @@
     "id": "availability",
     "file": "availability.json",
     "title": "Units named in outage notices",
-    "description": "The last public report found for each generating unit that NGCP or DOE named as out, on maintenance, on reduced output or back in service, October to December 2026. Not live status and not a full list.",
+    "description": "The last public report found for each generating unit that NGCP or DOE named as out, on maintenance, on reduced output or back in service, since October 2026. Not live status and not a full list.",
     "link": "https://www.pna.gov.ph/article/tight-supply-triggers-yellow-alert-over-visayas-grid"
   },
   {
     "id": "outage_totals",
     "file": "outage_totals.json",
     "title": "Unavailable capacity in Visayas on alert days",
-    "description": "NGCP’s count of plants on forced outage, plants on reduced output and the total MW unavailable, on 14 alert days from June to December 2026 with a total in a news report.",
+    "description": "NGCP’s count of plants on forced outage, plants on reduced output and the total MW unavailable, on alert days since June 2026 with a total in a news report.",
     "link": "https://www.manilatimes.net/2026/06/02/news/yellow-alert-up-for-visayas-power-grid-due-to-inadequate-supply/2356350"
   },
   {

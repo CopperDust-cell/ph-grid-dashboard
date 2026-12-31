@@ -51,7 +51,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `scripts/project_sites.py` | Project, plant and company lists, edited by hand |
 | `scripts/offgrid_lists.py` | Off-grid islands, their plants and microgrids, edited by hand |
 | `scripts/build_sites.py` | Turns those lists into `data/sites/`, `stations.json`, `infra.json` and the off-grid files |
-| `scripts/add_updates.py` | Checks and adds new DOE and NGCP outlooks |
+| `scripts/add_updates.py` | Checks and adds new DOE and NGCP outlooks and plant availability reports |
 | `scripts/build_day_pattern.py` | Turns NGCP's hourly demand file into `data/day_pattern.json`, `data/day_fit.json` and `data/demand_year.json` |
 | `scripts/build_transmission.py` | Turns an OpenStreetMap extract into `data/routes/` and `data/substations.json` |
 | `scripts/check_data.py` | Checks totals against DOE's printed figures |
@@ -60,8 +60,9 @@ After changing a script or the styles, change the `?v=` tag on its line in `inde
 
 ## Update the data
 
-A scheduled Claude task looks for new DOE weekly outlooks and NGCP daily outlooks each morning around 8:19 AM Manila time and commits what it finds. Most mornings only the "last checked" time changes.
+A scheduled Claude task looks for new DOE weekly outlooks, NGCP daily outlooks and plant availability reports each morning around 8:19 AM Manila time and commits what it finds. Most mornings only the "last checked" time changes.
 
+- **New plant availability report by hand:** add it under `units` (one unit) or `totals` (a Visayas alert day) in the same file as below, and run the same script.
 - **New DOE or NGCP outlook by hand:** put the figures in a file in the form shown at the top of `scripts/add_updates.py`, then run `python scripts/add_updates.py updates.json`. It checks each row, skips ones already saved, and adds the rest to `data/doe_weeks.json` and `data/readings.json`. The page uses the newest `week_start`. Readings typed into the page itself are saved in that browser only.
 - **Projects or plants:** edit `scripts/project_sites.py` or `scripts/offgrid_lists.py`, then run:
 
