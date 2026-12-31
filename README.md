@@ -32,8 +32,9 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `index.html` | The page |
 | `css/styles.css` | All styles |
 | `js/app.js` | Derived tables, charts and controls |
-| `js/map.js` | The map |
-| `js/chat.js` | “Ask about this page”: looks answers up in the page’s data and makes the “Ask Claude” link |
+| `js/map.js` | The map, with zooming and tapping |
+| `js/explore.js` | Search, the details card, the target-year slider and the section bar |
+| `js/chat.js` | “Ask about this page”: looks answers up in the page’s data, without AI |
 | `js/dash.js` | Loads the data files and redraws the page |
 | `js/geo.js` | Island outlines |
 | `data/datasets.json` | Every data file, with its title, description and source link |
@@ -45,6 +46,8 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `scripts/add_updates.py` | Checks and adds new DOE and NGCP outlooks |
 | `scripts/build_day_pattern.py` | Turns NGCP's hourly demand file into `data/day_pattern.json` and `data/day_fit.json` |
 | `scripts/check_data.py` | Checks totals against DOE's printed figures |
+
+After changing a script or the styles, change the `?v=` tag on its line in `index.html`, so browsers fetch the new file.
 
 ## Update the data
 
