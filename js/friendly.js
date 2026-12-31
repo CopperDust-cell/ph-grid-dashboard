@@ -15,16 +15,16 @@ live('level', (el) => { const k = el.dataset.level, s = k === 'all' ? null : spa
 dash.draw('plain-week', (el) => { const w = rows('week'); el.textContent = w.length ? span(w) : '—'; });
 live('plain', (el) => {
   const box = $('say');
-  const all = GRIDS.map(spare), when = state.slot === clockSlot() ? 'right now' : 'at ' + hhmm(state.slot); box.className = 'say'; box.hidden = all.some((s) => !s); if (box.hidden) return;
+  const all = GRIDS.map(spare), when = state.slot === clockSlot() ? '' : ' at ' + hhmm(state.slot), from = 'Based on DOE’s outlook, '; box.className = 'say'; box.hidden = all.some((s) => !s); if (box.hidden) return;
   const phrase = {plenty: 'plenty to spare', little: 'little to spare', tight: 'very little to spare'}, name = (s) => NAMES[s.k];
   if (state.isle !== 'all') {
     const s = spare(state.isle); box.classList.add(s.level);
-    el.textContent = s.level === 'short' ? name(s) + ' may be short of power ' + when + ', by this estimate.' : name(s) + ' should have enough power ' + when + ', with ' + phrase[s.level] + '.'; return;
+    el.textContent = from + name(s) + (s.level === 'short' ? ' may be short of power' + when + '.' : ' should have enough power' + when + ', with ' + phrase[s.level] + '.'); return;
   }
   const worst = LEVELS.map((l) => l[1]).filter((l) => all.some((s) => s.level === l)).at(-1), low_ = all.filter((s) => s.level === 'short'); box.classList.add(worst);
-  if (low_.length) { el.textContent = and(low_.map(name)) + ' may be short of power ' + when + ', by this estimate.'; return; }
+  if (low_.length) { el.textContent = from + and(low_.map(name)) + ' may be short of power' + when + '.'; return; }
   const by = ['tight', 'little', 'plenty'].map((l) => [l, all.filter((s) => s.level === l)]).filter(([, a]) => a.length);
-  el.textContent = 'There should be enough power ' + when + '. ' + (by.length === 1 ? 'Every grid has ' + phrase[by[0][0]] + '.' : by.map(([l, a], i) => and(a.map(name)) + (a.length > 1 ? ' have ' : ' has ') + (i && l === 'plenty' ? 'plenty' : phrase[l])).join('; ') + '.');
+  el.textContent = from + 'there should be enough power' + when + '. ' + (by.length === 1 ? 'Every grid should have ' + phrase[by[0][0]] + '.' : by.map(([l, a], i) => and(a.map(name)) + ' should have ' + (i && l === 'plenty' ? 'plenty' : phrase[l])).join('; ') + '.');
 });
 
 // ---- words
@@ -37,7 +37,7 @@ const WORDS = {
   renewable: ['Renewable power', 'Power from sun, wind, water, underground heat and plant waste. These don’t run out the way coal, oil and gas do.'],
   spot: ['Spot price', 'What power companies pay each other for electricity on the wholesale market. Your bill also has delivery, taxes and other charges.'],
   hz: ['Grid frequency (Hz)', 'How fast the current in the wires switches back and forth: 60 times a second. A steady 60 Hz means supply and demand match.'],
-  estimate: ['Estimated, not metered', 'No agency shares a live reading that this page can use. The demand shown is worked out from past hourly records and DOE’s weekly outlook.'],
+  estimate: ['Not real time. This is an estimate.', 'No agency shares a live reading that this page can use. The demand shown is worked out from past hourly records and DOE’s weekly outlook.'],
   committed: ['Firm plans', 'DOE calls these “committed” projects. They are the firmer ones on its lists of new plants.'],
   indicative: ['Early plans', 'DOE calls these “indicative” projects. They are still being developed, and some may never be built.'],
   offgrid: ['Off-grid', 'Islands and remote towns that aren’t connected to the main Luzon, Visayas or Mindanao grids. They run their own small plants.'],

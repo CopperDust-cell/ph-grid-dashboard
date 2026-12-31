@@ -1,6 +1,6 @@
 # Philippine Grid Dashboard
 
-**Live page:** https://copperdust-cell.github.io/ph-grid-dashboard/
+**Website:** https://copperdust-cell.github.io/ph-grid-dashboard/
 
 A dark, map-first dashboard of the Luzon, Visayas and Mindanao power grids: estimated demand hour by hour, supply outlook, power plants by energy type, off-grid islands and microgrids, planned projects and their sites, transmission lines, undersea cables, and the companies behind them.
 

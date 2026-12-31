@@ -21,8 +21,8 @@ const clock = (slot) => { const h = Math.floor(slot / 12), m = slot % 12 * 5, n 
 const RESERVE = {plenty: ['malaki', 'Malaki'], little: ['manipis', 'Manipis'], tight: ['napakanipis', 'Napakanipis']}, reserve = (l) => RESERVE[l][1] + (l === 'tight' ? ' ng' : ' ang') + ' reserba'; // napaka- takes “ng”
 live('sagot', (el) => {
   const all = friendly.levels(), now = state.slot === clockSlot(), one = state.isle !== 'all' && all && all.find((s) => s.k === state.isle); if (!all) { el.textContent = ''; return; }
-  const short = (one ? [one] : all).filter((s) => s.level === 'short').map((s) => NAMES[s.k]), lead = now ? '' : clock(state.slot) + ': ', cap = (s) => now ? s : s[0].toLowerCase() + s.slice(1);
-  el.textContent = lead + (short.length ? cap('Baka kapusin ng kuryente ang ') + at(short) : cap('Mukhang sapat ang kuryente') + (one ? ' sa ' + NAMES[one.k] : '')) + (now ? ' ngayon.' : '.');
+  const short = (one ? [one] : all).filter((s) => s.level === 'short').map((s) => NAMES[s.k]), lead = (now ? 'Batay' : clock(state.slot) + ': batay') + ' sa outlook ng DOE, ';
+  el.textContent = lead + (short.length ? 'baka kapusin ng kuryente ang ' + at(short) : 'mukhang sapat ang kuryente' + (one ? ' sa ' + NAMES[one.k] : '')) + '.';
 });
 live('sagot-2', (el) => {
   const all = friendly.levels(), one = state.isle !== 'all' && all && all.find((s) => s.k === state.isle); el.textContent = ''; if (!all) return;
