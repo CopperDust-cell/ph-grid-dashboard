@@ -357,7 +357,7 @@ document.querySelectorAll('#reading-form').forEach((form) => {
 
 // ---- replay state: which 5 minutes of which day the wall is showing
 const SLOTS = 288, LIVE = [];
-const state = {isle: 'all', plan: 'committed', layer: 'running', co: null, more: false, micro: 'running', moreMicro: false, moreOff: false, fuel: null, view: 'now', day: null, slot: 0, mode: 'clock', timer: null};
+const state = {isle: 'all', plan: 'committed', layer: 'running', co: null, more: false, micro: 'running', moreMicro: false, moreOff: false, fuel: null, year: null, pick: null, view: 'now', day: null, slot: 0, mode: 'clock', timer: null};
 let cacheOf = null, cache = new Map();
 function days() {
   const g = dash.data('rtd');
@@ -535,7 +535,7 @@ each('[data-micro]', (b) => b.addEventListener('click', () => { state.micro = b.
 each('#more-micro', (b) => b.addEventListener('click', () => { state.moreMicro = !state.moreMicro; refilter(); }));
 each('#more-off', (b) => b.addEventListener('click', () => { state.moreOff = !state.moreOff; refilter(); }));
 each('#map-off', (b) => b.addEventListener('click', () => { state.layer = 'offgrid'; refilter(); toMap(); }));
-each('[data-layer]', (b) => b.addEventListener('click', () => { state.layer = b.getAttribute('data-layer'); refilter(); }));
+each('[data-layer]', (b) => b.addEventListener('click', () => { state.layer = b.getAttribute('data-layer'); state.year = null; refilter(); }));
 each('#only-clear', (b) => b.addEventListener('click', () => { state.co = null; state.fuel = null; refilter(); }));
 each('#more-sites', (b) => b.addEventListener('click', () => { state.more = !state.more; refilter(); }));
 each('#map-sites', (b) => b.addEventListener('click', () => { state.layer = state.plan; refilter(); toMap(); }));
@@ -619,20 +619,21 @@ dash.draw('only-name', (el) => { el.textContent = [state.co, state.fuel && state
 LIVE.push('site-count', 'site-rows', 'own-rows', 'infra-rows');
 const siteRows = () => { const g = dash.data('sites'); return g.status === 'ok' ? g.data.filter((r) => r.status === state.plan && (state.isle === 'all' || r.grid === state.isle) && shown(r)).sort((a, b) => b.mw - a.mw) : []; };
 dash.draw('site-count', (el) => { const r = siteRows(); el.textContent = f0(r.length) + ' ' + state.plan + ' sites, ' + f1(d3.sum(r, (d) => d.mw) / 1000) + ' GW'; });
+const goBtn = (text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'wl-go'; b.textContent = text; b.addEventListener('click', fn); return b; };
 const mark = (f) => d3.create('svg').attr('width', 18).attr('height', 18).attr('viewBox', '-10 -10 20 20').attr('role', 'img').attr('aria-label', f).call((v) => v.append('path').attr('d', typeShape(f, 120)).style('fill', typeColor(f))).node();
 dash.draw('site-rows', (tb) => {
   tb.replaceChildren(...siteRows().slice(0, state.more ? 400 : 8).map((r) => {
     const tr = document.createElement('tr'); tr.dataset.key = r.id;
     const box = document.createElement('div'), d = document.createElement('span'), s = document.createElement('small'), p = document.createElement('small');
-    s.textContent = r.company; p.textContent = r.place + ' · ' + r.year; d.append(r.name, s, p); box.append(mark(r.fuel), d); cell(tr, '').append(box);
+    s.textContent = r.company; p.textContent = r.place + ' · ' + r.year; d.append(goBtn(r.name, () => explore.show(r)), s, p); box.append(mark(r.fuel), d); cell(tr, '').append(box);
     cell(tr, f0(r.mw));
     return tr;
   }));
 });
 LIVE.push('off-rows', 'micro-rows', 'micro-count');
 const mwText = (v) => v < 20 ? d3.format('.1~f')(v) : f0(v), kwText = (v) => v == null ? 'not stated' : v < 100 ? d3.format('.1~f')(v) : f0(v);
-const lines3 = (tr, fuel, name, small) => {
-  const box = document.createElement('div'), d = document.createElement('span'); d.append(name);
+const lines3 = (tr, fuel, name, small, open) => {
+  const box = document.createElement('div'), d = document.createElement('span'); d.append(goBtn(name, open));
   small.filter(Boolean).forEach((t) => { const s = document.createElement('small'); s.textContent = t; d.append(s); });
   box.append(mark(fuel), d); cell(tr, '').append(box);
 };
@@ -640,7 +641,7 @@ dash.draw('off-rows', (tb) => {
   const g = dash.data('offgrid_list'), rows = g.status === 'ok' ? g.data.filter((r) => state.isle === 'all' || r.grid === state.isle) : [];
   tb.replaceChildren(...rows.slice(0, state.moreOff ? 400 : 6).map((r) => {
     const tr = document.createElement('tr'); tr.dataset.key = r.island;
-    lines3(tr, r.fuel, r.island, [r.plants.map((p) => p.name + ' (' + mwText(p.mw) + ')').join(', '), r.companies, r.note]); cell(tr, mwText(r.mw));
+    lines3(tr, r.fuel, r.island, [r.plants.map((p) => p.name + ' (' + mwText(p.mw) + ')').join(', '), r.companies, r.note], () => explore.island(r)); cell(tr, mwText(r.mw));
     return tr;
   }));
 });
@@ -649,7 +650,7 @@ dash.draw('micro-count', (el) => { const r = microRows(), h = d3.sum(r, (d) => d
 dash.draw('micro-rows', (tb) => {
   tb.replaceChildren(...microRows().slice(0, state.moreMicro ? 400 : 6).map((r) => {
     const tr = document.createElement('tr'); tr.dataset.key = r.id;
-    lines3(tr, r.fuel, r.name, [r.place + ' · ' + r.company, [r.tech, r.battery_kwh ? 'battery ' + f0(r.battery_kwh) + ' kWh' : '', r.homes ? f0(r.homes) + ' homes' : '', {building: 'being built', awarded: 'awarded'}[r.status]].filter(Boolean).join(' · ')]);
+    lines3(tr, r.fuel, r.name, [r.place + ' · ' + r.company, [r.tech, r.battery_kwh ? 'battery ' + f0(r.battery_kwh) + ' kWh' : '', r.homes ? f0(r.homes) + ' homes' : '', {building: 'being built', awarded: 'awarded'}[r.status]].filter(Boolean).join(' · ')], () => explore.show(r));
     cell(tr, kwText(r.kw));
     return tr;
   }));
@@ -677,7 +678,7 @@ dash.draw('cable-rows', (tb) => {
   const g = dash.data('cables');
   tb.replaceChildren(...(g.status === 'ok' ? g.data : []).filter((r) => state.isle === 'all' || r.grids.split(' ').includes(state.isle)).map((r) => {
     const tr = document.createElement('tr'); tr.dataset.key = r.cable;
-    const td = cell(tr, r.cable), s = document.createElement('small'); s.textContent = r.landing + (r.sea_km ? ', ' + r.sea_km + ' km under the sea' : ''); td.append(s);
+    const td = cell(tr, ''), s = document.createElement('small'); td.append(goBtn(r.cable, () => explore.show(r))); s.textContent = r.landing + (r.sea_km ? ', ' + r.sea_km + ' km under the sea' : ''); td.append(s);
     cell(tr, f0(r.mw)); cell(tr, r.kv);
     return tr;
   }));
