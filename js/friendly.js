@@ -80,7 +80,7 @@ const label = () => { const all = groups.every((g) => g.open); $('grp-all').text
 groups.forEach((g) => g.addEventListener('toggle', () => { if (g.open && !g.dataset.done) paint(g); delete g.dataset.done; label(); }));
 const open = (g) => { if (g && !g.open) { g.dataset.done = '1'; g.open = true; paint(g); } };
 $('grp-all').addEventListener('click', () => { const all = groups.every((g) => g.open); groups.forEach((g) => { if (all) g.open = false; else open(g); }); label(); }); addEventListener('beforeprint', () => groups.forEach(open));
-function reveal(el) { open(el.closest('details.grp')); el.scrollIntoView({behavior: calmly() ? 'auto' : 'smooth', block: 'start'}); }
+function reveal(el) { open(el.closest('details.grp')); if (el.matches('details:not(.grp)')) el.open = true; el.scrollIntoView({behavior: calmly() ? 'auto' : 'smooth', block: 'start'}); }
 const fromLink = () => { const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el && el.closest('.pg')) reveal(el); };
 addEventListener('hashchange', fromLink); let first = true; dash.onData(() => { if (first && rows('stations').length) { first = false; setTimeout(fromLink, 60); } });
 
