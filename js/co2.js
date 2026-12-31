@@ -1,17 +1,16 @@
-/* CO₂ from coal and gas plants, 1980 to 2026: the yearly chart, the year slider and the table.
+/* CO₂ from coal and gas plants, 1990 to 2026: the yearly chart, the year slider and the table.
    Needs app.js. chat.js reads co2.year(y) and co2.text(v). DATA_SOURCES.md explains the sums. Everything here is an estimate. */
 const co2 = (() => {
 const $ = (id) => document.getElementById(id), rows = (id) => { const g = dash.data(id); return g.status === 'ok' && g.data ? g.data : []; };
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-dash.calc('co2_years', {inputs: ['co2_history', 'co2_factors'], title: 'Estimated CO2 from coal and gas plants by year, million tonnes', description: 'Power made, times the CO2 factor in DENR’s manual, divided by plant efficiency. Before 1990: coal burned, times the same factor, with 20% either way.',
+dash.calc('co2_years', {inputs: ['co2_history', 'co2_factors'], title: 'Estimated CO2 from coal and gas plants by year, million tonnes', description: 'Power made, times the CO2 factor in DENR’s manual, divided by plant efficiency.',
   fn: (history, factors) => {
     const per = (f, k, e) => factors.find((x) => x.fuel === f)[k] * .0036 / (factors.find((x) => x.fuel === f)[e] / 100); // million tonnes for each TWh is the same number as tonnes for each MWh
     const F = Object.fromEntries(['coal', 'gas'].map((f) => [f, [per(f, 'factor_t_tj', 'efficiency_pct'), per(f, 'factor_low', 'efficiency_best'), per(f, 'factor_high', 'efficiency_worst')]]));
-    const burn = factors.find((x) => x.fuel === 'coal').factor_t_tj / 1000;
     return history.map((r) => {
-      const [c, cl, ch] = r.coal_pj != null ? [1, .8, 1.2].map((k) => r.coal_pj * burn * k) : F.coal.map((k) => r.coal_gwh * k / 1000), [g, gl, gh] = F.gas.map((k) => r.gas_gwh * k / 1000);
-      return {year: r.year, basis: r.basis, coal: c, gas: g, both: c + g, low: cl + gl, high: ch + gh, coal_gwh: r.coal_gwh, burned: r.coal_burned_kt};
+      const [c, cl, ch] = F.coal.map((k) => r.coal_gwh * k / 1000), [g, gl, gh] = F.gas.map((k) => r.gas_gwh * k / 1000);
+      return {year: r.year, basis: r.basis, coal: c, gas: g, both: c + g, low: cl + gl, high: ch + gh};
     });
   }});
 const all = () => rows('co2_years'), year = (y) => all().find((r) => r.year === y);
@@ -20,11 +19,11 @@ const label = (y) => y === 2026 ? '2026, 12 months to September' : String(y);
 let at = 2025;
 
 const NOTES = {
-  1980: 'A few small plants in Cebu burned about 104,000 tonnes of coal.', 1984: 'The first unit of the Calaca coal plant in Batangas opened.', 1994: 'Gas power started small, with a field in Echague, Isabela.',
+  1994: 'Gas power started small, with a field in Echague, Isabela.',
   1996: 'The Pagbilao coal plant in Quezon opened.', 1999: 'The Sual coal plant in Pangasinan opened.', 2002: 'The Malampaya gas field went commercial, and gas power jumped.', 2020: 'The government announced a ban on new coal plants.',
   2026: 'This covers October 2025 to September 2026, the newest figures found, so it overlaps 2025.'
 };
-const BASIS = {burned: 'Worked out from the coal that power plants burned.', share: 'Worked out from coal’s and gas’s share of the power made.', doe: 'Worked out from DOE’s power generation figures.', latest: ''};
+const BASIS = {share: 'Worked out from coal’s and gas’s share of the power made.', doe: 'Worked out from DOE’s power generation figures.', latest: ''};
 const note = (r) => { const top = d3.greatest(all(), (x) => x.both); return [NOTES[r.year] || (r === top ? 'The highest year in this record.' : ''), NOTES[r.year] && r !== top ? '' : BASIS[r.basis]].filter(Boolean).join(' '); };
 
 // ---- the chart
@@ -36,13 +35,13 @@ dash.draw('co2-chart', {
     if (made.k !== W || made.data !== data) {
       el.replaceChildren();
       const x = d3.scaleBand(data.map((r) => r.year), [m.l, W - m.r]).paddingInner(W < 460 ? .24 : .2), y = d3.scaleLinear([0, d3.max(data, (r) => r.both) * 1.06], [H - m.b, m.t]);
-      const svg = svgIn(el, W, H, 'Estimated CO₂ from coal and gas plants each year from 1980 to 2026, in million tonnes. It rises from ' + text(data[0].both) + ' in 1980 to ' + text(year(2025).both) + ' in 2025.');
+      const svg = svgIn(el, W, H, 'Estimated CO₂ from coal and gas plants each year from 1990 to 2026, in million tonnes. It rises from ' + text(data[0].both) + ' in 1990 to ' + text(year(2025).both) + ' in 2025.');
       const ticks = svg.append('g').selectAll('g').data([0, 20, 40, 60, 80]).join('g').attr('transform', (v) => `translate(0,${y(v)})`);
       ticks.append('line').attr('x1', m.l).attr('x2', W - m.r).style('stroke', (v) => v ? 'var(--ui-chart-grid)' : 'var(--ui-chart-reference)'); ticks.append('text').attr('x', m.l - 6).attr('dy', 4).attr('text-anchor', 'end').text((v) => v);
       const bar = svg.append('g').selectAll('g').data(data).join('g').style('opacity', (r) => r.basis === 'latest' ? .62 : 1);
       bar.append('rect').attr('x', (r) => x(r.year)).attr('width', x.bandwidth()).attr('y', (r) => y(r.coal)).attr('height', (r) => y(0) - y(r.coal)).style('fill', 'var(--fossil)');
       bar.append('rect').attr('x', (r) => x(r.year)).attr('width', x.bandwidth()).attr('y', (r) => y(r.both)).attr('height', (r) => Math.max(0, y(r.coal) - y(r.both) - 1.5)).style('fill', 'var(--gas)');
-      [1980, 1990, 2000, 2010, 2020].filter((v) => v !== 1990 || W > 300).forEach((v) => svg.append('text').attr('x', x(v) + x.bandwidth() / 2).attr('y', H - 5).attr('text-anchor', v === 1980 ? 'start' : 'middle').text(v));
+      [1990, 2000, 2010, 2020].forEach((v) => svg.append('text').attr('x', x(v) + x.bandwidth() / 2).attr('y', H - 5).attr('text-anchor', v === 1990 ? 'start' : 'middle').text(v));
       const line = svg.append('line').attr('y1', m.t - 8).style('stroke', 'var(--color-fg)').style('stroke-width', 1.2), dot = svg.append('circle').attr('r', 4.5).style('fill', 'var(--color-fg)').style('stroke', 'var(--color-panel)').style('stroke-width', 2);
       const near = (e) => { const p = d3.pointer(e, svg.node())[0]; pick(d3.least(data, (r) => Math.abs(x(r.year) + x.bandwidth() / 2 - p)).year); };
       svg.append('rect').attr('width', W).attr('height', H).attr('fill', 'transparent').style('cursor', 'pointer').on('pointerdown', near).on('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse') near(e); });
@@ -80,10 +79,9 @@ $('co2-refs').innerHTML = `
   <li>DOE, ${a('https://doe.gov.ph/national-grid-emission-factor', 'National Grid Emission Factor')}. Used on the Carbon tab.</li>
   </ul>
   <h3>Free to read, but not openly licensed</h3>
-  <p>No open source with these figures was found. Only a few numbers are used, with credit.</p>
+  <p>No year’s main estimate comes from these. Only a few numbers are used, with credit.</p>
   <ul>
-  <li>World Bank reports 7269-PH (${a('https://documents1.worldbank.org/curated/en/952681468108286388/pdf/multi-page.pdf', '1988')}) and 10996-PH (${a('https://documents1.worldbank.org/curated/en/372731468143989663/pdf/multi-page.pdf', '1992')}). Coal burned by power plants, 1980 to 1989.</li>
-  <li>IPCC, ${a('https://www.ipcc-nggip.iges.or.jp/public/2006gl/vol2.html', '2006 Guidelines, Volume 2')}. The likely range, and the heat in a tonne of coal for 1980 to 1987.</li>
+  <li>IPCC, ${a('https://www.ipcc-nggip.iges.or.jp/public/2006gl/vol2.html', '2006 Guidelines, Volume 2')}. Used only for the likely range.</li>
   <li>PIDS, ${a('https://pidswebs.pids.gov.ph/CDN/PUBLICATIONS/pidsdps0226.pdf', 'Discussion Paper 2002-26')}. Used only to check 1992, 1998 and 2000.</li>
   <li>${a('https://www.bworldonline.com/economy/2026/12/23/803223/doe-sets-intermediate-goal-of-30-re-by-2028/', 'BusinessWorld')}, for DOE’s 2026 renewable share on the Carbon tab.</li>
   </ul>`;
