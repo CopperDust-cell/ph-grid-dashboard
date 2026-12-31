@@ -435,7 +435,7 @@ dash.draw('n-old', (el) => {
   const w = dash.data('week'), end = w.status === 'ok' && w.data.length ? Date.parse(w.data[0].week_end) : NaN, [d, m, y] = manila({day: '2-digit', month: '2-digit', year: 'numeric'}).split('/').map(Number);
   const past = Math.round((Date.UTC(y, m - 1, d) - end) / 864e5);
   el.hidden = !(isNow() && past > 0);
-  el.textContent = past > 0 ? 'That week ended ' + (past === 1 ? 'yesterday' : past + ' days ago') + ', and no newer outlook has been found, so this could be further off.' : '';
+  el.textContent = past > 0 ? 'DOE’s newest weekly outlook ended ' + (past === 1 ? 'yesterday' : past + ' days ago') + ', so this could be further off.' : '';
 });
 put('w-title', 'week', span);
 put('w-alerts', 'week', (w) => w[0].alerts.toLowerCase());
@@ -545,7 +545,7 @@ LIVE.push('clock');
 dash.draw('clock', {
   mount(el) {
     const tick = () => {
-      el.textContent = isNow() ? 'Estimate for ' + hhmm(state.slot) : '';
+      el.textContent = isNow() ? hhmm(state.slot) : '';
       if (state.mode === 'clock' && clockSlot() !== state.slot) { state.slot = clockSlot(); go(); }
     };
     tick();
@@ -735,6 +735,8 @@ LIVE.push('mixbar');
 dash.draw('mixbar', (el) => {
   const g = dash.data('isle_mix'), r = g.status === 'ok' ? g.data.find((x) => x.isle === state.isle) : null;
   el.replaceChildren(...(r ? ['coal_oil_pct', 'gas_pct', 'renewables_pct'] : []).filter((k) => r[k] > 0).map((k) => {
-    const d = document.createElement('div'); d.style.width = r[k] + '%'; d.style.background = FUEL[['coal_oil_pct', 'gas_pct', 'renewables_pct'].indexOf(k)]; return d;
+    const d = document.createElement('div'); d.style.width = r[k] + '%'; d.style.background = FUEL[['coal_oil_pct', 'gas_pct', 'renewables_pct'].indexOf(k)];
+    const n = document.createElement('span'), b = document.createElement('b'); n.textContent = {coal_oil_pct: 'Coal and oil', gas_pct: 'Gas', renewables_pct: 'Renewables'}[k]; b.textContent = f0(r[k]) + '%'; d.append(n, b); return d;
   }));
+  el.setAttribute('aria-label', r ? 'Share of 2025 generation: coal and oil ' + r.coal_oil_pct + '%, natural gas ' + r.gas_pct + '%, renewables ' + r.renewables_pct + '%' : '');
 });
