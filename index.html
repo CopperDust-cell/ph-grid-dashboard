@@ -7,11 +7,15 @@
 <meta name="description" content="Estimated hourly demand (not real time), power plants, planned projects, transmission lines and undersea cables for Luzon, Visayas and Mindanao, from DOE and NGCP figures.">
 <meta name="theme-color" content="#0a1216">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/styles.css?v=2026-12-31b">
 </head>
 <body>
 <p id="load-error" hidden>The data files didn’t load. Open this page through a web server, not by double-clicking the file. See the README.</p>
 <div class="pg">
+  <nav class="wl-bar" id="bar" aria-label="Sections of this page" hidden>
+    <select id="bar-isle" data-draw="bar-isle" aria-label="Island group"><option value="all">All</option><option value="luz">Luzon</option><option value="vis">Visayas</option><option value="min">Mindanao</option></select>
+    <div class="wl-bar-chips" id="bar-chips"></div>
+  </nav>
   <header class="wl-top" id="top">
     <div class="wl-name">
       <h1 class="wl-h1">Philippine Grid</h1>
@@ -36,7 +40,12 @@
 
   <div class="wl">
     <div class="wl-side">
-    <section class="wl-map" id="map">
+    <section class="wl-map" id="map" aria-label="Map of the grid">
+      <form class="wl-find" role="search">
+        <label class="wl-sr" for="find">Find a plant, company or place</label>
+        <input id="find" type="search" role="combobox" aria-expanded="false" aria-controls="find-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Find a plant, company or place">
+        <ul id="find-list" role="listbox" aria-label="Matches" hidden></ul>
+      </form>
       <div class="wl-ctl wl-layers" role="group" aria-label="Which power plants to map">
         <button type="button" data-layer="running" aria-pressed="true">Existing</button>
         <button type="button" data-layer="committed" aria-pressed="false">Committed</button>
@@ -44,13 +53,22 @@
         <button type="button" data-layer="offgrid" aria-pressed="false">Off-grid</button>
       </div>
       <div class="wl-only" id="only" hidden><span>Showing only <b data-draw="only-name">—</b></span><button type="button" id="only-clear">Show all</button></div>
-      <div data-draw="map" data-source="estimate rtd stations sites infra lines cables" style="min-height:290px;position:relative"></div>
+      <div class="wl-stage">
+        <div data-draw="map" data-source="estimate rtd stations sites infra lines cables" style="min-height:290px;position:relative"></div>
+        <div class="wl-zoom" role="group" aria-label="Zoom the map"><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-out" aria-label="Zoom out" disabled>−</button><button type="button" id="zoom-all" disabled>Reset</button></div>
+      </div>
+      <div class="wl-year" id="years" data-draw="years" hidden>
+        <div class="wl-year-top"><label for="year">Target year: <b id="year-name">all years</b></label><div class="wl-ctl"><button type="button" id="year-play">Play the years</button></div></div>
+        <input class="wl-range" id="year" type="range" min="2026" max="2036" step="1" value="2036">
+        <p class="wl-cap" id="year-say"></p>
+      </div>
+      <div class="wl-pick" id="pick" data-draw="pick" role="region" aria-label="Details of the picked site" aria-live="polite" hidden></div>
       <div class="wl-lines"><span><i style="--w:3px;--c:#dfe8ea"></i>500 kV</span><span><i style="--w:2px;--c:#93a9b1"></i>230 kV</span><span><i style="--w:1px;--c:#7c929a"></i>138 and 115 kV</span><span><i style="--w:2px;--c:var(--flow)"></i>350 kV DC</span><span><i style="--w:4px;--c:var(--flow);--s:dashed"></i>Undersea cable</span></div>
-      <p class="wl-cap" data-layer-note="running">Existing plants of about 10 MW or more, plus the main off-grid ones, sized by capacity. The map doesn’t show which are generating right now. White hexagons are gas, LNG and oil sites. Tap any mark to see who runs it.</p>
-      <p class="wl-cap" data-layer-note="committed" hidden>Committed projects of 40 MW or more, placed by town. Tap a mark to see the company and target year.</p>
+      <p class="wl-cap" data-layer-note="running">Existing plants of about 10 MW or more, plus the main off-grid ones, sized by capacity. The map doesn’t show which are generating right now. White hexagons are gas, LNG and oil sites. Tap any mark or cable for details.</p>
+      <p class="wl-cap" data-layer-note="committed" hidden>Committed projects of 40 MW or more, placed by town. Tap a mark for the company and target year.</p>
       <p class="wl-cap" data-layer-note="indicative" hidden>Hollow marks are indicative projects: 100 MW or more in Luzon, 40 MW or more elsewhere. Offshore wind sites are only roughly placed.</p>
       <p class="wl-cap" data-layer-note="offgrid" hidden>Islands in purple run on their own small grids. Large marks are their main plants. Small marks are microgrids; hollow ones are being built or awarded. Some very small islands aren’t drawn.</p>
-      <p class="wl-cap">Shapes and colors match “Power stations by energy type”. Lines run straight between substations, so routes are approximate.<span data-layer-note="running"> Grey islands run on their own small grids: tap “Off-grid”.</span></p>
+      <p class="wl-cap">Pinch, double-tap or press + to zoom, and plant names appear. Shapes and colors match “Power stations by energy type”. Lines between substations are drawn straight, so routes are approximate.<span data-layer-note="running"> Grey islands run on their own small grids: tap “Off-grid”.</span></p>
     </section>
       <section class="pg-card" id="cables">
         <h2 class="pg-h2">Undersea power cables</h2>
@@ -82,6 +100,17 @@
           <div data-view="replay" hidden><div class="wl-lab">Demand left unserved</div><div class="wl-num"><span data-draw="r-cut" data-source="rtd" data-field="cut">—</span> <small>MW</small></div></div>
           <div><div class="wl-lab">Spot price, Nov 2026</div><div class="wl-num">₱<span data-draw="r-price" data-source="iemop" data-field="price_php_kwh">—</span> <small>/kWh</small></div></div>
         </div>
+        <div class="wl-daybox" id="day">
+          <h3 class="wl-h3"><span data-view="now">Estimated demand</span><span data-view="replay" hidden>Demand</span> through the day, <span data-draw="isle-5">—</span></h3>
+          <p class="pg-sub" data-view="now">Drag along the chart to change the time. The numbers above and on the map follow.</p>
+          <div class="pg-chart" data-draw="daychart" data-source="estimate rtd" style="min-height:170px"></div>
+          <input class="wl-range" id="slot" type="range" min="0" max="287" step="1" aria-label="Time of day">
+          <div class="wl-ctl">
+            <button type="button" id="play" aria-pressed="false"><span class="on">Play the day</span><span class="off" hidden>Pause</span></button>
+            <button type="button" id="sync" aria-pressed="true">Match the clock</button>
+            <select class="dash-select" data-view="replay" hidden data-draw="dayselect" data-source="rtd" aria-label="Day to replay"></select>
+          </div>
+        </div>
         <p class="wl-say" data-view="now">Based on DOE’s outlook for <b data-draw="n-week" data-source="week">—</b> and NGCP’s hourly demand on <b data-draw="n-type">—</b>, <span data-draw="n-years" data-source="fit_year">—</span>.</p>
         <p class="wl-old" id="old-outlook" data-draw="n-old" data-source="week" hidden></p>
         <p class="wl-say" data-say="in" hidden>Visayas was scheduled to bring in <b data-draw="r-visin" data-source="rtd">—</b> MW from its neighbours, <b data-draw="r-vispct" data-source="rtd">—</b> of its demand.</p>
@@ -101,18 +130,6 @@
         <p class="pg-sub">Installed capacity in MW on the main grids, from DOE’s list at 30 September 2026. Off-grid islands are counted separately. Tap a type to show only its stations on the map.</p>
         <div class="wl-en" data-draw="energy" data-source="isle_cap" style="min-height:376px"></div>
         <p class="wl-cap" style="margin-left:0">Shares leave out storage, which holds power rather than making it.</p>
-      </section>
-
-      <section class="pg-card" id="day">
-        <h2 class="pg-h2"><span data-view="now">Estimated demand</span><span data-view="replay" hidden>Demand</span> through the day, <span data-draw="isle-5">—</span></h2>
-        <p class="pg-sub" data-view="now">Today’s estimate, hour by hour. Drag the slider to see another time.</p>
-        <div class="pg-chart" data-draw="daychart" data-source="estimate rtd" style="min-height:170px"></div>
-        <input class="wl-range" id="slot" type="range" min="0" max="287" step="1" aria-label="Time of day">
-        <div class="wl-ctl">
-          <button type="button" id="play" aria-pressed="false"><span class="on">Play the day</span><span class="off" hidden>Pause</span></button>
-          <button type="button" id="sync" aria-pressed="true">Match the clock</button>
-          <select class="dash-select" data-view="replay" hidden data-draw="dayselect" data-source="rtd" aria-label="Day to replay"></select>
-        </div>
       </section>
 
         <section class="pg-card" id="grids" data-isle="all">
@@ -185,7 +202,7 @@
     <p class="wl-cap" style="margin-left:0" data-plan-note="committed">DOE’s totals as reported in June 2026. Its July list for Luzon was used to split solar, wind, hydro and biomass between Luzon and Visayas, so those could be off by a few hundred MW. Some of these projects may be running by now.</p>
     <p class="wl-cap" style="margin-left:0" data-plan-note="indicative" hidden>DOE’s lists at 30 November 2025 for Luzon and Visayas, and September 2026 for Mindanao.</p>
     <h3 class="wl-h3">Project sites, largest first</h3>
-    <p class="pg-sub"><b data-draw="site-count" data-source="sites">—</b></p>
+    <p class="pg-sub"><b data-draw="site-count" data-source="sites">—</b>. Tap a name to see it on the map.</p>
     <table class="pg-tbl wl-sites" data-source="sites" data-row-key="id">
       <thead><tr><th data-field="name">Project, company, place and target year</th><th data-field="mw">MW</th></tr></thead>
       <tbody data-draw="site-rows"></tbody>
@@ -389,22 +406,23 @@
     <p>NGCP’s hourly demand was read from a copy of its file in a public GitHub project. <span class="needs-market">The 5-minute file came from a public GitHub copy of IEMOP’s downloads. </span>The planned project totals reached this page through RenewableEnergy.ph, Mindanao Times and the indexed text of DOE’s own lists. Plants of 40 MW or more in Luzon follow DOE’s September 2026 list. The rest mostly follow a public copy of DOE’s 2024 list, kept where they fit DOE’s September 2026 totals. Off-grid plants come from the indexed text of DOE’s March 2026 list, ERC and DOE endorsement lists, and DMCI’s website; microgrids come from DOE’s open data. Town positions are from GeoNames. DOE’s 2025 monthly tables were read from their indexed text, and each row was checked against its printed yearly total. Natural gas is Luzon’s, so any gas burned elsewhere counts under coal and oil. Figures by island are DOE’s and NGCP’s; Mindanao’s grid totals and the 2025 split for Visayas and Mindanao are worked out by subtracting the other islands from the national totals. All site positions are approximate. Transmission lines follow OpenStreetMap’s list of NGCP lines (© OpenStreetMap contributors), with some cable connections and eastern Mindanao added by hand. Map outline: Natural Earth.</p>
   </footer>
 
-  <button type="button" class="ch-open" id="chat-open" aria-expanded="false" aria-controls="chat" hidden>Ask about this page</button>
+  <button type="button" class="ch-open" id="chat-open" aria-expanded="false" aria-controls="chat" aria-label="Ask about this page" hidden><span class="full">Ask about this page</span><span class="mini">Ask</span></button>
   <section class="ch" id="chat" role="dialog" aria-labelledby="chat-title" hidden>
     <header class="ch-top"><h2 id="chat-title" tabindex="-1">Ask about this page</h2><button type="button" id="chat-close">Close</button></header>
     <div class="ch-log" id="chat-log" role="log" aria-live="polite">
-      <div class="ch-msg page"><p>Ask in English or Taglish. I look up answers in this page’s own data, so I’m not AI. For an AI answer, tap “Ask Claude” under a reply. It opens Claude with your question and this page’s facts.</p>
+      <div class="ch-msg page"><p>Ask in English or Taglish. I look up answers in this page’s own data, so I’m not AI. Your questions stay in your browser.</p>
         <div class="ch-acts"><button type="button" data-ask>Is this real time?</button><button type="button" data-ask>What is demand in Luzon now?</button><button type="button" data-ask>Who runs the Masbate coal plant?</button><button type="button" data-ask>Planned solar in Mindanao</button><button type="button" data-ask>Where does the data come from?</button></div></div>
     </div>
-    <form class="ch-form" id="chat-form"><label for="chat-q">Your question</label><div><input id="chat-q" type="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Type a question"><button type="submit">Ask</button></div></form>
+    <form class="ch-form" id="chat-form"><label for="chat-q">Your question</label><div class="ch-sug" id="chat-sug" hidden></div><div class="ch-row"><input id="chat-q" type="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Type a question"><button type="submit">Ask</button></div></form>
   </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
-<script src="js/geo.js"></script>
-<script src="js/dash.js"></script>
-<script src="js/app.js"></script>
-<script src="js/map.js"></script>
-<script src="js/chat.js"></script>
+<script src="js/geo.js?v=2026-12-31b"></script>
+<script src="js/dash.js?v=2026-12-31b"></script>
+<script src="js/app.js?v=2026-12-31b"></script>
+<script src="js/map.js?v=2026-12-31b"></script>
+<script src="js/explore.js?v=2026-12-31b"></script>
+<script src="js/chat.js?v=2026-12-31b"></script>
 </body>
 </html>
