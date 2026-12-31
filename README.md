@@ -31,7 +31,8 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 |---|---|
 | `index.html` | The page |
 | `css/styles.css` | All styles |
-| `js/app.js` | Derived tables, charts, map and controls |
+| `js/app.js` | Derived tables, charts and controls |
+| `js/map.js` | The map |
 | `js/dash.js` | Loads the data files and redraws the page |
 | `js/geo.js` | Island outlines |
 | `data/datasets.json` | Every data file, with its title, description and source link |
