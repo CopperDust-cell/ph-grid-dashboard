@@ -104,8 +104,8 @@ dash.calc('lzuse', {inputs: ['luzon_use'], title: 'Luzon electricity use by type
 dash.calc('lzuse_total', {inputs: ['luzon_use'], title: 'Luzon total electricity use, TWh', description: 'DOE yearly total for Luzon.',
   fn: (luzon_use) => Math.round(luzon_use[0].luzon_total_mwh / 1e5) / 10});
 
-dash.calc('cap_gw', {inputs: ['capacity'], title: 'Installed capacity, GW', description: 'DOE nameplate capacity in GW.',
-  fn: (capacity) => capacity.map((r) => ({technology: r.technology, gw: Math.round(r.installed_mw / 100) / 10, kind: r.kind}))});
+dash.calc('cap_gw', {inputs: ['isle_capacity'], title: 'Installed capacity, GW', description: 'DOE nameplate capacity on the main grids at 30 September 2026, without storage.',
+  fn: (cap) => [...new Set(cap.map((r) => r.fuel))].filter((f) => f !== 'Storage').map((f) => ({technology: f, gw: Math.round(d3.sum(cap.filter((r) => r.fuel === f), (r) => r.mw) / 100) / 10, kind: ['Coal', 'Natural gas', 'Oil'].includes(f) ? 'Fossil' : 'Renewable'})).sort((a, b) => b.gw - a.gw)});
 
 dash.calc('week', {inputs: ['doe_weeks'], title: 'Newest DOE weekly outlook', description: 'The latest week saved, one row per grid.',
   fn: (doe_weeks) => {
