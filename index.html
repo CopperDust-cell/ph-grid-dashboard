@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Philippine Grid Dashboard</title>
 <meta name="description" content="Estimated hourly demand (not real time), power plants, planned projects, transmission lines and undersea cables for Luzon, Visayas and Mindanao, from DOE and NGCP figures.">
-<meta name="theme-color" content="#090d18">
+<meta name="theme-color" content="#082c35">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/styles.css?v=2026-12-31f">
+<link rel="stylesheet" href="css/styles.css?v=2026-12-31g">
 </head>
 <body>
 <p id="load-error" hidden>The data files didn’t load. Open this page through a web server, not by double-clicking the file. See the README.</p>
@@ -18,20 +18,22 @@
     <div class="wl-bar-chips" id="bar-chips"></div>
   </nav>
   <header class="wl-top" id="top">
-    <h1 class="wl-h1">Philippine Grid</h1>
+    <h1 class="wl-h1"><svg class="parol" id="parol" viewBox="0 0 40 46" width="34" height="39" aria-hidden="true" hidden><circle cx="20" cy="18" r="16.5" fill="none" stroke="#f3eedd" stroke-width="1.6"/><path d="M20 1.5 24.9 12.6 36.6 13.3 27.7 21 30.6 32.6 20 26.3 9.4 32.6 12.3 21 3.4 13.3 15.1 12.6Z" fill="#ffcf4a"/><path d="M20 1.5V26.3L15.1 12.6ZM36.6 13.3 20 18 27.7 21ZM9.4 32.6 20 18 12.3 21ZM3.4 13.3 20 18 15.1 12.6ZM30.6 32.6 20 18 20 26.3Z" fill="#e0483f"/><path d="M9.4 33 6.5 45M10.6 33 10.5 45M30.6 33 33.5 45M29.4 33 29.5 45" stroke="#ff9d3c" stroke-width="1.8" stroke-linecap="round"/></svg>Philippine Grid</h1>
     <div class="tools"><button type="button" id="help-btn" aria-expanded="false" aria-controls="help">Help</button><button type="button" id="big" aria-pressed="false">Larger text</button></div>
+    <p class="bati" data-draw="bati" lang="fil"></p>
     <div class="wl-date"><span class="hd-lab" data-view="now">Estimate for</span> <b class="wl-clock" data-draw="clock"></b> <span class="hd-day"><span data-draw="clock-date">—</span>, Manila<span data-draw="sun"></span></span></div>
     <div class="wl-name">
       <button type="button" class="wl-chip term" data-term="estimate" data-view="now">Estimated, not metered</button>
       <span class="wl-chip" data-view="replay" hidden>Dispatch schedule, <span data-draw="chip-day" data-source="rtd">—</span></span>
       <p class="wl-by">Designed by Aldrich Fenix and assisted by Claude Code</p>
     </div>
+    <div class="habi" data-draw="habi" aria-hidden="true"><i class="h-luz"></i><i class="h-vis"></i><i class="h-min"></i></div>
   </header>
 
   <div class="hello" id="hello" hidden><p>New here?</p><button type="button" id="hello-show">Show me</button><button type="button" id="hello-no">Skip</button></div>
 
   <section class="help" id="help" aria-labelledby="help-title" hidden>
-    <h2 id="help-title" tabindex="-1">Three things to try</h2>
+    <h2 id="help-title" tabindex="-1">Three things to try<span class="fil" lang="fil">Tatlong puwedeng subukan</span></h2>
     <ol>
       <li><b>Pick your island group</b> to see its own numbers.</li>
       <li><b>Drag the day chart</b>, or press Play, to see how demand changes from morning to night.</li>
@@ -48,13 +50,15 @@
   </div>
 
   <div class="wl-isles" role="group" aria-label="Island group, with its spare power">
-    <button type="button" data-isle-pick="all" aria-pressed="true">All</button>
-    <button type="button" data-isle-pick="luz" aria-pressed="false">Luzon</button>
-    <button type="button" data-isle-pick="vis" aria-pressed="false">Visayas</button>
-    <button type="button" data-isle-pick="min" aria-pressed="false">Mindanao</button>
+    <button type="button" class="h-all" data-isle-pick="all" aria-pressed="true"><span class="tatlo" aria-hidden="true"><i class="h-luz"></i><i class="h-vis"></i><i class="h-min"></i></span>All</button>
+    <button type="button" class="h-luz" data-isle-pick="luz" aria-pressed="false">Luzon</button>
+    <button type="button" class="h-vis" data-isle-pick="vis" aria-pressed="false">Visayas</button>
+    <button type="button" class="h-min" data-isle-pick="min" aria-pressed="false">Mindanao</button>
   </div>
 
   <div class="say" id="say">
+    <p class="sagot" data-draw="sagot" lang="fil"></p>
+    <p class="sagot-2" data-draw="sagot-2" lang="fil"></p>
     <p data-draw="plain" data-source="week estimate" aria-live="polite"></p>
     <p class="say-from">Our estimate, from DOE’s outlook for <span data-draw="plain-week" data-source="week"></span>. Only NGCP declares alerts: <a href="https://www.ngcp.ph/operations" target="_blank" rel="noopener">see its outlook for today</a>.</p>
   </div>
@@ -66,20 +70,21 @@
     <div class="wl-side">
     <section class="wl-map" id="map" aria-label="Map of the grid">
       <form class="wl-find" role="search">
-        <label class="wl-sr" for="find">Find a plant, company or place</label>
-        <input id="find" type="search" role="combobox" aria-expanded="false" aria-controls="find-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Find a plant, company or place">
+        <label class="wl-sr" for="find">Find a plant, substation or place</label>
+        <input id="find" type="search" role="combobox" aria-expanded="false" aria-controls="find-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Find a plant, substation or place">
         <ul id="find-list" role="listbox" aria-label="Matches" hidden></ul>
       </form>
-      <div class="wl-ctl wl-layers" role="group" aria-label="Which power plants to map">
+      <div class="wl-ctl wl-layers" role="group" aria-label="What to show on the map">
         <button type="button" data-layer="running" aria-pressed="true">Existing<small>built</small></button>
         <button type="button" data-layer="committed" aria-pressed="false">Firm plans<small>committed</small></button>
         <button type="button" data-layer="indicative" aria-pressed="false">Early plans<small>indicative</small></button>
         <button type="button" data-layer="offgrid" aria-pressed="false">Off-grid<small>small islands</small></button>
+        <button type="button" data-layer="wires" aria-pressed="false">Power lines<small>and substations</small></button>
       </div>
       <div class="wl-only" id="only" hidden><span>Showing only <b data-draw="only-name">—</b></span><button type="button" id="only-clear">Show all</button></div>
       <div class="wl-stage">
         <canvas class="wx-cloud" id="wx-cloud" width="1" height="1" aria-hidden="true"></canvas>
-        <div data-draw="map" data-source="estimate rtd stations sites infra lines cables" style="min-height:290px;position:relative"></div>
+        <div data-draw="map" data-source="estimate rtd stations sites infra lines routes subs cables" style="min-height:290px;position:relative"></div>
         <canvas class="wx-wind" id="wx-wind" width="1" height="1" aria-hidden="true"></canvas>
         <div class="wl-zoom" role="group" aria-label="Zoom the map"><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-out" aria-label="Zoom out" disabled>−</button><button type="button" id="zoom-all" disabled>Reset</button></div>
       </div>
@@ -89,16 +94,17 @@
         <p class="wl-cap" id="year-say"></p>
       </div>
       <div class="wl-pick" id="pick" data-draw="pick" role="region" aria-label="Details of the picked site" aria-live="polite" hidden></div>
-      <p class="wl-tip">Tap a mark for details. Pinch or press + to zoom in.</p>
+      <p class="wl-tip">Tap a mark for details. Pinch or press + to zoom in.<span data-layer-note="wires" hidden> Solid lines are mapped routes. Dashed lines are drawn straight.</span></p>
       <div class="wl-key2" data-draw="mapkey" role="group" aria-label="Show only one energy type"></div>
       <p class="wl-wind" id="wind-note" hidden><span id="wind-say"></span><button type="button" id="wind" aria-pressed="true">Stop the wind</button></p>
       <details class="wl-how"><summary>About this map</summary>
-      <div class="wl-lines"><span><i style="--w:3px;--c:#dfe8ea"></i>500 kV</span><span><i style="--w:2px;--c:#93a9b1"></i>230 kV</span><span><i style="--w:1px;--c:#7c929a"></i>138 and 115 kV</span><span><i style="--w:2px;--c:var(--flow)"></i>350 kV DC</span><span><i style="--w:4px;--c:var(--flow);--s:dashed"></i>Undersea cable</span></div>
+      <div class="wl-lines"><span><i style="--w:3px;--c:#f3eedd"></i>500 kV</span><span><i style="--w:2px;--c:#a9c4be"></i>230 kV</span><span><i style="--w:1px;--c:#8fb0ab"></i>138 and 115 kV</span><span><i style="--w:2px;--c:var(--cable)"></i>350 kV DC</span><span><i style="--w:4px;--c:var(--cable);--s:dashed"></i>Undersea cable</span></div>
       <p class="wl-cap" data-layer-note="running">Existing plants of about 10 MW or more, plus the main off-grid ones, sized by capacity. The map doesn’t show which are generating right now. White hexagons are gas, LNG and oil sites. Tap any mark or cable for details.</p>
       <p class="wl-cap" data-layer-note="committed" hidden>Committed projects of 40 MW or more, placed by town. Tap a mark for the company and target year.</p>
       <p class="wl-cap" data-layer-note="indicative" hidden>Hollow marks are indicative projects: 100 MW or more in Luzon, 40 MW or more elsewhere. Offshore wind sites are only roughly placed.</p>
       <p class="wl-cap" data-layer-note="offgrid" hidden>Islands in purple run on their own small grids. Large marks are their main plants. Small marks are microgrids; hollow ones are being built or awarded. Some very small islands aren’t drawn.</p>
-      <p class="wl-cap">Lines between substations are drawn straight, so routes are approximate.<span data-layer-note="running"> Grey islands run on their own small grids: tap “Off-grid”.</span></p>
+      <p class="wl-cap" data-layer-note="wires" hidden>Squares are substations. Tap one for its voltage, who runs it and its position. Few 69 kV and local lines have been mapped, so an empty area doesn’t mean there’s no line.</p>
+      <p class="wl-cap">Solid lines follow the real routes, as mapped by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> up to April 2019. Dashed lines are newer or not yet mapped there, so they’re drawn straight between substations.<span data-layer-note="running"> Grey islands run on their own small grids: tap “Off-grid”.</span></p>
       </details>
     </section>
     </div>
@@ -113,6 +119,7 @@
             <div class="wl-lab" data-view="replay" hidden><span data-draw="isle-3">—</span>: demand in the market’s schedule at <span data-draw="r-time2" data-source="rtd">—</span></div>
             <div class="fig-big"><span class="wl-big" data-draw="r-total" data-source="estimate rtd" data-field="total">—</span><span><button type="button" class="term" data-term="gw">GW</button></span></div>
             <div class="fig-note" data-view="now">Likely <b data-draw="r-range" data-source="estimate">—</b> GW. <span data-draw="fig-peak"></span></div>
+            <p class="bawat" data-draw="bawat-isa" data-source="estimate population" hidden></p>
           </div>
           <div class="fig-b" data-view="now">
             <div class="wl-lab"><button type="button" class="term" data-term="spare">Spare power</button>, roughly</div>
@@ -143,14 +150,14 @@
       </section>
 
       <section class="pg-card wall" id="mix">
-        <h2 class="pg-h2">Where the electricity comes from, <span data-draw="isle-6">—</span></h2>
+        <h2 class="pg-h2">Where the electricity comes from, <span data-draw="isle-6">—</span><span class="fil" lang="fil">Saan galing ang kuryente natin?</span></h2>
         <div class="wl-mix" data-draw="mixbar" data-source="isle_mix" role="img" aria-label="Share of 2025 generation"></div>
         <p class="pg-sub">DOE’s figures for 2025, the latest full year: <b data-draw="m-twh" data-source="isle_mix" data-field="total_twh">—</b> <button type="button" class="term" data-term="twh">TWh</button> made here, none imported from other countries. Renewables rose from <span data-draw="mix-was" data-source="mix_now">—</span> last year to <b data-draw="mix-re" data-source="mix_now">—</b> in 2026, DOE said in December.</p>
       </section>
 
       <div class="duo">
       <section class="pg-card wall" id="frequency" data-wall>
-        <h2 class="pg-h2">Grid frequency</h2>
+        <h2 class="pg-h2">Grid frequency<span class="fil" lang="fil">Ang pintig ng grid</span></h2>
         <p class="fq-note"><b>Not a live reading.</b> Turn the dial, or tap a date.</p>
         <div class="fq-dial" data-draw="freq" data-source="frequency_limits frequency_events" style="min-height:150px"></div>
         <div class="fq-num"><b data-draw="freq-num">60</b> <button type="button" class="term" data-term="hz">Hz</button></div>
@@ -168,8 +175,9 @@
         <div class="pn-slide" id="day" data-tab="Today">
           <h3 class="pn-h"><span data-view="now">Estimated demand</span><span data-view="replay" hidden>Demand</span> through the day, <span data-draw="isle-5">—</span></h3>
           <p class="pg-sub" data-view="now">Drag along the chart to change the time. The numbers above and on the map follow.</p>
-          <div class="pg-chart" data-draw="daychart" data-source="estimate rtd" style="min-height:170px"></div>
+          <div class="pg-chart" data-draw="daychart" data-source="estimate rtd" style="min-height:188px"></div>
           <input class="wl-range" id="slot" type="range" min="0" max="287" step="1" aria-label="Time of day">
+          <p class="buhay" data-draw="buhay"></p>
           <div class="wl-ctl">
             <button type="button" id="play" aria-pressed="false"><span class="on">Play the day</span><span class="off" hidden>Pause</span></button>
             <button type="button" id="sync" aria-pressed="true">Match the clock</button>
@@ -238,9 +246,9 @@
 
 
 
-  <div class="grp-top"><h2>More details</h2><button type="button" id="grp-all">Open all</button></div>
+  <div class="grp-top"><h2>More details<span class="fil" lang="fil">Marami pang detalye</span></h2><button type="button" id="grp-all">Open all</button></div>
   <details class="grp" id="g-plants">
-    <summary><h2>Power plants and cables</h2><span class="grp-say"><span data-draw="g1"></span></span></summary>
+    <summary><h2>Power plants, lines and cables<span class="fil" lang="fil">Mga planta, linya at kable</span></h2><span class="grp-say"><span data-draw="g1"></span></span></summary>
     <div class="grp-in">
   <section class="pg-card" id="energy">
         <h2 class="pg-h2">Power stations by energy type, <span data-draw="isle-4">—</span></h2>
@@ -272,7 +280,20 @@
           <div><div class="wl-lab">Their capacity</div><div class="wl-num"><span data-draw="gs-mva" data-source="isle_grid">—</span> <small><button type="button" class="term" data-term="gva">GVA</button></small></div></div>
         </div>
       </section>
-  <section class="pg-card" id="imports">
+  <section class="pg-card" id="wires">
+        <h2 class="pg-h2">Where the power lines run, <span data-draw="isle-9">—</span></h2>
+        <p class="pg-sub">Routes and substations traced by OpenStreetMap volunteers, in a copy from April 2019.</p>
+        <div class="pg-tw"><table class="pg-tbl" data-source="wires" data-row-key="band">
+          <thead><tr><th data-field="band">Voltage</th><th data-field="km">Mapped route, km</th><th data-field="subs">Substations</th></tr></thead>
+          <tbody data-draw="wire-rows"></tbody>
+        </table></div>
+        <div class="wl-ctl"><button type="button" id="map-wires">Show them on the map</button></div>
+        <h3 class="wl-h3">What’s still missing</h3>
+        <p class="pg-sub">This page found no public official source with exact positions of <button type="button" class="term" data-term="subtrans">69 kV and local utility lines</button>. Only <b data-draw="wire-69" data-source="wires">—</b> km of 69 kV line is mapped here. Single towers are too small to show at this zoom.</p>
+        <p class="pg-sub">OpenStreetMap has grown since. By August 2026 it had <a href="https://wiki.openstreetmap.org/wiki/Power_networks/Philippines" target="_blank" rel="noopener">about 3,974 km of lines between 52 and 132 kV</a>. If you know a line that’s missing, you can <a href="https://www.openstreetmap.org" target="_blank" rel="noopener">add it there</a>.</p>
+        <p class="pg-sub">A reader suggested this section. <span lang="fil">Salamat po!</span></p>
+      </section>
+      <section class="pg-card" id="imports">
         <h2 class="pg-h2">Power imports</h2>
         <div class="sg-split">
           <div><div class="wl-lab">From other countries</div><div class="wl-num">0 <small>MW</small></div></div>
@@ -291,7 +312,7 @@
     </div>
   </details>
   <details class="grp" id="g-supply">
-    <summary><h2>Supply, demand and alerts</h2><span class="grp-say"><span data-draw="g2"></span></span></summary>
+    <summary><h2>Supply, demand and alerts<span class="fil" lang="fil">Suplay, konsumo at mga alerto</span></h2><span class="grp-say"><span data-draw="g2"></span></span></summary>
     <div class="grp-in">
   <section class="pg-card" id="doe-week">
     <h2 class="pg-h2">DOE’s outlook for <span data-draw="w-title" data-source="week">—</span></h2>
@@ -420,7 +441,7 @@
     </div>
   </details>
   <details class="grp" id="g-plans">
-    <summary><h2>New plants on the way</h2><span class="grp-say"><span data-draw="g3"></span></span></summary>
+    <summary><h2>New plants on the way<span class="fil" lang="fil">Mga paparating na planta</span></h2><span class="grp-say"><span data-draw="g3"></span></span></summary>
     <div class="grp-in one">
   <section class="pg-card" id="planned">
     <h2 class="pg-h2">Planned projects, <span data-draw="isle-7">—</span></h2>
@@ -457,7 +478,7 @@
     </div>
   </details>
   <details class="grp" id="g-islands">
-    <summary><h2>Islands with their own power</h2><span class="grp-say"><span data-draw="g4"></span></span></summary>
+    <summary><h2>Islands with their own power<span class="fil" lang="fil">Mga islang may sariling kuryente</span></h2><span class="grp-say"><span data-draw="g4"></span></span></summary>
     <div class="grp-in one">
   <section class="pg-card" id="offgrid">
     <h2 class="pg-h2">Off-grid islands and microgrids, <span data-draw="isle-10">—</span></h2>
@@ -491,7 +512,7 @@
     </div>
   </details>
   <details class="grp" id="g-owners">
-    <summary><h2>Who owns and runs it</h2><span class="grp-say"><span data-draw="g5"></span></span></summary>
+    <summary><h2>Who owns and runs it<span class="fil" lang="fil">Sino ang may-ari at nagpapatakbo?</span></h2><span class="grp-say"><span data-draw="g5"></span></span></summary>
     <div class="grp-in">
   <section class="pg-card" id="owners">
     <h2 class="pg-h2">Companies behind the plants, <span data-draw="isle-8">—</span></h2>
@@ -510,7 +531,7 @@
     </div>
   </details>
   <details class="grp" id="g-2025">
-    <summary><h2>The year 2025 in charts</h2><span class="grp-say">How power was made, sold and used, month by month.</span></summary>
+    <summary><h2>The year 2025 in charts<span class="fil" lang="fil">Ang taong 2025 sa mga tsart</span></h2><span class="grp-say">How power was made, sold and used, month by month.</span></summary>
     <div class="grp-in">
   <section class="pg-card" id="generation">
     <h2 class="pg-h2">What generated the power in 2025</h2>
@@ -532,7 +553,7 @@
   </details>
 
   <section class="pg-card" id="official">
-    <h2 class="pg-h2">Go to the official sources</h2>
+    <h2 class="pg-h2">Go to the official sources<span class="fil" lang="fil">Mga opisyal na pinagkunan</span></h2>
     <div class="wl-src">
       <div><h3>DOE</h3><ul>
         <li><a href="https://doe.gov.ph/doe-steps-up-preparations-to-ensure-reliable-power-supply-in-2027" target="_blank" rel="noopener">Weekly and 2027 power outlook</a></li>
@@ -562,10 +583,20 @@
 
   </main>
   <footer class="pg-foot" id="notes">
+    <div class="alam"><p><b lang="fil">May kulang o mali ba?</b> Something missing or wrong? <a href="https://github.com/CopperDust-cell/ph-grid-dashboard/issues" target="_blank" rel="noopener">Say so on GitHub</a>. The power line map started with a reader’s suggestion.</p></div>
     <p>An independent page, not a publication of DOE, NGCP or IEMOP.</p>
+    <details class="wl-how" id="patterns"><summary>The patterns on this page</summary>
+    <p>Each island group has a pattern, drawn for this page and inspired by the work of Filipino weavers and boatbuilders.</p>
+    <ul class="swatches">
+      <li><i class="h-luz"></i><span><b>Luzon: binakol</b>A whirlwind weave from Ilocos and Abra. Its dizzying squares were said to confuse and drive away bad spirits.</span></li>
+      <li><i class="h-vis"></i><span><b>Visayas: banig</b>A sleeping mat handwoven from dyed strips. Basey, in Samar, is known for banig made of tikog, a local reed.</span></li>
+      <li><i class="h-min"></i><span><b>Mindanao: vinta</b>A boat with bright striped sails, made by the Sama-Bajau, Tausug and Yakan peoples of the Sulu Archipelago and nearby coasts.</span></li>
+    </ul>
+    <p>The star beside the title is a <span lang="fil">parol</span>, a Christmas lantern. It appears from September to early January. The big sign borrows its look from jeepney route boards.</p>
+    </details>
     <details class="wl-how"><summary>Where every figure comes from</summary>
     <p class="pg-src">NGCP runs the transmission grid and IEMOP the spot market. IEMOP’s November averages, NGCP’s daily outlooks, alert counts and some 2026 records are official figures as reported by news sites or uplift.gov.ph, named in the <a href="https://github.com/CopperDust-cell/ph-grid-dashboard/blob/main/DATA_SOURCES.md" target="_blank" rel="noopener">full source list</a>. The weekly and 2027 outlooks come from DOE’s own site.</p>
-    <p>NGCP’s hourly demand was read from a copy of its file in a public GitHub project. <span class="needs-market">The 5-minute file came from a public GitHub copy of IEMOP’s downloads. </span>The planned project totals reached this page through RenewableEnergy.ph, Mindanao Times and the indexed text of DOE’s own lists. Plants of 40 MW or more in Luzon follow DOE’s September 2026 list. The rest mostly follow a public copy of DOE’s 2024 list, kept where they fit DOE’s September 2026 totals. Off-grid plants come from the indexed text of DOE’s March 2026 list, ERC and DOE endorsement lists, and DMCI’s website; microgrids come from DOE’s open data. Town positions are from GeoNames. DOE’s 2025 monthly tables were read from their indexed text, and each row was checked against its printed yearly total. Natural gas is Luzon’s, so any gas burned elsewhere counts under coal and oil. Figures by island are DOE’s and NGCP’s; Mindanao’s grid totals and the 2025 split for Visayas and Mindanao are worked out by subtracting the other islands from the national totals. All site positions are approximate. Transmission lines follow OpenStreetMap’s list of NGCP lines (© OpenStreetMap contributors), with some cable connections and eastern Mindanao added by hand. Map outline: Natural Earth.</p>
+    <p>NGCP’s hourly demand was read from a copy of its file in a public GitHub project. <span class="needs-market">The 5-minute file came from a public GitHub copy of IEMOP’s downloads. </span>The planned project totals reached this page through RenewableEnergy.ph, Mindanao Times and the indexed text of DOE’s own lists. Plants of 40 MW or more in Luzon follow DOE’s September 2026 list. The rest mostly follow a public copy of DOE’s 2024 list, kept where they fit DOE’s September 2026 totals. Off-grid plants come from the indexed text of DOE’s March 2026 list, ERC and DOE endorsement lists, and DMCI’s website; microgrids come from DOE’s open data. Town positions are from GeoNames. DOE’s 2025 monthly tables were read from their indexed text, and each row was checked against its printed yearly total. Natural gas is Luzon’s, so any gas burned elsewhere counts under coal and oil. Figures by island are DOE’s and NGCP’s; Mindanao’s grid totals and the 2025 split for Visayas and Mindanao are worked out by subtracting the other islands from the national totals. All site positions are approximate. Transmission line routes and substations are © OpenStreetMap contributors, from OpenGridMap’s April 2019 copy. Listed NGCP lines with no route there are drawn straight, and some cable connections and eastern Mindanao were added by hand. Population is PSA’s 2024 census, as reported by PTV. Map outline: Natural Earth.</p>
     </details>
   </footer>
 
@@ -582,15 +613,16 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
-<script src="js/geo.js?v=2026-12-31f"></script>
-<script src="js/dash.js?v=2026-12-31f"></script>
-<script src="js/app.js?v=2026-12-31f"></script>
-<script src="js/map.js?v=2026-12-31f"></script>
-<script src="js/explore.js?v=2026-12-31f"></script>
-<script src="js/signals.js?v=2026-12-31f"></script>
-<script src="js/wall.js?v=2026-12-31f"></script>
-<script src="js/weather.js?v=2026-12-31f"></script>
-<script src="js/friendly.js?v=2026-12-31f"></script>
-<script src="js/chat.js?v=2026-12-31f"></script>
+<script src="js/geo.js?v=2026-12-31g"></script>
+<script src="js/dash.js?v=2026-12-31g"></script>
+<script src="js/app.js?v=2026-12-31g"></script>
+<script src="js/map.js?v=2026-12-31g"></script>
+<script src="js/explore.js?v=2026-12-31g"></script>
+<script src="js/signals.js?v=2026-12-31g"></script>
+<script src="js/wall.js?v=2026-12-31g"></script>
+<script src="js/weather.js?v=2026-12-31g"></script>
+<script src="js/friendly.js?v=2026-12-31g"></script>
+<script src="js/kultura.js?v=2026-12-31g"></script>
+<script src="js/chat.js?v=2026-12-31g"></script>
 </body>
 </html>
