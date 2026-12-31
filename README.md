@@ -33,6 +33,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `css/styles.css` | All styles |
 | `js/app.js` | Derived tables, charts and controls |
 | `js/map.js` | The map |
+| `js/chat.js` | “Ask about this page”: looks answers up in the page’s data and makes the “Ask Claude” link |
 | `js/dash.js` | Loads the data files and redraws the page |
 | `js/geo.js` | Island outlines |
 | `data/datasets.json` | Every data file, with its title, description and source link |

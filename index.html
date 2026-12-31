@@ -388,6 +388,16 @@
     <p class="pg-src">An independent page, not a publication of DOE, NGCP or IEMOP. NGCP runs the transmission grid and IEMOP the spot market. IEMOP’s November averages, NGCP’s daily outlooks, alert counts and some 2026 records are official figures as reported by news sites or uplift.gov.ph, named in the <a href="https://github.com/CopperDust-cell/ph-grid-dashboard/blob/main/DATA_SOURCES.md" target="_blank" rel="noopener">full source list</a>. The weekly and 2027 outlooks come from DOE’s own site.</p>
     <p>NGCP’s hourly demand was read from a copy of its file in a public GitHub project. <span class="needs-market">The 5-minute file came from a public GitHub copy of IEMOP’s downloads. </span>The planned project totals reached this page through RenewableEnergy.ph, Mindanao Times and the indexed text of DOE’s own lists. Plants of 40 MW or more in Luzon follow DOE’s September 2026 list. The rest mostly follow a public copy of DOE’s 2024 list, kept where they fit DOE’s September 2026 totals. Off-grid plants come from the indexed text of DOE’s March 2026 list, ERC and DOE endorsement lists, and DMCI’s website; microgrids come from DOE’s open data. Town positions are from GeoNames. DOE’s 2025 monthly tables were read from their indexed text, and each row was checked against its printed yearly total. Natural gas is Luzon’s, so any gas burned elsewhere counts under coal and oil. Figures by island are DOE’s and NGCP’s; Mindanao’s grid totals and the 2025 split for Visayas and Mindanao are worked out by subtracting the other islands from the national totals. All site positions are approximate. Transmission lines follow OpenStreetMap’s list of NGCP lines (© OpenStreetMap contributors), with some cable connections and eastern Mindanao added by hand. Map outline: Natural Earth.</p>
   </footer>
+
+  <button type="button" class="ch-open" id="chat-open" aria-expanded="false" aria-controls="chat" hidden>Ask about this page</button>
+  <section class="ch" id="chat" role="dialog" aria-labelledby="chat-title" hidden>
+    <header class="ch-top"><h2 id="chat-title" tabindex="-1">Ask about this page</h2><button type="button" id="chat-close">Close</button></header>
+    <div class="ch-log" id="chat-log" role="log" aria-live="polite">
+      <div class="ch-msg page"><p>Ask in English or Taglish. I look up answers in this page’s own data, so I’m not AI. For an AI answer, tap “Ask Claude” under a reply. It opens Claude with your question and this page’s facts.</p>
+        <div class="ch-acts"><button type="button" data-ask>Is this real time?</button><button type="button" data-ask>What is demand in Luzon now?</button><button type="button" data-ask>Who runs the Masbate coal plant?</button><button type="button" data-ask>Planned solar in Mindanao</button><button type="button" data-ask>Where does the data come from?</button></div></div>
+    </div>
+    <form class="ch-form" id="chat-form"><label for="chat-q">Your question</label><div><input id="chat-q" type="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Type a question"><button type="submit">Ask</button></div></form>
+  </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
@@ -395,5 +405,6 @@
 <script src="js/dash.js"></script>
 <script src="js/app.js"></script>
 <script src="js/map.js"></script>
+<script src="js/chat.js"></script>
 </body>
 </html>
