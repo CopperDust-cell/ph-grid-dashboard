@@ -64,7 +64,8 @@ color-scheme:dark;background:var(--color-bg);display:grid;gap:var(--ui-gap-xl);m
 .wl-h1{margin:0;font-size:22px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
 .wl-by{flex-basis:100%;margin:0;color:var(--color-fg-muted);font-size:var(--ui-font-size-caption);line-height:1.4}
 .wl-chip{border:1px solid var(--color-warn);color:var(--color-warn);border-radius:var(--ui-radius);padding:3px 9px;font-size:var(--ui-font-size-caption);white-space:nowrap}
-.wl-clock{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.wl-clock{color:var(--color-fg);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wl-clock:not(:empty)::before{content:"·";margin:0 7px;font-weight:400}
 .wl-date{color:var(--color-fg-muted);font-size:var(--ui-font-size-caption)}
 .wl{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .wl-side{display:grid;gap:14px;align-content:start;min-width:0}
@@ -83,6 +84,14 @@ color-scheme:dark;background:var(--color-bg);display:grid;gap:var(--ui-gap-xl);m
 .wl-num{font-size:clamp(20px,5.6vw,30px);font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
 .wl-num small{font-size:12px;font-weight:400;color:var(--color-fg-muted)}
 .wl-say{margin:14px 0 0;line-height:1.5;border-top:1px solid var(--color-border-line);padding-top:12px}
+.wl-about{font-size:clamp(34px,9vw,54px);font-weight:400;color:var(--color-fg-muted);margin-right:4px}
+.wl-likely{margin-top:6px;color:var(--color-fg-muted)}
+.wl-likely b{color:var(--color-fg);font-variant-numeric:tabular-nums}
+.wl-old{margin:10px 0 0;padding-left:10px;border-left:3px solid var(--color-warn);line-height:1.5}
+.wl-old[hidden]{display:none}
+.wl-how{margin-top:12px}
+.wl-how summary{color:var(--flow);padding:6px 0}
+.wl-how p{margin-top:8px}
 .wl-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 .wl-ctl button{font:inherit;min-height:40px;padding:6px 14px;border-radius:var(--ui-radius);border:1px solid #3a5863;background:#16252c;color:var(--color-fg);cursor:pointer}
 .wl-ctl button[aria-pressed=true]{border-color:var(--flow);color:var(--flow)}

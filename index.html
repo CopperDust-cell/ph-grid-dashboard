@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Philippine Grid Dashboard</title>
-<meta name="description" content="Demand, power plants, planned projects, transmission lines and undersea cables for Luzon, Visayas and Mindanao, from DOE and NGCP figures.">
+<meta name="description" content="Estimated hourly demand (not real time), power plants, planned projects, transmission lines and undersea cables for Luzon, Visayas and Mindanao, from DOE and NGCP figures.">
 <meta name="theme-color" content="#0a1216">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/styles.css">
@@ -18,7 +18,7 @@
       <span class="wl-chip" data-view="now">Estimated, not metered</span>
       <span class="wl-chip" data-view="replay" hidden>Dispatch schedule, <span data-draw="chip-day" data-source="rtd">—</span></span>
     </div>
-    <div><span class="wl-clock" data-draw="clock">—</span> <span class="wl-date"><span data-draw="clock-date">—</span>, Manila</span></div>
+    <div class="wl-date"><span data-draw="clock-date">—</span>, Manila<span class="wl-clock" data-draw="clock"></span></div>
     <p class="wl-by">Designed by Aldrich Fenix and assisted by Claude Code</p>
   </header>
 
@@ -38,7 +38,7 @@
     <div class="wl-side">
     <section class="wl-map" id="map">
       <div class="wl-ctl wl-layers" role="group" aria-label="Which power plants to map">
-        <button type="button" data-layer="running" aria-pressed="true">Running</button>
+        <button type="button" data-layer="running" aria-pressed="true">Existing</button>
         <button type="button" data-layer="committed" aria-pressed="false">Committed</button>
         <button type="button" data-layer="indicative" aria-pressed="false">Indicative</button>
         <button type="button" data-layer="offgrid" aria-pressed="false">Off-grid</button>
@@ -46,7 +46,7 @@
       <div class="wl-only" id="only" hidden><span>Showing only <b data-draw="only-name">—</b></span><button type="button" id="only-clear">Show all</button></div>
       <div data-draw="map" data-source="estimate rtd stations sites infra lines cables" style="min-height:290px;position:relative"></div>
       <div class="wl-lines"><span><i style="--w:3px;--c:#dfe8ea"></i>500 kV</span><span><i style="--w:2px;--c:#93a9b1"></i>230 kV</span><span><i style="--w:1px;--c:#7c929a"></i>138 and 115 kV</span><span><i style="--w:2px;--c:var(--flow)"></i>350 kV DC</span><span><i style="--w:4px;--c:var(--flow);--s:dashed"></i>Undersea cable</span></div>
-      <p class="wl-cap" data-layer-note="running">Plants of about 10 MW or more running now, plus the main off-grid ones, sized by capacity. White hexagons are gas, LNG and oil sites. Tap any mark to see who runs it.</p>
+      <p class="wl-cap" data-layer-note="running">Existing plants of about 10 MW or more, plus the main off-grid ones, sized by capacity. The map doesn’t show which are generating right now. White hexagons are gas, LNG and oil sites. Tap any mark to see who runs it.</p>
       <p class="wl-cap" data-layer-note="committed" hidden>Committed projects of 40 MW or more, placed by town. Tap a mark to see the company and target year.</p>
       <p class="wl-cap" data-layer-note="indicative" hidden>Hollow marks are indicative projects: 100 MW or more in Luzon, 40 MW or more elsewhere. Offshore wind sites are only roughly placed.</p>
       <p class="wl-cap" data-layer-note="offgrid" hidden>Islands in purple run on their own small grids. Large marks are their main plants. Small marks are microgrids; hollow ones are being built or awarded. Some very small islands aren’t drawn.</p>
@@ -74,16 +74,25 @@
     <div class="wl-side">
       <section class="pg-card" id="now">
         <div class="wl-head">
-          <div class="wl-hero"><div class="wl-lab" data-view="now"><span data-draw="isle-1">—</span> is using about this much at <span data-draw="r-time" data-source="estimate">—</span></div><div class="wl-lab" data-view="replay" hidden><span data-draw="isle-3">—</span>: demand in the market’s schedule at <span data-draw="r-time2" data-source="rtd">—</span></div><span class="wl-big" data-draw="r-total" data-source="estimate rtd" data-field="total">—</span><span>GW</span></div>
+          <div class="wl-hero"><div class="wl-lab" data-view="now">Estimated demand at <span data-draw="r-time" data-source="estimate">—</span>, <span data-draw="isle-1">—</span></div><div class="wl-lab" data-view="replay" hidden><span data-draw="isle-3">—</span>: demand in the market’s schedule at <span data-draw="r-time2" data-source="rtd">—</span></div><span class="wl-about" data-view="now" aria-label="about">≈</span><span class="wl-big" data-draw="r-total" data-source="estimate rtd" data-field="total">—</span><span>GW</span>
+            <div class="wl-likely" data-view="now">Likely <b data-draw="r-range" data-source="estimate">—</b> GW</div></div>
           <div data-view="now"><div class="wl-lab">DOE’s supply, at least</div><div class="wl-num"><span data-draw="n-supply" data-source="week">—</span> <small>GW</small></div></div>
-          <div data-view="now"><div class="wl-lab">Spare, at least</div><div class="wl-num"><span data-draw="n-spare" data-source="week estimate">—</span> <small>GW</small></div></div>
+          <div data-view="now"><div class="wl-lab">Spare, roughly</div><div class="wl-num"><span data-draw="n-spare" data-source="week estimate">—</span> <small>GW</small></div></div>
           <div data-view="replay" hidden><div class="wl-lab">Generation scheduled</div><div class="wl-num"><span data-draw="r-gen" data-source="rtd" data-field="gen">—</span> <small>GW</small></div></div>
           <div data-view="replay" hidden><div class="wl-lab">Demand left unserved</div><div class="wl-num"><span data-draw="r-cut" data-source="rtd" data-field="cut">—</span> <small>MW</small></div></div>
           <div><div class="wl-lab">Spot price, Nov 2026</div><div class="wl-num">₱<span data-draw="r-price" data-source="iemop" data-field="price_php_kwh">—</span> <small>/kWh</small></div></div>
         </div>
-        <p class="wl-say" data-view="now">Worked out from DOE’s outlook for <b data-draw="n-week" data-source="week">—</b> and NGCP’s hourly demand on <b data-draw="n-type">—</b>, <span data-draw="n-years" data-source="fit_year">—</span>. It could be off by 5 to 10%.</p>
+        <p class="wl-say" data-view="now">Based on DOE’s outlook for <b data-draw="n-week" data-source="week">—</b> and NGCP’s hourly demand on <b data-draw="n-type">—</b>, <span data-draw="n-years" data-source="fit_year">—</span>.</p>
+        <p class="wl-old" id="old-outlook" data-draw="n-old" data-source="week" hidden></p>
         <p class="wl-say" data-say="in" hidden>Visayas was scheduled to bring in <b data-draw="r-visin" data-source="rtd">—</b> MW from its neighbours, <b data-draw="r-vispct" data-source="rtd">—</b> of its demand.</p>
         <p class="wl-say" data-say="out" hidden>Visayas was scheduled to send a net <b data-draw="r-visout" data-source="rtd">—</b> MW to its neighbours.</p>
+        <details class="wl-how" id="live-status">
+          <summary>How is this estimated?</summary>
+          <p class="pg-sub">No agency gives the public a meter reading that this page can load, so the demand shown is an estimate that follows the clock. It takes the usual hours for this month and kind of day from NGCP’s “Hourly Demand per Grid” file, then scales them to the highs in DOE’s newest weekly outlook.</p>
+          <p class="pg-sub needs-market">“Past day, dispatched” plays back IEMOP’s 5-minute dispatch schedule. The market sets it from a demand forecast just before each interval, so it isn’t meter data either. Unserved demand is what the schedule left out, not a count of brownouts.</p>
+          <p class="pg-sub">Tested against NGCP’s demand for <span data-draw="t-year" data-source="fit_year">—</span>, the method was off by <b data-draw="t-err" data-source="fit_year" data-field="avg_error_pct" data-row="0">—</b> on average when the week’s true highs were known. DOE’s outlook adds its own error, and its Visayas figure looks high next to NGCP’s. The likely range is a rough 10% either way, because there are no public live readings to test it against.</p>
+          <p class="pg-sub">Last checked for new DOE and NGCP figures: <b data-draw="last-check" data-source="lastcheck">—</b>.</p>
+        </details>
         <p class="wl-cap pg-src" style="margin-left:0">Spot price: IEMOP, as reported by <a href="https://context.ph/2026/12/16/lower-power-market-proces-in-november-maybease-december-electricity-bills/" target="_blank" rel="noopener">Context.ph</a>.</p>
       </section>
 
@@ -95,7 +104,7 @@
       </section>
 
       <section class="pg-card" id="day">
-        <h2 class="pg-h2">Demand through the day, <span data-draw="isle-5">—</span></h2>
+        <h2 class="pg-h2"><span data-view="now">Estimated demand</span><span data-view="replay" hidden>Demand</span> through the day, <span data-draw="isle-5">—</span></h2>
         <p class="pg-sub" data-view="now">Today’s estimate, hour by hour. Drag the slider to see another time.</p>
         <div class="pg-chart" data-draw="daychart" data-source="estimate rtd" style="min-height:170px"></div>
         <input class="wl-range" id="slot" type="range" min="0" max="287" step="1" aria-label="Time of day">
@@ -107,7 +116,7 @@
       </section>
 
         <section class="pg-card" id="grids" data-isle="all">
-          <h2 class="pg-h2">Demand by grid</h2>
+          <h2 class="pg-h2"><span data-view="now">Estimated demand</span><span data-view="replay" hidden>Demand</span> by grid</h2>
           <div class="pg-chart" data-draw="gridbars" data-source="estimate rtd" style="min-height:138px"></div>
         </section>
 
@@ -132,7 +141,7 @@
     <div class="wl-three">
       <div><div class="wl-lab">Installed</div><div class="wl-num"><span data-draw="off-mw" data-source="offgrid_isle" data-field="installed_mw">—</span> <small>MW</small></div></div>
       <div><div class="wl-lab">Can be relied on</div><div class="wl-num"><span data-draw="off-dep" data-source="offgrid_isle" data-field="dependable_mw">—</span> <small>MW</small></div></div>
-      <div><div class="wl-lab">Microgrids running</div><div class="wl-num"><span data-draw="off-n" data-source="offgrid_isle" data-field="running">—</span></div></div>
+      <div><div class="wl-lab">Existing microgrids</div><div class="wl-num"><span data-draw="off-n" data-source="offgrid_isle" data-field="running">—</span></div></div>
     </div>
     <div class="wl-ctl"><button type="button" id="map-off">See them on the map</button></div>
     <h3 class="wl-h3">Main off-grid islands</h3>
@@ -144,7 +153,7 @@
     <p class="wl-cap" style="margin-left:0">Not every plant. DOE’s off-grid list could only be read in part, so “MW found” is lower than an island’s real total. Most figures are from March 2026.</p>
     <h3 class="wl-h3">Community microgrids</h3>
     <div class="wl-ctl" role="group" aria-label="Which microgrids to list">
-      <button type="button" data-micro="running" aria-pressed="true">Running</button>
+      <button type="button" data-micro="running" aria-pressed="true">Existing</button>
       <button type="button" data-micro="coming" aria-pressed="false">On the way</button>
     </div>
     <p class="pg-sub" style="margin-top:12px"><b data-draw="micro-count" data-source="microgrids">—</b></p>
@@ -160,7 +169,7 @@
     <h2 class="pg-h2">Planned projects, <span data-draw="isle-7">—</span></h2>
     <p class="pg-sub">New power plants on DOE’s lists. Committed projects are the firmer ones. Indicative projects are still being developed, and some may never be built.</p>
     <div class="wl-three">
-      <div><div class="wl-lab">Already running</div><div class="wl-num"><span data-draw="pl-now" data-source="planned_totals" data-field="running_gw">—</span> <small>GW</small></div></div>
+      <div><div class="wl-lab">Existing</div><div class="wl-num"><span data-draw="pl-now" data-source="planned_totals" data-field="running_gw">—</span> <small>GW</small></div></div>
       <div><div class="wl-lab">Committed</div><div class="wl-num"><span data-draw="pl-com" data-source="planned_totals" data-field="committed_gw">—</span> <small>GW</small></div></div>
       <div><div class="wl-lab">Indicative</div><div class="wl-num"><span data-draw="pl-ind" data-source="planned_totals" data-field="indicative_gw">—</span> <small>GW</small></div></div>
     </div>
@@ -193,7 +202,7 @@
     <h2 class="pg-h2">Companies behind the plants, <span data-draw="isle-8">—</span></h2>
     <p class="pg-sub">MW at the sites on this map, not each company’s full portfolio. Tap a company to see its sites.</p>
     <table class="pg-tbl wl-own" data-source="owners" data-row-key="group">
-      <thead><tr><th data-field="group">Company group</th><th data-field="running">Running</th><th data-field="committed">Committed</th><th data-field="indicative">Indicative</th></tr></thead>
+      <thead><tr><th data-field="group">Company group</th><th data-field="running">Existing</th><th data-field="committed">Committed</th><th data-field="indicative">Indicative</th></tr></thead>
       <tbody data-draw="own-rows"></tbody>
     </table>
     <p class="wl-cap" style="margin-left:0">Most Luzon operators are from DOE’s September 2026 list. Smaller plants, Visayas and Mindanao mostly follow a public copy of DOE’s 2024 list, so an owner may have changed. Parent groups were matched by hand, so check one before quoting it. Off-grid plants are included. A plant with several owners counts in full for each.</p>
@@ -227,15 +236,6 @@
       </table>
     </div>
   </section>
-
-  <section class="pg-card" id="live-status">
-    <h2 class="pg-h2">How current this is</h2>
-    <p class="pg-sub">No agency gives the public a meter reading that this page can load, so the demand shown is an estimate that follows the clock. It takes the usual hours for this month and kind of day from NGCP’s “Hourly Demand per Grid” file, then scales them to the highs in DOE’s newest weekly outlook.</p>
-    <p class="pg-sub needs-market">“Past day, dispatched” plays back IEMOP’s 5-minute dispatch schedule. The market sets it from a demand forecast just before each interval, so it isn’t meter data either. Unserved demand is what the schedule left out, not a count of brownouts.</p>
-    <p class="pg-sub">Tested against NGCP’s demand for <span data-draw="t-year" data-source="fit_year">—</span>, the method was off by <b data-draw="t-err" data-source="fit_year" data-field="avg_error_pct" data-row="0">—</b> on average when the week’s true highs were known. DOE’s outlook adds its own error, and its Visayas figure looks high next to NGCP’s.</p>
-    <p class="pg-sub">Last checked for new DOE and NGCP figures: <b data-draw="last-check" data-source="lastcheck">—</b>.</p>
-  </section>
-
 
   <section class="pg-card" id="daily">
     <h2 class="pg-h2">Latest daily outlook for each grid</h2>
@@ -394,5 +394,6 @@
 <script src="js/geo.js"></script>
 <script src="js/dash.js"></script>
 <script src="js/app.js"></script>
+<script src="js/map.js"></script>
 </body>
 </html>
