@@ -488,6 +488,11 @@ i.wire{display:inline-block;width:20px;height:0;border-top:var(--w) solid var(--
 @media (max-width:359px){.wl-h1{font-size:23px;gap:5px}.parol{width:26px;height:30px}.swatches li{grid-template-columns:60px minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.habi i{transition:none}}
 
+.co2-pick{display:block;margin-top:14px}
+#co2-history .wl-three{margin-top:8px}
+.pg-leg .plain::before{content:none}
+#co2-history td small{display:block;color:var(--color-fg-muted);font-size:var(--ui-font-size-caption)}
+
 /* tables on phones: let values wrap so no column is cut off; a shadow shows when a wide one can still be swiped */
 .grp-in .pg-tw.swipe{background:linear-gradient(90deg,#0a323c 30%,rgba(10,50,60,0)) 0 0/40px 100% no-repeat local,linear-gradient(270deg,#0a323c 30%,rgba(10,50,60,0)) 100% 0/40px 100% no-repeat local,linear-gradient(90deg,rgba(255,207,74,.35),rgba(255,207,74,0)) 0 0/14px 100% no-repeat scroll,linear-gradient(270deg,rgba(255,207,74,.35),rgba(255,207,74,0)) 100% 0/14px 100% no-repeat scroll}
 @media (max-width:699px){.grp-in .pg-tbl{font-size:calc(var(--ui-font-size-caption) + 1px)}.grp-in .pg-tbl th,.grp-in .pg-tbl td{padding:8px 4px}.grp-in .pg-tbl td{white-space:normal}.grp-in .pg-tbl th:first-child,.grp-in .pg-tbl td:first-child{padding-left:0}.grp-in .pg-tbl th:last-child,.grp-in .pg-tbl td:last-child{padding-right:0}.wl-cab td:first-child{min-width:120px}}
