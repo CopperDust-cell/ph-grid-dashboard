@@ -7,7 +7,7 @@
 <meta name="description" content="Estimated hourly demand (not real time), power plants, planned projects, transmission lines and undersea cables for Luzon, Visayas and Mindanao, from DOE and NGCP figures.">
 <meta name="theme-color" content="#082c35">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/styles.css?v=2027-01-01a">
+<link rel="stylesheet" href="css/styles.css?v=2027-01-01b">
 </head>
 <body>
 <p id="load-error" hidden>The data files didn’t load. Open this page through a web server, not by double-clicking the file. See the README.</p>
@@ -283,6 +283,10 @@
    </div>
   </div>
  </details>
+ <details class="grp" id="g-avail">
+  <summary><h2>Plant availability<span class="fil" lang="fil">Mga plantang may naiulat na aberya o maintenance</span></h2><span class="grp-say"><span data-draw="g7"></span></span></summary>
+  <div class="grp-in one"><section class="pg-card" id="availability"></section></div>
+ </details>
  <details class="grp" id="g-supply">
   <summary><h2>Supply, demand and alerts<span class="fil" lang="fil">Suplay, konsumo at mga alerto</span></h2><span class="grp-say"><span data-draw="g2"></span></span></summary>
   <div class="grp-in">
@@ -432,7 +436,7 @@
    <thead><tr><th>MW</th><th data-field="luz">Luzon</th><th data-field="vis">Visayas</th><th data-field="min">Mindanao</th><th data-field="all" class="wide">All</th></tr></thead>
    <tbody data-draw="plan-rows"></tbody>
   </table>
-  <p class="wl-cap" style="margin-left:0" data-plan-note="committed">DOE’s totals as reported in June 2026. Its July list for Luzon was used to split solar, wind, hydro and biomass between Luzon and Visayas, so those could be off by a few hundred MW. Some of these projects may be running by now.</p>
+  <p class="wl-cap" style="margin-left:0" data-plan-note="committed">DOE’s totals as reported in June 2026. Its July list for Luzon was used to split solar, wind, hydro and biomass between Luzon and Visayas, so those could be off by a few hundred MW. Some of these projects may already be built.</p>
   <p class="wl-cap" style="margin-left:0" data-plan-note="indicative" hidden>DOE’s lists at 30 November 2025 for Luzon and Visayas, and September 2026 for Mindanao.</p>
   <h3 class="wl-h3">Project sites, largest first</h3>
   <p class="pg-sub"><b data-draw="site-count" data-source="sites">—</b>. Tap a name to see it on the map.</p>
@@ -445,7 +449,7 @@
    <button type="button" id="map-sites">See them on the map</button>
   </div>
   <p class="wl-cap" style="margin-left:0">Sites come from DOE’s July 2026 list for committed projects in Luzon, and from DOE and NGCP lists dated 2025 to June 2026 for the rest. Smaller projects, and any without a clear location, are left out.</p>
-  <p class="wl-cap" style="margin-left:0">The two lists have different dates, so a project can be in both. Don’t add them together. Storage is left out of the totals, and its Luzon and Visayas figures are from November 2025. “Already running” is DOE’s list at 30 September 2026.</p>
+  <p class="wl-cap" style="margin-left:0">The two lists have different dates, so a project can be in both. Don’t add them together. Storage is left out of the totals, and its Luzon and Visayas figures are from November 2025. “Existing” is DOE’s list at 30 September 2026.</p>
  </section>
   </div>
  </details>
@@ -622,17 +626,18 @@
  </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
-<script src="js/geo.js?v=2027-01-01a"></script>
-<script src="js/dash.js?v=2027-01-01a"></script>
-<script src="js/app.js?v=2027-01-01a"></script>
-<script src="js/map.js?v=2027-01-01a"></script>
-<script src="js/explore.js?v=2027-01-01a"></script>
-<script src="js/signals.js?v=2027-01-01a"></script>
-<script src="js/co2.js?v=2027-01-01a"></script>
-<script src="js/wall.js?v=2027-01-01a"></script>
-<script src="js/weather.js?v=2027-01-01a"></script>
-<script src="js/friendly.js?v=2027-01-01a"></script>
-<script src="js/kultura.js?v=2027-01-01a"></script>
-<script src="js/chat.js?v=2027-01-01a"></script>
+<script src="js/geo.js?v=2027-01-01b"></script>
+<script src="js/dash.js?v=2027-01-01b"></script>
+<script src="js/app.js?v=2027-01-01b"></script>
+<script src="js/map.js?v=2027-01-01b"></script>
+<script src="js/explore.js?v=2027-01-01b"></script>
+<script src="js/signals.js?v=2027-01-01b"></script>
+<script src="js/co2.js?v=2027-01-01b"></script>
+<script src="js/avail.js?v=2027-01-01b"></script>
+<script src="js/wall.js?v=2027-01-01b"></script>
+<script src="js/weather.js?v=2027-01-01b"></script>
+<script src="js/friendly.js?v=2027-01-01b"></script>
+<script src="js/kultura.js?v=2027-01-01b"></script>
+<script src="js/chat.js?v=2027-01-01b"></script>
 </body>
 </html>
