@@ -407,7 +407,7 @@ const demand = (r) => state.isle === 'all' ? r.total : r[state.isle], byIsle = (
 const short = (mw) => mw >= 9950 ? gw(mw) : gw2(mw);
 // Estimates get one decimal and a "≈". SPREAD is a rough allowance, not a measured error.
 const SPREAD = .1, about = (mw) => isNow() ? '≈' + gw(mw) : gw2(mw), aboutShort = (mw) => isNow() ? '≈' + gw(mw) : short(mw);
-[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach((n) => { LIVE.push('isle-' + n); dash.draw('isle-' + n, (el) => { el.textContent = n === 3 ? NAMES[state.isle] : state.isle === 'all' ? 'nationwide' : NAMES[state.isle]; }); });
+[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach((n) => { LIVE.push('isle-' + n); dash.draw('isle-' + n, (el) => { el.textContent = n === 3 ? NAMES[state.isle] : state.isle === 'all' ? 'nationwide' : NAMES[state.isle]; }); });
 function putIsle(name, src, get) {
   LIVE.push(name);
   dash.draw(name, (el) => { const g = dash.data(src), r = g.status === 'ok' && g.data ? g.data.find((x) => x.isle === state.isle) : null; el.textContent = r ? get(r) : '—'; });
