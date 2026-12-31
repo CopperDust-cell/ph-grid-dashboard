@@ -35,6 +35,7 @@
     const how = drawings.get(name);
     if (!how) return;
     document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => {
+      if (el.closest('details.grp:not([open]) > .grp-in')) return; // closed groups are drawn when they open
       try {
         if (typeof how === 'function') { how(el); return; }
         if (!made.has(el)) { el.replaceChildren(); made.set(el, how.mount ? how.mount(el) : undefined); }

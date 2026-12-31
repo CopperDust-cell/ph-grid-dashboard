@@ -1,0 +1,100 @@
+/* Making the page easier to use: a plain answer at the top, word explanations, help, larger text, and the folding groups.
+   Needs app.js, map.js and explore.js. Other files call friendly.reveal(element) to open the group an element is in and scroll to it. */
+const friendly = (() => {
+const $ = (id) => document.getElementById(id), rows = (id) => { const g = dash.data(id); return g.status === 'ok' && g.data ? g.data : []; };
+const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const live = (name, fn) => { LIVE.push(name); dash.draw(name, fn); }, keep = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+const and = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+
+// ---- is there enough power? The cut-offs are this page's own. The Spare entry in WORDS tells readers that.
+const LEVELS = [[.2, 'plenty', 'Plenty spare'], [.1, 'little', 'Little spare'], [0, 'tight', 'Very little'], [-9, 'short', 'May be short']];
+const spare = (k) => { const w = rows('week').find((x) => x.key === k), r = isNow() ? cur() : null; if (!w || !r) return null; const s = (w.supply_low - r[k]) / w.supply_low, l = LEVELS.find(([m]) => s >= m); return {k, share: s, level: l[1], text: l[2]}; };
+const GRIDS = ['luz', 'vis', 'min'];
+document.querySelectorAll('[data-isle-pick]').forEach((b) => { const s = make('small'); s.dataset.level = b.dataset.islePick; s.dataset.draw = 'level'; b.append(s); });
+live('level', (el) => { const k = el.dataset.level, s = k === 'all' ? null : spare(k); el.textContent = k === 'all' ? 'nationwide' : s ? s.text : ''; el.className = s ? 'lv ' + s.level : 'lv'; });
+dash.draw('plain-week', (el) => { const w = rows('week'); el.textContent = w.length ? span(w) : '—'; });
+live('plain', (el) => {
+  const box = $('say');
+  const all = GRIDS.map(spare), when = state.slot === clockSlot() ? 'right now' : 'at ' + hhmm(state.slot); box.className = 'say'; box.hidden = all.some((s) => !s); if (box.hidden) return;
+  const phrase = {plenty: 'plenty to spare', little: 'little to spare', tight: 'very little to spare'}, name = (s) => NAMES[s.k];
+  if (state.isle !== 'all') {
+    const s = spare(state.isle); box.classList.add(s.level);
+    el.textContent = s.level === 'short' ? name(s) + ' may be short of power ' + when + ', by this estimate.' : name(s) + ' should have enough power ' + when + ', with ' + phrase[s.level] + '.'; return;
+  }
+  const worst = LEVELS.map((l) => l[1]).filter((l) => all.some((s) => s.level === l)).at(-1), low_ = all.filter((s) => s.level === 'short'); box.classList.add(worst);
+  if (low_.length) { el.textContent = and(low_.map(name)) + ' may be short of power ' + when + ', by this estimate.'; return; }
+  const by = ['tight', 'little', 'plenty'].map((l) => [l, all.filter((s) => s.level === l)]).filter(([, a]) => a.length);
+  el.textContent = 'There should be enough power ' + when + '. ' + (by.length === 1 ? 'Every grid has ' + phrase[by[0][0]] + '.' : by.map(([l, a], i) => and(a.map(name)) + (a.length > 1 ? ' have ' : ' has ') + (i && l === 'plenty' ? 'plenty' : phrase[l])).join('; ') + '.');
+});
+
+// ---- words
+const WORDS = {
+  gw: ['Gigawatt (GW)', 'How much power is used or made at one moment. 1 GW is 1,000 megawatts. The Sual coal plant, one of the biggest, can make about 1.3 GW.'],
+  mw: ['Megawatt (MW)', '1,000 kilowatts. A strong electric kettle uses about 2 kilowatts, so 1 MW could run about 500 of them.'],
+  kwh: ['Kilowatt-hour (kWh)', 'The unit on your electric bill. 1 kWh runs a 1,000-watt appliance for one hour.'],
+  twh: ['Terawatt-hour (TWh)', 'One billion kWh. It’s used for a whole country’s power over a year.'],
+  spare: ['Spare power', 'Supply minus demand. Grids need some spare so the lights stay on when a plant breaks down. Here, “plenty” means 20% or more of supply is spare, “little” is 10 to 20%, and “very little” is under 10%. These cut-offs are this page’s own, not official alerts.'],
+  renewable: ['Renewable power', 'Power from sun, wind, water, underground heat and plant waste. These don’t run out the way coal, oil and gas do.'],
+  spot: ['Spot price', 'What power companies pay each other for electricity on the wholesale market. Your bill also has delivery, taxes and other charges.'],
+  hz: ['Grid frequency (Hz)', 'How fast the current in the wires switches back and forth: 60 times a second. A steady 60 Hz means supply and demand match.'],
+  estimate: ['Estimated, not metered', 'No agency shares a live reading that this page can use. The demand shown is worked out from past hourly records and DOE’s weekly outlook.'],
+  committed: ['Firm plans', 'DOE calls these “committed” projects. They are the firmer ones on its lists of new plants.'],
+  indicative: ['Early plans', 'DOE calls these “indicative” projects. They are still being developed, and some may never be built.'],
+  offgrid: ['Off-grid', 'Islands and remote towns that aren’t connected to the main Luzon, Visayas or Mindanao grids. They run their own small plants.'],
+  microgrid: ['Microgrid', 'A small local system that makes and shares its own power, often for one island or village.'],
+  dependable: ['Dependable capacity', 'How much a plant can be counted on to supply. It’s lower than installed capacity, which is the most it was built for.'],
+  yellow: ['Yellow and red alerts', 'Yellow means spare power is thin. Red means supply isn’t enough, so rotating brownouts are possible. NGCP declares them.'],
+  kv: ['Kilovolt (kV)', '1,000 volts. The higher the number, the more power a line can carry over a long distance.'],
+  gva: ['Gigavolt-ampere (GVA)', 'The size of the transformers in substations. More GVA means they can handle more power.'],
+  ckm: ['Circuit kilometres', 'The length of the power lines, counting each set of wires on a tower separately.'],
+  doe: ['DOE', 'The Department of Energy, the government agency that plans and reports on the country’s energy.'],
+  ngcp: ['NGCP', 'The National Grid Corporation of the Philippines, the private company that runs the main power lines.'],
+  iemop: ['IEMOP', 'The Independent Electricity Market Operator of the Philippines. It runs the wholesale market where power is traded.']
+};
+const pop = $('word'); let asked = null;
+function explain(b) {
+  if (asked === b) { hide(); return; } asked = b; const [t, d] = WORDS[b.dataset.term]; $('word-name').textContent = t; $('word-text').textContent = d; pop.hidden = false; document.querySelectorAll('.term[aria-expanded=true]').forEach((x) => x.setAttribute('aria-expanded', 'false')); b.setAttribute('aria-expanded', 'true');
+  if (innerWidth >= 700) { const r = b.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight; pop.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left - 12)) + 'px'; pop.style.top = (r.bottom + 10 + h > innerHeight ? Math.max(10, r.top - h - 10) : r.bottom + 10) + 'px'; } else { pop.style.left = pop.style.top = ''; }
+}
+function hide(back) { if (!asked) return; const b = asked; asked = null; pop.hidden = true; b.setAttribute('aria-expanded', 'false'); if (back) b.focus({preventScroll: true}); }
+document.querySelectorAll('.term').forEach((b) => { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'word'); b.title = 'What does this mean?'; b.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); explain(b); }); });
+$('word-close').addEventListener('click', () => hide(true)); document.addEventListener('click', (e) => { if (asked && !pop.contains(e.target)) hide(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && asked) hide(true); }); addEventListener('scroll', () => { if (asked && innerWidth >= 700) hide(); }, {passive: true});
+$('words').append(...Object.values(WORDS).sort((a, b) => a[0].localeCompare(b[0])).flatMap(([t, d]) => [make('dt', '', t), make('dd', '', d)]));
+
+// ---- help, shown on a first visit
+const help = $('help'), helpBtn = $('help-btn'), showHelp = (on) => { help.hidden = !on; helpBtn.setAttribute('aria-expanded', String(on)); };
+const hello = $('hello'), known = () => { keep('ph-grid-helped', '1'); hello.hidden = true; }; hello.hidden = keep('ph-grid-helped') === '1';
+$('hello-show').addEventListener('click', () => helpBtn.click()); $('hello-no').addEventListener('click', known);
+helpBtn.addEventListener('click', () => { known(); showHelp(help.hidden); if (!help.hidden) { help.scrollIntoView({behavior: calmly() ? 'auto' : 'smooth', block: 'nearest'}); $('help-title').focus({preventScroll: true}); } });
+$('help-ok').addEventListener('click', () => { showHelp(false); helpBtn.focus({preventScroll: true}); });
+
+// ---- larger text
+const size = (on) => { document.documentElement.classList.toggle('big', on); $('big').setAttribute('aria-pressed', String(on)); $('big').textContent = on ? 'A−' : 'A+'; $('big').setAttribute('aria-label', on ? 'Normal text size' : 'Larger text'); $('big').title = on ? 'Normal text size' : 'Larger text'; };
+size(keep('ph-grid-big') === '1'); $('big').addEventListener('click', () => { const on = !document.documentElement.classList.contains('big'); size(on); keep('ph-grid-big', on ? '1' : '0'); dispatchEvent(new Event('resize')); });
+
+// ---- folding groups. Closed ones aren't drawn, so draw a group when it opens.
+const groups = [...document.querySelectorAll('details.grp')], paint = (g) => new Set([...g.querySelectorAll('.grp-in [data-draw]')].map((e) => e.dataset.draw)).forEach((n) => dash.draw(n));
+const label = () => { const all = groups.every((g) => g.open); $('grp-all').textContent = all ? 'Close all' : 'Open all'; };
+groups.forEach((g) => g.addEventListener('toggle', () => { if (g.open && !g.dataset.done) paint(g); delete g.dataset.done; label(); }));
+const open = (g) => { if (g && !g.open) { g.dataset.done = '1'; g.open = true; paint(g); } };
+$('grp-all').addEventListener('click', () => { const all = groups.every((g) => g.open); groups.forEach((g) => { if (all) g.open = false; else open(g); }); label(); }); addEventListener('beforeprint', () => groups.forEach(open));
+function reveal(el) { open(el.closest('details.grp')); el.scrollIntoView({behavior: calmly() ? 'auto' : 'smooth', block: 'start'}); }
+const fromLink = () => { const el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el && el.closest('.pg')) reveal(el); };
+addEventListener('hashchange', fromLink); let first = true; dash.onData(() => { if (first && rows('stations').length) { first = false; setTimeout(fromLink, 60); } });
+
+// one line about what is inside each group
+const at = (id) => rows(id).find((r) => r.isle === state.isle), where = () => state.isle === 'all' ? 'nationwide' : 'in ' + NAMES[state.isle];
+live('g1', (el) => { const c = rows('isle_cap').filter((r) => r.isle === state.isle && r.fuel !== 'Storage'), top = d3.greatest(c, (r) => r.mw); el.textContent = top ? f1(d3.sum(c, (r) => r.mw) / 1000) + ' GW of plants ' + where() + '. ' + top.fuel + ' is the largest, at ' + f1(top.share_pct) + '%.' : ''; });
+live('g2', (el) => { const n = (k) => (rows('alerts').find((r) => r.alert === k) || {}).count; el.textContent = n('Red') ? 'Visayas had ' + f0(n('Yellow')) + ' yellow and ' + f0(n('Red')) + ' red alerts from January to November 2026.' : ''; });
+live('g3', (el) => { const r = at('planned_totals'); el.textContent = r ? f1(r.committed_gw) + ' GW of firm plans and ' + f1(r.indicative_gw) + ' GW of early plans ' + where() + '.' : ''; });
+live('g4', (el) => { const r = at('offgrid_isle'); el.textContent = r ? f0(r.installed_mw) + ' MW of small plants and ' + f0(r.running) + ' community microgrids ' + where() + '.' : ''; });
+live('g5', (el) => { const o = rows('owners').filter((r) => r.isle === state.isle && r.running > 0), t = d3.greatest(o, (r) => r.running); el.textContent = t ? f0(o.length) + ' company groups own existing plants ' + where() + '. ' + t.group + ' has the most.' : ''; });
+
+// ---- the map's key also filters it
+SHOW.push('mapkey'); dash.draw('mapkey', (el) => {
+  const had = el.contains(document.activeElement) ? [...el.children].indexOf(document.activeElement) : -1;
+  el.replaceChildren(...Object.keys(TYPES).map((f) => { const b = make('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(state.fuel === f)); const m = mark(f); m.removeAttribute('role'); m.removeAttribute('aria-label'); m.setAttribute('aria-hidden', 'true'); b.append(m, f); b.addEventListener('click', () => { state.fuel = state.fuel === f ? null : f; refilter(); }); return b; })); if (had >= 0) el.children[had].focus();
+});
+return {reveal, open, WORDS};
+})();

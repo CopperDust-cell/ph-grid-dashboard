@@ -49,9 +49,11 @@ dash.draw('ln-map', (el) => {
 const track = $('pn-track'), slides = [...track.children], calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tabs = slides.map((s) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s.dataset.tab; b.addEventListener('click', () => show(s)); return b; }); $('pn-tabs').append(...tabs);
 const show = (s, quick) => track.scrollTo({left: s.offsetLeft - track.offsetLeft, behavior: quick || calm() ? 'auto' : 'smooth'});
-const mark_ = () => { const i = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / (track.clientWidth + 12)))); tabs.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); };
+const mark_ = () => { const i = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / (track.clientWidth + 12)))); tabs.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i))); fit(); };
+const fit = () => { const i = tabs.findIndex((b) => b.getAttribute('aria-pressed') === 'true'); if (i >= 0) track.style.height = slides[i].offsetHeight + 'px'; }; // as tall as the view on show
 track.addEventListener('scroll', () => requestAnimationFrame(mark_), {passive: true}); mark_();
 let wide = 0; new ResizeObserver(() => { if (track.clientWidth === wide) return; const i = tabs.findIndex((b) => b.getAttribute('aria-pressed') === 'true'); wide = track.clientWidth; show(slides[Math.max(0, i)], true); }).observe(track);
+const grown = new ResizeObserver(() => fit()); slides.forEach((s) => grown.observe(s));
 
 // ---- short notes
 const extra = []; let at = 0, timer = null;

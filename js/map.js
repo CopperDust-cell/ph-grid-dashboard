@@ -26,7 +26,7 @@ function buildMap(el, old) {
   const isle = state.isle, all = isle === 'all', off = state.layer === 'offgrid', W = Math.max(280, el.clientWidth), proj = d3.geoMercator().center([122.05, 12.25]).scale(1).translate([0, 0]);
   const [lo, hi] = (off ? OFFVIEW : VIEW)[isle], a = proj(lo), b = proj(hi), k = W / (b[0] - a[0]), H = Math.round((a[1] - b[1]) * k);
   proj.scale(k).translate([-a[0] * k, -b[1] * k]);
-  const u = W < 460 ? 1 : Math.min(1.3, W / 460), z = all ? 1 : 1.5, mine = (g) => all || g === isle;
+  const u = (W < 460 ? 1 : Math.min(1.3, W / 460)) * (document.documentElement.classList.contains('big') ? 1.14 : 1), z = all ? 1 : 1.5, mine = (g) => all || g === isle;
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
     .attr('aria-label', 'Map of ' + (all ? 'the Luzon, Visayas and Mindanao grids' : NAMES[isle]) + (off ? ' with off-grid plants and microgrids' : ' with power stations, transmission lines and undersea cables'));
   const geo = svg.append('g').attr('class', 'wl-geo');
@@ -135,13 +135,13 @@ function buildMap(el, old) {
   svg.call(zoom).on('dblclick.zoom', null);
   const same = old && old.isle === isle && old.w === el.clientWidth && (old.layer === 'offgrid') === off;
   svg.call(zoom.transform, same ? mapView.t : d3.zoomIdentity);
-  return {w: el.clientWidth, isle, layer: state.layer, src: SRC.map((i) => dash.data(i).data), cb, marks, hex, lab, val, all};
+  return {w: el.clientWidth, big: document.documentElement.classList.contains('big'), isle, layer: state.layer, src: SRC.map((i) => dash.data(i).data), cb, marks, hex, lab, val, all};
 }
 LIVE.push('map');
 dash.draw('map', {
   mount: () => ({m: null}),
   update(el, made) {
-    const same = made.m && made.m.w === el.clientWidth && made.m.isle === state.isle && made.m.layer === state.layer && SRC.every((i, n) => dash.data(i).data === made.m.src[n]);
+    const same = made.m && made.m.w === el.clientWidth && made.m.big === document.documentElement.classList.contains('big') && made.m.isle === state.isle && made.m.layer === state.layer && SRC.every((i, n) => dash.data(i).data === made.m.src[n]);
     if (!same) made.m = buildMap(el, made.m);
     const row = cur(), m = made.m, now = isNow();
     m.marks.style('opacity', (d) => !onMap(d) ? .07 : m.all || d.grid === state.isle ? 1 : .25);
