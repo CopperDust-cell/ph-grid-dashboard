@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Philippine Grid Dashboard</title>
 <meta name="description" content="Estimated hourly demand (not real time), power plants, planned projects, transmission lines and undersea cables for Luzon, Visayas and Mindanao, from DOE and NGCP figures.">
-<meta name="theme-color" content="#0a1216">
+<meta name="theme-color" content="#090d18">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/styles.css?v=2026-12-31d">
+<link rel="stylesheet" href="css/styles.css?v=2026-12-31e">
 </head>
 <body>
 <p id="load-error" hidden>The data files didn’t load. Open this page through a web server, not by double-clicking the file. See the README.</p>
@@ -22,7 +22,7 @@
       <span class="wl-chip" data-view="now">Estimated, not metered</span>
       <span class="wl-chip" data-view="replay" hidden>Dispatch schedule, <span data-draw="chip-day" data-source="rtd">—</span></span>
     </div>
-    <div class="wl-date"><span data-draw="clock-date">—</span>, Manila<span class="wl-clock" data-draw="clock"></span></div>
+    <div class="wl-date"><span class="hd-lab" data-view="now">Estimate for</span> <b class="wl-clock" data-draw="clock"></b> <span class="hd-day"><span data-draw="clock-date">—</span>, Manila<span data-draw="sun"></span></span></div>
     <p class="wl-by">Designed by Aldrich Fenix and assisted by Claude Code</p>
   </header>
 
@@ -37,6 +37,8 @@
     <button type="button" data-isle-pick="vis" aria-pressed="false">Visayas</button>
     <button type="button" data-isle-pick="min" aria-pressed="false">Mindanao</button>
   </div>
+
+  <div class="tick" id="tick" role="region" aria-label="Short notes"><b id="tick-tag"></b><p id="tick-text"></p><button type="button" id="tick-next" aria-label="Next note">›</button><button type="button" id="tick-stop" aria-label="Pause the notes">❚❚</button></div>
 
   <div class="wl">
     <div class="wl-side">
@@ -54,7 +56,9 @@
       </div>
       <div class="wl-only" id="only" hidden><span>Showing only <b data-draw="only-name">—</b></span><button type="button" id="only-clear">Show all</button></div>
       <div class="wl-stage">
+        <canvas class="wx-cloud" id="wx-cloud" width="1" height="1" aria-hidden="true"></canvas>
         <div data-draw="map" data-source="estimate rtd stations sites infra lines cables" style="min-height:290px;position:relative"></div>
+        <canvas class="wx-wind" id="wx-wind" width="1" height="1" aria-hidden="true"></canvas>
         <div class="wl-zoom" role="group" aria-label="Zoom the map"><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-out" aria-label="Zoom out" disabled>−</button><button type="button" id="zoom-all" disabled>Reset</button></div>
       </div>
       <div class="wl-year" id="years" data-draw="years" hidden>
@@ -64,6 +68,7 @@
       </div>
       <div class="wl-pick" id="pick" data-draw="pick" role="region" aria-label="Details of the picked site" aria-live="polite" hidden></div>
       <div class="wl-lines"><span><i style="--w:3px;--c:#dfe8ea"></i>500 kV</span><span><i style="--w:2px;--c:#93a9b1"></i>230 kV</span><span><i style="--w:1px;--c:#7c929a"></i>138 and 115 kV</span><span><i style="--w:2px;--c:var(--flow)"></i>350 kV DC</span><span><i style="--w:4px;--c:var(--flow);--s:dashed"></i>Undersea cable</span></div>
+      <p class="wl-wind" id="wind-note" hidden><span id="wind-say"></span><button type="button" id="wind" aria-pressed="true">Stop the wind</button></p>
       <p class="wl-cap" data-layer-note="running">Existing plants of about 10 MW or more, plus the main off-grid ones, sized by capacity. The map doesn’t show which are generating right now. White hexagons are gas, LNG and oil sites. Tap any mark or cable for details.</p>
       <p class="wl-cap" data-layer-note="committed" hidden>Committed projects of 40 MW or more, placed by town. Tap a mark for the company and target year.</p>
       <p class="wl-cap" data-layer-note="indicative" hidden>Hollow marks are indicative projects: 100 MW or more in Luzon, 40 MW or more elsewhere. Offshore wind sites are only roughly placed.</p>
@@ -93,10 +98,6 @@
           <div><div class="wl-lab">From other countries</div><div class="wl-num">0 <small>MW</small></div></div>
           <p class="pg-sub">No cable links the grid to another country yet. DOE says a <a href="https://www.unescap.org/sites/default/d8files/event-documents/3b_Philippines%20Intervention.pdf" target="_blank" rel="noopener">cross-border link is being studied</a> with Brunei, Indonesia and Malaysia.</p>
         </div>
-        <h3 class="wl-h3">Between islands: most DOE plans to send by cable</h3>
-        <div class="im-flow" role="img" aria-label="Luzon and Mindanao can both send power to Visayas"><b>Luzon</b><span><em data-draw="im-luz" data-source="links">—</em> MW</span><b class="mid">Visayas</b><span class="rev"><em data-draw="im-min" data-source="links">—</em> MW</span><b>Mindanao</b></div>
-        <p class="pg-sub">At <span data-draw="im-time" data-source="estimate">—</span>, both cables at DOE’s limits (<span data-draw="im-most" data-source="links">—</span> MW) could cover up to <b data-draw="im-share" data-source="links estimate">—</b> of Visayas’ estimated demand. The real flow isn’t shown, because this page has no public live feed it may use.</p>
-        <p class="pg-sub"><span data-draw="im-july" data-source="island_imports">—</span> <a href="https://www.philstar.com/the-freeman/cebu-news/2026/07/14/2542013/doe-assures-enough-power-supply-despite-visayas-woes" target="_blank" rel="noopener">The Freeman</a></p>
         <h3 class="wl-h3">Net power moved in 2025, the latest full year</h3>
         <ul class="im-rows" data-draw="im-rows" data-source="transfers"></ul>
         <h3 class="wl-h3">Imported energy, from PSA</h3>
@@ -109,18 +110,69 @@
     </div>
 
     <div class="wl-side">
-      <section class="pg-card" id="now">
-        <div class="wl-head">
-          <div class="wl-hero"><div class="wl-lab" data-view="now">Estimated demand at <span data-draw="r-time" data-source="estimate">—</span>, <span data-draw="isle-1">—</span></div><div class="wl-lab" data-view="replay" hidden><span data-draw="isle-3">—</span>: demand in the market’s schedule at <span data-draw="r-time2" data-source="rtd">—</span></div><span class="wl-about" data-view="now" aria-label="about">≈</span><span class="wl-big" data-draw="r-total" data-source="estimate rtd" data-field="total">—</span><span>GW</span>
-            <div class="wl-likely" data-view="now">Likely <b data-draw="r-range" data-source="estimate">—</b> GW</div></div>
-          <div data-view="now"><div class="wl-lab">DOE’s supply, at least</div><div class="wl-num"><span data-draw="n-supply" data-source="week">—</span> <small>GW</small></div></div>
-          <div data-view="now"><div class="wl-lab">Spare, roughly</div><div class="wl-num"><span data-draw="n-spare" data-source="week estimate">—</span> <small>GW</small></div></div>
-          <div data-view="replay" hidden><div class="wl-lab">Generation scheduled</div><div class="wl-num"><span data-draw="r-gen" data-source="rtd" data-field="gen">—</span> <small>GW</small></div></div>
-          <div data-view="replay" hidden><div class="wl-lab">Demand left unserved</div><div class="wl-num"><span data-draw="r-cut" data-source="rtd" data-field="cut">—</span> <small>MW</small></div></div>
-          <div><div class="wl-lab">Spot price, Nov 2026</div><div class="wl-num">₱<span data-draw="r-price" data-source="iemop" data-field="price_php_kwh">—</span> <small>/kWh</small></div></div>
+
+
+      <section class="pg-card wall" id="now">
+        <div class="fig">
+          <div class="fig-a">
+            <div class="wl-lab" data-view="now"><span data-draw="fig-who">The Philippines</span> is using, about <span class="fig-tag" data-draw="fig-tag" hidden></span></div>
+            <div class="wl-lab" data-view="replay" hidden><span data-draw="isle-3">—</span>: demand in the market’s schedule at <span data-draw="r-time2" data-source="rtd">—</span></div>
+            <div class="fig-big"><span class="wl-big" data-draw="r-total" data-source="estimate rtd" data-field="total">—</span><span>GW</span></div>
+            <div class="fig-note" data-view="now">Likely <b data-draw="r-range" data-source="estimate">—</b> GW. <span data-draw="fig-peak"></span></div>
+          </div>
+          <div class="fig-b" data-view="now">
+            <div class="wl-lab">Spare, roughly</div>
+            <div class="fig-mid"><span data-draw="n-spare" data-source="week estimate">—</span> <small>GW</small></div>
+            <div class="fig-note">of at least <b data-draw="n-supply" data-source="week">—</b> GW DOE expected</div>
+            <div class="fig-spark" data-draw="fig-spark" data-source="week estimate"></div>
+          </div>
+          <div class="fig-b" data-view="replay" hidden><div class="wl-lab">Generation scheduled</div><div class="fig-mid"><span data-draw="r-gen" data-source="rtd" data-field="gen">—</span> <small>GW</small></div><div class="fig-note">Left unserved: <span data-draw="r-cut" data-source="rtd" data-field="cut">—</span> MW</div></div>
+          <div class="fig-c">
+            <div class="wl-lab">Renewable power</div>
+            <div class="fig-mid"><span data-draw="co-re" data-source="mix_now">—</span></div>
+            <div class="fig-note">of 2026 generation nationwide, DOE says</div>
+            <div class="fig-note">Spot price, Nov 2026: <b>₱<span data-draw="r-price" data-source="iemop" data-field="price_php_kwh">—</span></b> per kWh</div>
+          </div>
         </div>
-        <div class="wl-daybox" id="day">
-          <h3 class="wl-h3"><span data-view="now">Estimated demand</span><span data-view="replay" hidden>Demand</span> through the day, <span data-draw="isle-5">—</span></h3>
+        <p class="wl-old" id="old-outlook" data-draw="n-old" data-source="week" hidden></p>
+        <p class="wl-say" data-say="in" hidden>Visayas was scheduled to bring in <b data-draw="r-visin" data-source="rtd">—</b> MW from its neighbours, <b data-draw="r-vispct" data-source="rtd">—</b> of its demand.</p>
+        <p class="wl-say" data-say="out" hidden>Visayas was scheduled to send a net <b data-draw="r-visout" data-source="rtd">—</b> MW to its neighbours.</p>
+        <details class="wl-how" id="live-status">
+          <summary>How is this estimated?</summary>
+          <p class="pg-sub" data-view="now">Based on DOE’s outlook for <b data-draw="n-week" data-source="week">—</b> and NGCP’s hourly demand on <b data-draw="n-type">—</b>, <span data-draw="n-years" data-source="fit_year">—</span>.</p>
+          <p class="pg-sub">No agency gives the public a meter reading that this page can load, so the demand shown is an estimate that follows the clock. It takes the usual hours for this month and kind of day from NGCP’s “Hourly Demand per Grid” file, then scales them to the highs in DOE’s newest weekly outlook.</p>
+          <p class="pg-sub needs-market">“Past day, dispatched” plays back IEMOP’s 5-minute dispatch schedule. The market sets it from a demand forecast just before each interval, so it isn’t meter data either. Unserved demand is what the schedule left out, not a count of brownouts.</p>
+          <p class="pg-sub">Tested against NGCP’s demand for <span data-draw="t-year" data-source="fit_year">—</span>, the method was off by <b data-draw="t-err" data-source="fit_year" data-field="avg_error_pct" data-row="0">—</b> on average when the week’s true highs were known. DOE’s outlook adds its own error, and its Visayas figure looks high next to NGCP’s. The likely range is a rough 10% either way, because there are no public live readings to test it against.</p>
+          <p class="pg-sub">Last checked for new DOE and NGCP figures: <b data-draw="last-check" data-source="lastcheck">—</b>.</p>
+        </details>
+        <p class="wl-cap pg-src" style="margin-left:0">Spot price: IEMOP, as reported by <a href="https://context.ph/2026/12/16/lower-power-market-proces-in-november-maybease-december-electricity-bills/" target="_blank" rel="noopener">Context.ph</a>.</p>
+      </section>
+
+      <section class="pg-card wall" id="mix">
+        <h2 class="pg-h2">Where the electricity comes from, <span data-draw="isle-6">—</span></h2>
+        <div class="wl-mix" data-draw="mixbar" data-source="isle_mix" role="img" aria-label="Share of 2025 generation"></div>
+        <p class="pg-sub">DOE’s figures for 2025, the latest full year: <b data-draw="m-twh" data-source="isle_mix" data-field="total_twh">—</b> TWh made here, none imported from other countries. Renewables rose from <span data-draw="mix-was" data-source="mix_now">—</span> last year to <b data-draw="mix-re" data-source="mix_now">—</b> in 2026, DOE said in December.</p>
+      </section>
+
+      <div class="duo">
+      <section class="pg-card wall" id="frequency" data-wall>
+        <h2 class="pg-h2">Grid frequency</h2>
+        <p class="fq-note"><b>Not a live reading.</b> Turn the dial, or tap a date.</p>
+        <div class="fq-dial" data-draw="freq" data-source="frequency_limits frequency_events" style="min-height:150px"></div>
+        <div class="fq-num"><b data-draw="freq-num">60</b> Hz</div>
+        <input class="wl-range sg-hz" id="hz" type="range" min="58.6" max="61.4" step="0.01" value="60" aria-label="Try a frequency, in hertz">
+        <div class="wl-ctl" data-draw="freq-picks" role="group" aria-label="Target and real events"></div>
+        <p class="sg-say" data-draw="freq-say" aria-live="polite"></p>
+        <details class="wl-how"><summary>About the limits and dates</summary>
+          <p class="pg-sub">The grid aims for 60 Hz. It drops when demand outruns supply and rises when there is too much. This page hasn’t found a public live reading, so the dial shows the target until you move it.</p>
+          <p class="pg-sub">Green: 59.7 to 60.3 Hz, the Philippine Grid Code’s normal limits. Amber: 59.4 to 60.6 Hz, allowed <a href="https://legacy.doe.gov.ph/sites/default/files/pdf/announcements/draft-dc-on-paa-annex-a.pdf" target="_blank" rel="noopener">after one major loss</a>. Diamonds: real drops, from the <a href="https://pia.gov.ph/news/doe-probes-ngcp-over-massive-outages-insists-baseline-power-remains-stable/" target="_blank" rel="noopener">Philippine Information Agency</a> for 2026 and <a href="https://legacy.doe.gov.ph/sites/default/files/pdf/electric_power/power_situationer/ANNEX%202.%20TRANSMISSION%20SIGNIFICANT%20INCIDENTS.pdf" target="_blank" rel="noopener">DOE’s incident list</a> for 2022. Direct-current cables join the three grids, so each keeps its own frequency.</p>
+        </details>
+      </section>
+      <section class="pg-card wall" id="panel" aria-label="More views">
+        <div class="pn-tabs" id="pn-tabs" role="group" aria-label="Choose a view"></div>
+        <div class="pn-track" id="pn-track">
+        <div class="pn-slide" id="day" data-tab="Today">
+          <h3 class="pn-h"><span data-view="now">Estimated demand</span><span data-view="replay" hidden>Demand</span> through the day, <span data-draw="isle-5">—</span></h3>
           <p class="pg-sub" data-view="now">Drag along the chart to change the time. The numbers above and on the map follow.</p>
           <div class="pg-chart" data-draw="daychart" data-source="estimate rtd" style="min-height:170px"></div>
           <input class="wl-range" id="slot" type="range" min="0" max="287" step="1" aria-label="Time of day">
@@ -130,22 +182,23 @@
             <select class="dash-select" data-view="replay" hidden data-draw="dayselect" data-source="rtd" aria-label="Day to replay"></select>
           </div>
         </div>
-        <p class="wl-say" data-view="now">Based on DOE’s outlook for <b data-draw="n-week" data-source="week">—</b> and NGCP’s hourly demand on <b data-draw="n-type">—</b>, <span data-draw="n-years" data-source="fit_year">—</span>.</p>
-        <p class="wl-old" id="old-outlook" data-draw="n-old" data-source="week" hidden></p>
-        <p class="wl-say" data-say="in" hidden>Visayas was scheduled to bring in <b data-draw="r-visin" data-source="rtd">—</b> MW from its neighbours, <b data-draw="r-vispct" data-source="rtd">—</b> of its demand.</p>
-        <p class="wl-say" data-say="out" hidden>Visayas was scheduled to send a net <b data-draw="r-visout" data-source="rtd">—</b> MW to its neighbours.</p>
-        <details class="wl-how" id="live-status">
-          <summary>How is this estimated?</summary>
-          <p class="pg-sub">No agency gives the public a meter reading that this page can load, so the demand shown is an estimate that follows the clock. It takes the usual hours for this month and kind of day from NGCP’s “Hourly Demand per Grid” file, then scales them to the highs in DOE’s newest weekly outlook.</p>
-          <p class="pg-sub needs-market">“Past day, dispatched” plays back IEMOP’s 5-minute dispatch schedule. The market sets it from a demand forecast just before each interval, so it isn’t meter data either. Unserved demand is what the schedule left out, not a count of brownouts.</p>
-          <p class="pg-sub">Tested against NGCP’s demand for <span data-draw="t-year" data-source="fit_year">—</span>, the method was off by <b data-draw="t-err" data-source="fit_year" data-field="avg_error_pct" data-row="0">—</b> on average when the week’s true highs were known. DOE’s outlook adds its own error, and its Visayas figure looks high next to NGCP’s. The likely range is a rough 10% either way, because there are no public live readings to test it against.</p>
-          <p class="pg-sub">Last checked for new DOE and NGCP figures: <b data-draw="last-check" data-source="lastcheck">—</b>.</p>
-        </details>
-        <p class="wl-cap pg-src" style="margin-left:0">Spot price: IEMOP, as reported by <a href="https://context.ph/2026/12/16/lower-power-market-proces-in-november-maybease-december-electricity-bills/" target="_blank" rel="noopener">Context.ph</a>.</p>
-      </section>
-
-      <section class="pg-card" id="carbon">
-        <h2 class="pg-h2">Estimated carbon output, <span data-draw="isle-11">—</span></h2>
+        <div class="pn-slide" id="links" data-tab="Into Visayas">
+          <h3 class="pn-h">Luzon and Mindanao → Visayas</h3>
+          <div class="ln">
+            <div class="ln-map" data-draw="ln-map" data-source="cables" style="min-height:190px"></div>
+            <div>
+              <div class="wl-lab">Visayas is using, about</div>
+              <div class="fig-mid"><span data-draw="ln-use" data-source="estimate">—</span> <small>GW</small></div>
+              <div class="ln-bar" role="img" aria-label="Share of Visayas demand the cables could cover"><i data-draw="ln-fill"></i></div>
+              <p class="fig-note">Cables could cover up to <b data-draw="im-share" data-source="links estimate">—</b></p>
+              <dl class="ln-rows"><dt>From Luzon, up to</dt><dd><span data-draw="im-luz" data-source="links">—</span> MW</dd><dt>From Mindanao, up to</dt><dd><span data-draw="im-min" data-source="links">—</span> MW</dd></dl>
+            </div>
+          </div>
+          <p class="pg-sub">These are DOE’s limits at <span data-draw="im-time" data-source="estimate">—</span>’s estimated demand, not the live flow.</p>
+  <p class="pg-sub"><span data-draw="im-july" data-source="island_imports">—</span> <a href="https://www.philstar.com/the-freeman/cebu-news/2026/07/14/2542013/doe-assures-enough-power-supply-despite-visayas-woes" target="_blank" rel="noopener">The Freeman</a></p>
+        </div>
+        <div class="pn-slide" id="carbon" data-tab="Carbon">
+          <h3 class="pn-h">Estimated carbon output, <span data-draw="isle-11">—</span></h3>
         <div class="wl-lab" style="margin-top:10px">CO₂ from the power being used at <span data-draw="co-time" data-source="estimate">—</span></div>
         <div class="sg-big"><b data-draw="co-now" data-source="carbon estimate">—</b> <span>tonnes an hour</span></div>
         <div class="wl-three">
@@ -163,7 +216,15 @@
           <p class="pg-sub">The high end adds the gap found for 2025, when <a href="https://legacy.doe.gov.ph/sites/default/files/pdf/pep/PEP%202023-2050%20Vol.%20III_0.pdf" target="_blank" rel="noopener">DOE’s plan</a> projected more CO₂ than this sum gives.</p>
           <p class="pg-sub">It uses one yearly mix, so it can’t show cleaner hours, such as sunny middays. The demand estimate’s own 10% either way comes on top.</p>
         </details>
+        </div>
+        <div class="pn-slide" id="weather" data-tab="Weather">
+          <h3 class="pn-h">Weather at the big wind and solar farms</h3>
+          <div id="wx" aria-live="polite"><p class="pg-sub">Loading the weather…</p></div>
+          <p class="pg-sub">A weather model’s figures for the site, not what the plant is making. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+        </div>
+        </div>
       </section>
+      </div>
 
       <section class="pg-card" id="energy">
         <h2 class="pg-h2">Power stations by energy type, <span data-draw="isle-4">—</span></h2>
@@ -177,27 +238,12 @@
           <div class="pg-chart" data-draw="gridbars" data-source="estimate rtd" style="min-height:138px"></div>
         </section>
 
-      <section class="pg-card" id="mix">
-        <h2 class="pg-h2">What was generated in 2025, <span data-draw="isle-6">—</span></h2>
-        <p class="pg-sub"><b data-draw="m-twh" data-source="isle_mix" data-field="total_twh">—</b> TWh in all, the latest full year. In December 2026, DOE put the national renewable share at <b data-draw="mix-re" data-source="mix_now">—</b>, up from <span data-draw="mix-was" data-source="mix_now">—</span> a year before.</p>
-        <div class="wl-mix" data-draw="mixbar" data-source="isle_mix" role="img" aria-label="Share of 2025 generation: coal and oil, natural gas, renewables"></div>
-        <div class="wl-key"><span class="k-f">Coal and oil <b data-draw="m-coal" data-source="isle_mix" data-field="coal_oil_pct">—</b></span><span class="k-g">Natural gas <b data-draw="m-gas" data-source="isle_mix" data-field="gas_pct">—</b></span><span class="k-r">Renewables <b data-draw="m-re" data-source="isle_mix" data-field="renewables_pct">—</b></span></div>
-      </section>
 
         <section class="pg-card" id="alerts" data-isle="all vis">
           <h2 class="pg-h2">Visayas grid alerts in 2026</h2>
           <p class="pg-sub">January to November, by NGCP’s count.</p>
           <div class="pg-chart" data-draw="alertbars" data-source="alerts" style="min-height:92px"></div>
         </section>
-      <section class="pg-card" id="frequency">
-        <h2 class="pg-h2">Grid frequency</h2>
-        <p class="pg-sub">The grid aims for 60 Hz. It drops when demand outruns supply and rises when there is too much. <b>This isn’t a live reading:</b> this page hasn’t found a public one. Drag the slider, or tap a date to see a real drop.</p>
-        <div class="pg-chart sg-freq" data-draw="freq" data-source="frequency_limits frequency_events" style="min-height:92px"></div>
-        <input class="wl-range sg-hz" id="hz" type="range" min="58.6" max="61.4" step="0.01" value="60" aria-label="Try a frequency, in hertz">
-        <div class="wl-ctl" data-draw="freq-picks" role="group" aria-label="Target and real events"></div>
-        <p class="sg-say" data-draw="freq-say" aria-live="polite"></p>
-        <p class="wl-cap" style="margin-left:0">Green: 59.7 to 60.3 Hz, the Philippine Grid Code’s normal limits. Amber: 59.4 to 60.6 Hz, allowed <a href="https://legacy.doe.gov.ph/sites/default/files/pdf/announcements/draft-dc-on-paa-annex-a.pdf" target="_blank" rel="noopener">after one major loss</a>. Diamonds: real drops, from the <a href="https://pia.gov.ph/news/doe-probes-ngcp-over-massive-outages-insists-baseline-power-remains-stable/" target="_blank" rel="noopener">Philippine Information Agency</a> for 2026 and <a href="https://legacy.doe.gov.ph/sites/default/files/pdf/electric_power/power_situationer/ANNEX%202.%20TRANSMISSION%20SIGNIFICANT%20INCIDENTS.pdf" target="_blank" rel="noopener">DOE’s incident list</a> for 2022. Direct-current cables join the three grids, so each keeps its own frequency.</p>
-      </section>
     </div>
   </div>
 
@@ -471,12 +517,14 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
-<script src="js/geo.js?v=2026-12-31d"></script>
-<script src="js/dash.js?v=2026-12-31d"></script>
-<script src="js/app.js?v=2026-12-31d"></script>
-<script src="js/map.js?v=2026-12-31d"></script>
-<script src="js/explore.js?v=2026-12-31d"></script>
-<script src="js/signals.js?v=2026-12-31d"></script>
-<script src="js/chat.js?v=2026-12-31d"></script>
+<script src="js/geo.js?v=2026-12-31e"></script>
+<script src="js/dash.js?v=2026-12-31e"></script>
+<script src="js/app.js?v=2026-12-31e"></script>
+<script src="js/map.js?v=2026-12-31e"></script>
+<script src="js/explore.js?v=2026-12-31e"></script>
+<script src="js/signals.js?v=2026-12-31e"></script>
+<script src="js/wall.js?v=2026-12-31e"></script>
+<script src="js/weather.js?v=2026-12-31e"></script>
+<script src="js/chat.js?v=2026-12-31e"></script>
 </body>
 </html>
