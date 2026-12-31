@@ -38,17 +38,20 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `js/wall.js` | Headline figures, the flick-through panel, and the strip of short notes |
 | `js/weather.js` | Live wind and cloud on the map, from Open-Meteo |
 | `js/friendly.js` | The plain answer at the top, word explanations, help, larger text, and the folding groups |
+| `js/kultura.js` | The Filipino greeting and answer, everyday comparisons, and the weave pattern for each island group |
 | `js/chat.js` | “Ask about this page”: looks answers up in the page’s data, without AI |
 | `js/dash.js` | Loads the data files and redraws the page |
 | `js/geo.js` | Island outlines |
 | `data/datasets.json` | Every data file, with its title, description and source link |
 | `data/*.json` | The data, one row per line |
 | `data/sites/` | Planned project sites, split into three files |
+| `data/routes/` | Mapped power line routes, one file per island group |
 | `scripts/project_sites.py` | Project, plant and company lists, edited by hand |
 | `scripts/offgrid_lists.py` | Off-grid islands, their plants and microgrids, edited by hand |
 | `scripts/build_sites.py` | Turns those lists into `data/sites/`, `stations.json`, `infra.json` and the off-grid files |
 | `scripts/add_updates.py` | Checks and adds new DOE and NGCP outlooks |
 | `scripts/build_day_pattern.py` | Turns NGCP's hourly demand file into `data/day_pattern.json`, `data/day_fit.json` and `data/demand_year.json` |
+| `scripts/build_transmission.py` | Turns an OpenStreetMap extract into `data/routes/` and `data/substations.json` |
 | `scripts/check_data.py` | Checks totals against DOE's printed figures |
 
 After changing a script or the styles, change the `?v=` tag on its line in `index.html`, so browsers fetch the new file.
@@ -102,7 +105,9 @@ If you have permission, save the file as `data/market/rtd.json` and the replay s
 - The split of committed solar, wind, hydro and biomass between Luzon and Visayas was worked out from DOE's July 2026 Luzon list, and could be off by a few hundred MW.
 - Mapped sites cover 88% of committed MW in Luzon, 56% in Visayas and 52% in Mindanao. For indicative projects it is 83%, 91% and 90%.
 - Site positions are approximate: most are placed by town, and offshore wind farms by hand.
-- Transmission lines are drawn straight between substations.
+- Power line routes and substations are from OpenStreetMap as of April 2019, so newer ones are missing. 49 of the 115 listed NGCP lines have no mapped route and are drawn straight and dashed.
+- 69 kV and local utility lines are mostly missing: no public official source with exact positions was found, and only 55 km of 69 kV line is mapped in the copy used.
+- Watts per person divide estimated demand by PSA's 2024 census. The census also counts people on off-grid islands, so the figure is slightly low.
 - Parent company groups, and operators in Visayas and Mindanao, were matched by hand.
 
 ## License

@@ -91,5 +91,15 @@ if not 0.6 * high < low < high:
     problems.append('The two carbon figures for 2025 are too far apart')
 print(f"     Visayas took in at least {(used['vis']['demand_mwh'] - made['vis']) / 1e6:.2f} TWh in 2025")
 
+routes, subs = [r for g in ('luz', 'vis', 'min') for r in load(f'routes/{g}.json')], load('substations.json')
+if len({s['id'] for s in subs}) != len(subs):
+    problems.append('substations.json has repeated ids')
+for name, x, y in [(s['name'] or s['id'], s['lon'], s['lat']) for s in subs] + [('a route', *p) for r in routes for p in r['pts']]:
+    if not (4.5 < y < 21.5 and 116 < x < 127.5):
+        problems.append(f'{name} is outside the Philippines')
+print(f"     power lines: {sum(r['km'] for r in routes):,.0f} km of mapped routes and {len(subs)} substations; {sum(1 for r in load('lines.json') if r.get('routed'))} of {len(load('lines.json'))} listed lines have a route")
+if sum(r['people'] for r in load('population.json')) != 112729484:
+    problems.append("population.json doesn't add up to the 2024 census")
+
 print('\n'.join(['', 'Problems:'] + problems) if problems else '\nAll checks passed.')
 sys.exit(bool(problems))

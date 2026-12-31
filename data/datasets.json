@@ -134,8 +134,26 @@
     "id": "lines",
     "file": "lines.json",
     "title": "Main transmission lines",
-    "description": "NGCP lines of 115 kV and up from OpenStreetMap's list, drawn straight between substations. Cable connections and eastern Mindanao were added by hand.",
+    "description": "NGCP lines of 115 kV and up from OpenStreetMap's list. Lines marked routed have a mapped route in data/routes; the rest are drawn straight between substations. Cable connections and eastern Mindanao were added by hand.",
     "link": "https://wiki.openstreetmap.org/wiki/Power_networks/Philippines/List_of_power_lines"
+  },
+  {
+    "id": "routes",
+    "file": [
+      "routes/luz.json",
+      "routes/vis.json",
+      "routes/min.json"
+    ],
+    "title": "Mapped power line routes",
+    "description": "Routes of power lines and cables mapped by OpenStreetMap volunteers, from OpenGridMap's April 2019 extract, simplified to about 60 metres. Lines below 69 kV are marked local. ODbL 1.0.",
+    "link": "https://github.com/OpenGridMap/transnet-models/tree/master/asia/philippines"
+  },
+  {
+    "id": "substations",
+    "file": "substations.json",
+    "title": "Mapped substations",
+    "description": "Substations mapped by OpenStreetMap volunteers, from the same April 2019 extract, with voltage and operator where the map gives them. ODbL 1.0.",
+    "link": "https://github.com/OpenGridMap/transnet-models/tree/master/asia/philippines"
   },
   {
     "id": "links",
@@ -252,5 +270,12 @@
     "title": "Power stations on the main grids",
     "description": "Plants of 40 MW or more in Luzon from DOE's list at 30 September 2026. Smaller plants, Visayas and Mindanao mostly from a public copy of DOE's 2024 list, kept where they fit DOE's September 2026 totals. Each row names its source.",
     "link": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/DOE-EPIMB_LoEPP%20as%20of%20September%202026_Luzon%20Grid.pdf?prefix=dev%2Fmedia"
+  },
+  {
+    "id": "population",
+    "file": "population.json",
+    "title": "People in each island group, 2024",
+    "description": "PSA's 2024 Census of Population, added up from its regions. Luzon is the national total of 112,729,484 minus Visayas and Mindanao.",
+    "link": "https://ptvnews.ph/ph-population-reaches-1127-m-psa/"
   }
 ]
