@@ -1,4 +1,4 @@
 [
-{"area": "Luzon and Visayas", "grids": "luz vis", "years": "2022–2024", "operating_margin_t_mwh": 0.731, "cm_wind_solar_t_mwh": 0.7446, "cm_other_t_mwh": 0.7582},
-{"area": "Mindanao", "grids": "min", "years": "2019–2021", "operating_margin_t_mwh": 0.85223, "cm_wind_solar_t_mwh": 0.83476, "cm_other_t_mwh": 0.8173}
+{"area": "Luzon and Visayas", "grids": "luz vis", "years": "2022–2024", "operating_margin_t_mwh": 0.731, "build_margin_t_mwh": 0.7855, "cm_wind_solar_t_mwh": 0.7446, "cm_other_t_mwh": 0.7582},
+{"area": "Mindanao", "grids": "min", "years": "2022–2024", "operating_margin_t_mwh": 0.8519, "build_margin_t_mwh": 0.7427, "cm_wind_solar_t_mwh": 0.8246, "cm_other_t_mwh": 0.7973}
 ]

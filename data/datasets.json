@@ -79,7 +79,7 @@
     "id": "grid_factors",
     "file": "grid_factors.json",
     "title": "DOE grid emission factors",
-    "description": "National Grid Emission Factors in tonnes of CO2 per MWh. Luzon and Visayas: DOE's 2022 to 2024 factors, as quoted in a November 2026 preprint because DOE's own file is a scanned image. The operating margin is worked back from the two quoted combined margins, a sum that gives DOE's printed value exactly for both earlier periods tried. Mindanao: 2019 to 2021, from Table 7 of DOE's Philippine Energy Plan, Volume III.",
+    "description": "National Grid Emission Factors for 2022 to 2024 in tonnes of CO2 per MWh, copied by hand from DOE's published table. The operating margin covers plants other than low-cost and must-run ones, which here means mostly coal, gas and oil.",
     "link": "https://doe.gov.ph/national-grid-emission-factor"
   },
   {
