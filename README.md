@@ -38,6 +38,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `js/avail.js` | Plant availability: a map and list of units NGCP or DOE named as out, on maintenance or on reduced output |
 | `js/hazard.js` | Typhoon replay, active faults and volcanoes over the mapped grid |
 | `js/area.js` | Your province: views for LGU planners, developers, businesses and investors |
+| `js/future.js` | How much power will we need? An estimate to 2040, and when building would have to start |
 | `js/kuryente.js`, `css/kuryente.css` | The street of power poles, the kontador and the breaker panel |
 | `js/co2.js` | CO₂ from coal and gas plants each year since 1990 |
 | `js/wall.js` | Headline figures, the flick-through panel, and the strip of short notes |
@@ -114,6 +115,7 @@ If you have permission, save the file as `data/market/rtd.json` and the replay s
 - The split of committed solar, wind, hydro and biomass between Luzon and Visayas was worked out from DOE's July 2026 Luzon list, and could be off by a few hundred MW.
 - Mapped sites cover 88% of committed MW in Luzon, 56% in Visayas and 52% in Mindanao. For indicative projects it is 83%, 91% and 90%.
 - Site positions are approximate: most are placed by town, and offshore wind farms by hand.
+- The future demand section is this page's own projection of past growth, not a DOE forecast. Tested on past years, its 10-year estimates were 3 to 13% too low.
 - The hazard layers show what is near a fault, a volcano or a past typhoon's path. They don't predict damage, and floods, landslides and storm surge aren't included.
 - Plant availability shows only units named in public notices, with the date of the last report. It is not live status.
 - CO₂ from coal and gas plants is estimated from power made, not measured. Every year uses open data or Philippine government figures, but the likely range uses IPCC's guidelines, which have no open licence. See [DATA_SOURCES.md](DATA_SOURCES.md) for each step.

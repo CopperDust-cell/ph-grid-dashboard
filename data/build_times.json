@@ -1,0 +1,11 @@
+[
+{"type": "Batteries", "years": 1},
+{"type": "Solar", "years": 2},
+{"type": "Wind, on land", "years": 3},
+{"type": "Gas, combined cycle", "years": 3},
+{"type": "Wind, at sea", "years": 4},
+{"type": "Geothermal", "years": 4},
+{"type": "Hydro", "years": 4},
+{"type": "Biomass", "years": 5},
+{"type": "Nuclear", "years": 6}
+]

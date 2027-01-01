@@ -123,6 +123,20 @@ days = load('outage_totals.json')
 if [r['date'] for r in days] != sorted({r['date'] for r in days}):
     problems.append('outage_totals.json needs one row for each date, in order')
 
+use = load('energy_use.json')
+if [r['year'] for r in use] != list(range(2003, 2026)):
+    problems.append('energy_use.json needs one row for every year from 2003 to 2025')
+for r in use:
+    if r['sales_gwh'] and abs(r['homes_gwh'] + r['commercial_gwh'] + r['industry_gwh'] + r['others_gwh'] - r['sales_gwh']) > 2:
+        problems.append(f"energy_use.json: {r['year']} doesn't add up to DOE's sales")
+luz = {r['use']: r['mwh'] / 1000 for r in load('luzon_use.json')}
+if not luz['Homes'] < use[-1]['homes_gwh'] or not luz['Industry'] < use[-1]['industry_gwh'] or not luz['Commercial'] < use[-1]['commercial_gwh']:
+    problems.append('energy_use.json: the whole country uses less than Luzon')
+if any(not r['low_thousand'] <= r['middle_thousand'] <= r['high_thousand'] for r in load('population_outlook.json')):
+    problems.append('population_outlook.json: the scenarios are out of order')
+trend = lambda k: (k(use[-1]) / k(use[0])) ** (1 / 22)
+print(f"     yearly growth since 2003: homes per person {100 * trend(lambda r: r['homes_gwh'] / r['people']) - 100:.1f}%, industry {100 * trend(lambda r: r['industry_gwh']) - 100:.1f}%, offices and shops {100 * trend(lambda r: r['commercial_gwh']) - 100:.1f}%")
+
 near = {r['k']: r for f in ('plants', 'others') for r in load(f'exposure/{f}.json')}
 storms, areas, cracks, peaks = [s for f in ('2004-2013', '2014-2024') for s in load(f'typhoons/{f}.json')], load('provinces.json'), load('faults.json'), load('volcanoes.json')
 sites = [r for f in ('stations', 'sites/committed', 'sites/indicative-luzon', 'sites/indicative-visayas-mindanao', 'offgrid_plants', 'microgrids') for r in load(f + '.json') if r.get('lat') is not None]
