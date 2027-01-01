@@ -121,7 +121,7 @@ dash.draw('hz-map', (el) => {
   if (on.fault) faultLines(m, 1.3);
   const gale = m.svg.append('path').attr('class', 'hz-gale'), eye = m.svg.append('path').attr('class', 'hz-now'), track = m.svg.append('path').attr('class', 'hz-track');
   const data = places().map((p, i) => ({...p, i})).filter((p) => (p.kind === 'plant' || p.kind === 'sub') && (state.isle === 'all' || p.r.grid === state.isle)).sort((a, b) => (b.r.mw || 0) - (a.r.mw || 0));
-  const marks = m.svg.append('g').selectAll('path').data(data).join('path').attr('d', (q) => d3.symbol(q.kind === 'sub' ? d3.symbolSquare : d3.symbolCircle, q.kind === 'sub' ? 9 : 16 + q.r.mw * .12)()).attr('transform', (q) => 'translate(' + m.p([q.r.lon, q.r.lat]).map((v) => v.toFixed(1)) + ')').style('stroke', '#052229').style('stroke-width', .7);
+  const marks = m.svg.append('g').selectAll('path').data(data).join('path').attr('d', (q) => d3.symbol(q.kind === 'sub' ? d3.symbolSquare : d3.symbolCircle, q.kind === 'sub' ? 9 : 16 + q.r.mw * .12)()).attr('transform', (q) => 'translate(' + m.p([q.r.lon, q.r.lat]).map((v) => v.toFixed(1)) + ')').style('stroke', 'var(--n052229)').style('stroke-width', .7);
   if (on.volcano) volcanoMarks(m, 46);
   made = {shape, swath, now: eye, gale, track, marks, path: (h) => m.line(h.map((q) => [q[2], q[1]]))}; move();
 });
