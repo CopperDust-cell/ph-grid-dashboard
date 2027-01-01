@@ -54,7 +54,7 @@ const WIRES = {500: ['500 kV', '#fff2c4', 3.2], 350: ['350 kV DC', '#ff9b5e', 2.
 const bandOf = (r) => { const v = Array.isArray(r.kv) ? r.kv[0] : r.kv; return r.local || (v && v < 60) ? 'local' : !v ? 'none' : v >= 400 ? '500' : v >= 300 ? '350' : v >= 200 ? '230' : v >= 100 ? '138' : '69'; };
 const kvText = (r) => r.kv.length ? r.kv.join(', ') + ' kV' : 'Voltage not stated';
 dash.calc('subs', {inputs: ['substations'], title: 'Mapped substations', description: 'Substations from OpenStreetMap, with a readable name.',
-  fn: (substations) => substations.map((r) => ({...r, sub: true, named: !!r.name, name: r.name ? r.name + (/(station|terminal|switchyard|company|cooperative|coop\. inc\.\(zone3\)|13\.8|power co\.)$/i.test(r.name) ? '' : ' substation') : r.operator ? 'Substation of ' + r.operator : 'Unnamed substation'}))});
+  fn: (substations) => substations.map((r) => ({...r, sub: true, named: !!r.name, name: r.name ? r.name + (/(station|terminal|switchyard|company|cooperative|coop\. inc\.\(zone3\)|13\.8|power co\.)$|sub-?station/i.test(r.name) ? '' : ' substation') : r.operator ? 'Substation of ' + r.operator : 'Unnamed substation'}))});
 dash.calc('wires', {inputs: ['routes', 'subs'], title: 'Mapped power lines, km', description: 'Length of mapped routes and number of mapped substations by voltage, for each island group.',
   fn: (routes, subs) => ['all', 'luz', 'vis', 'min'].flatMap((isle) => ['500', '350', '230', '138', '69', 'local', 'none'].map((band) => {
     const mine = (r) => (isle === 'all' || r.grid === isle) && bandOf(r) === band;
