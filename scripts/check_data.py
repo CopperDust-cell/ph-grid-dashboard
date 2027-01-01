@@ -123,5 +123,21 @@ days = load('outage_totals.json')
 if [r['date'] for r in days] != sorted({r['date'] for r in days}):
     problems.append('outage_totals.json needs one row for each date, in order')
 
+near = {r['k']: r for f in ('plants', 'others') for r in load(f'exposure/{f}.json')}
+storms, areas, cracks, peaks = [s for f in ('2004-2013', '2014-2024') for s in load(f'typhoons/{f}.json')], load('provinces.json'), load('faults.json'), load('volcanoes.json')
+sites = [r for f in ('stations', 'sites/committed', 'sites/indicative-luzon', 'sites/indicative-visayas-mindanao', 'offgrid_plants', 'microgrids') for r in load(f + '.json') if r.get('lat') is not None]
+wanted = {f"{r['name']}|{r['lat']:.10g}" for r in sites} | {s['id'] for s in subs}
+for key in sorted(wanted):
+    if key not in near:
+        problems.append(f'{key} has no hazard row: run scripts/build_hazards.py')
+for key, r in near.items():
+    if not (r['p'] < len(areas) and r['n'] < len(cracks) and r['w'] < len(peaks) and r['l'] < len(storms) and (r['l'] >= 0) == (r['t'] > 0) and 0 <= r['f'] < 600 and 0 <= r['v'] < 700):
+        problems.append(f'exposure: check {key}')
+if set(near) != wanted or len(peaks) != 24 or len({a['name'] for a in areas}) != len(areas):
+    problems.append('The hazard rows, volcanoes or provinces are not the expected number')
+if [s['start'] for s in storms] != sorted(s['start'] for s in storms) or any(a[0] >= b[0] for s in storms for a, b in zip(s['pts'], s['pts'][1:])):
+    problems.append('typhoons: storms or fixes are out of order')
+print(f"     hazards: {len(near):,} mapped sites against {len(cracks)} fault lines, {len(peaks)} volcanoes and {len(storms)} typhoons")
+
 print('\n'.join(['', 'Problems:'] + problems) if problems else '\nAll checks passed.')
 sys.exit(bool(problems))

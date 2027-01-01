@@ -36,6 +36,9 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `js/explore.js` | Search, the details card, the target-year slider and the section bar |
 | `js/signals.js` | Carbon output, grid frequency and power imports, with one live request to PSA’s OpenSTAT API |
 | `js/avail.js` | Plant availability: units NGCP or DOE named as out, on maintenance or on reduced output |
+| `js/hazard.js` | Typhoon replay, active faults and volcanoes over the mapped grid |
+| `js/area.js` | Your province: views for LGU planners, developers, businesses and investors |
+| `js/kuryente.js`, `css/kuryente.css` | The street of power poles, the kontador and the breaker panel |
 | `js/co2.js` | CO₂ from coal and gas plants each year since 1990 |
 | `js/wall.js` | Headline figures, the flick-through panel, and the strip of short notes |
 | `js/weather.js` | Live wind and cloud on the map, from Open-Meteo |
@@ -51,6 +54,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `scripts/project_sites.py` | Project, plant and company lists, edited by hand |
 | `scripts/offgrid_lists.py` | Off-grid islands, their plants and microgrids, edited by hand |
 | `scripts/build_sites.py` | Turns those lists into `data/sites/`, `stations.json`, `infra.json` and the off-grid files |
+| `scripts/build_hazards.py` | Builds the hazard and province files from three open downloads |
 | `scripts/add_updates.py` | Checks and adds new DOE and NGCP outlooks and plant availability reports |
 | `scripts/build_day_pattern.py` | Turns NGCP's hourly demand file into `data/day_pattern.json`, `data/day_fit.json` and `data/demand_year.json` |
 | `scripts/build_transmission.py` | Turns an OpenStreetMap extract into `data/routes/` and `data/substations.json` |
@@ -70,6 +74,8 @@ A scheduled Claude task looks for new DOE weekly outlooks, NGCP daily outlooks a
   pip install -r scripts/requirements.txt
   python scripts/build_sites.py
   ```
+
+  Then run `scripts/build_hazards.py`, which measures every site against the hazard layers. Its first lines say which three files to download.
 
 - **After any change:** run `python scripts/check_data.py`.
 
@@ -108,6 +114,7 @@ If you have permission, save the file as `data/market/rtd.json` and the replay s
 - The split of committed solar, wind, hydro and biomass between Luzon and Visayas was worked out from DOE's July 2026 Luzon list, and could be off by a few hundred MW.
 - Mapped sites cover 88% of committed MW in Luzon, 56% in Visayas and 52% in Mindanao. For indicative projects it is 83%, 91% and 90%.
 - Site positions are approximate: most are placed by town, and offshore wind farms by hand.
+- The hazard layers show what is near a fault, a volcano or a past typhoon's path. They don't predict damage, and floods, landslides and storm surge aren't included.
 - Plant availability shows only units named in public notices, with the date of the last report. It is not live status.
 - CO₂ from coal and gas plants is estimated from power made, not measured. Every year uses open data or Philippine government figures, but the likely range uses IPCC's guidelines, which have no open licence. See [DATA_SOURCES.md](DATA_SOURCES.md) for each step.
 - Power line routes and substations are from OpenStreetMap as of April 2019, so newer ones are missing. 49 of the 115 listed NGCP lines have no mapped route and are drawn straight and dashed.

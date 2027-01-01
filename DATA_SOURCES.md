@@ -14,7 +14,9 @@ Every file is listed below with its source. The same list, with links, is in `da
 | [World Bank](https://data.worldbank.org/indicator/EG.ELC.COAL.ZS?locations=PH), from IEA | coal and gas shares for 1990 to 2002 in `data/co2_history.json` | CC BY 4.0 |
 | [Ember](https://ember-energy.org/data/monthly-electricity-data/) | the 2026 row in `data/co2_history.json` | CC BY 4.0 |
 | [Global Carbon Project](https://zenodo.org/records/7215364/latest), fossil CO₂ dataset by Robbie Andrew and Glen Peters, through [Our World in Data](https://github.com/owid/co2-data) | the comparison under "How is this worked out?" in the CO₂ history. No file here holds its data. | CC BY 4.0 |
-| [Natural Earth](https://www.naturalearthdata.com/) | `js/geo.js` | Public domain |
+| [Natural Earth](https://www.naturalearthdata.com/) | `js/geo.js`, outlines in `data/provinces.json` | Public domain |
+| [GEM Global Active Faults Database](https://github.com/GEMScienceTools/gem-global-active-faults), Styron and Pagani (2020), with Philippine faults from Peñarubia and others (2019) | `data/faults.json`, and the fault distances in `data/exposure/` | CC BY-SA 4.0. Both keep this license. |
+| [NOAA IBTrACS](https://www.ncei.noaa.gov/products/international-best-track-archive), version 4 revision 1, US Joint Typhoon Warning Center columns | `data/typhoons/`, and the typhoon counts in `data/exposure/` | US government data with full and open access. NOAA asks for credit. |
 | [D3](https://d3js.org/) | loaded by `index.html` from jsDelivr | ISC |
 | [Lilita One](https://fonts.google.com/specimen/Lilita+One) lettering | loaded by `css/styles.css` from jsDelivr | SIL Open Font License 1.1 |
 
@@ -28,6 +30,8 @@ Figures from DOE, NGCP and IEMOP belong to those agencies. Some were read from D
 |---|---|---|
 | `data/alerts.json` | Visayas grid alerts, 2026. NGCP count of generation-related alerts, January to November 2026, as reported by Malaya Business Insight. | [Link](https://malaya.com.ph/special-features/the-visayas52-megawatt-margin/) |
 | `data/availability.json` | Units named in outage notices. The last public report found for each generating unit that NGCP or DOE named as out, on maintenance, on reduced output or back in service, since October 2026. Not live status and not a full list. | [Link](https://www.pna.gov.ph/article/tight-supply-triggers-yellow-alert-over-visayas-grid) |
+| `data/exposure/` | How close each mapped site is to a hazard. For each plant, project, off-grid site and substation (k is its name and latitude, or a substation’s id): province (p), km to the nearest mapped active fault (f, n), km to the nearest active volcano (v, w), and typhoons from 2004 to 2024 whose typhoon-force winds reached it (t is how many, l the latest). Made by scripts/build_hazards.py. CC BY-SA 4.0, because of the fault data. | [Link](https://github.com/GEMScienceTools/gem-global-active-faults) |
+| `data/faults.json` | Mapped active faults. Philippine faults from the GEM Global Active Faults Database, simplified. Source: Peñarubia and others, 2019. CC BY-SA 4.0. | [Link](https://github.com/GEMScienceTools/gem-global-active-faults) |
 | `data/outage_totals.json` | Unavailable capacity in Visayas on alert days. NGCP’s count of plants on forced outage, plants on reduced output and the total MW unavailable, on alert days since June 2026 with a total in a news report. | [Link](https://www.manilatimes.net/2026/06/02/news/yellow-alert-up-for-visayas-power-grid-due-to-inadequate-supply/2356350) |
 | `data/cables.json` | Undersea power cables. Transfer capacity from NGCP's Transmission Development Plan 2026 to 2050; landing points from NGCP and PIA where stated, otherwise approximate. | [Link](https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf) |
 | `data/capacity.json` | Installed capacity, 2025. DOE 2025 Power Statistics: nameplate capacity in MW by technology, nationwide. No longer shown on the page, which now uses September 2026 figures. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/annex-2_installed-and-dependable-capacity-per-grid-and-per-technology-2003-2025-pdf) |
@@ -63,12 +67,15 @@ Figures from DOE, NGCP and IEMOP belong to those agencies. Some were read from D
 | `data/planned.json` | Planned power projects. DOE committed and indicative MW by island and type, 2025 to 2026. Each row names its source; the Luzon and Visayas split of some committed types is worked out. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/09-lvm-indicative-summary-5-pdf) |
 | `data/population.json` | People in each island group, 2024. PSA's 2024 Census of Population, added up from its regions. Luzon is the national total of 112,729,484 minus Visayas and Mindanao. | [Link](https://ptvnews.ph/ph-population-reaches-1127-m-psa/) |
 | `data/projects.json` | New power projects. Projects DOE's Task Force 200 is monitoring, December 2026. | [Link](https://doe.gov.ph/doe-steps-up-preparations-to-ensure-reliable-power-supply-in-2027) |
+| `data/provinces.json` | Province outlines and mapped line lengths. 80 areas: outlines from Natural Earth (public domain), simplified and not official, with chartered cities joined to the province around them. km is the length of mapped power lines inside each, from OpenStreetMap (ODbL). | [Link](https://www.naturalearthdata.com/) |
 | `data/readings.json` | Published NGCP daily outlooks. NGCP available capacity and peak demand on the dates found, with the site that reported each one. | See description |
 | `data/routes/` | Mapped power line routes. Routes of power lines and cables mapped by OpenStreetMap volunteers, from OpenGridMap's April 2019 extract, simplified to about 60 metres. Lines below 69 kV are marked local. ODbL 1.0. | [Link](https://github.com/OpenGridMap/transnet-models/tree/master/asia/philippines) |
 | `data/sales.json` | Monthly electricity sales, 2025. DOE 2025 Power Statistics: nationwide electricity sales and system losses in MWh. December sales weren't captured. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/annex-9_2025-monthly-electricity-sales-and-power-consumption-data-pdf) |
 | `data/sites/` | Planned project sites. Committed and indicative projects with company, town, MW and target year, from DOE and NGCP lists dated 2025 to July 2026. Phases are merged; positions are approximate. | [Link](https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report_Aug17-2026-08-19-08-10-53.pdf) |
 | `data/stations.json` | Power stations on the main grids. Plants of 40 MW or more in Luzon from DOE's list at 30 September 2026. Smaller plants, Visayas and Mindanao mostly from a public copy of DOE's 2024 list, kept where they fit DOE's September 2026 totals. Each row names its source. | [Link](https://d24qbtp4vooyzi.cloudfront.net/api/media/file/DOE-EPIMB_LoEPP%20as%20of%20September%202026_Luzon%20Grid.pdf?prefix=dev%2Fmedia) |
 | `data/substations.json` | Mapped substations. Substations mapped by OpenStreetMap volunteers, from the same April 2019 extract, with voltage and operator where the map gives them. ODbL 1.0. | [Link](https://github.com/OpenGridMap/transnet-models/tree/master/asia/philippines) |
+| `data/typhoons/` | Typhoons whose typhoon-force winds reached a mapped site. 58 typhoons from 2004 to 2024. Each fix has hours from the start, latitude, longitude, wind in knots, and how far gale-force (34 knots) and typhoon-force (64 knots) winds reached, in nautical miles to the northeast, southeast, southwest and northwest. From NOAA’s IBTrACS v04r01, using the US Joint Typhoon Warning Center’s columns. | [Link](https://www.ncei.noaa.gov/products/international-best-track-archive) |
+| `data/volcanoes.json` | Active volcanoes. The 24 volcanoes PHIVOLCS lists as active, with their positions. | [Link](https://www.phivolcs.dost.gov.ph/volcanoes-of-the-philippines/) |
 
 ## Loaded live by each visitor's browser
 
@@ -78,6 +85,19 @@ Figures from DOE, NGCP and IEMOP belong to those agencies. Some were read from D
 | [Open-Meteo](https://open-meteo.com/) | wind and cloud on the map, and the Weather tab. These are a weather model's figures, not station readings or plant output. A copy is kept in the browser for 20 minutes to limit requests. | [CC BY 4.0](https://open-meteo.com/en/licence). The free service is for [non-commercial use](https://open-meteo.com/en/terms) only, so a page with ads or sales needs a paid plan. |
 
 DOE and NGCP publish documents and spreadsheets. No public API for live grid data was found on either site.
+
+## About the hazard layers
+
+They show what is near a hazard. They don't say what would break, and they aren't a warning.
+
+- **Typhoons:** a site counts when the storm's typhoon-force winds (64 knots or more, averaged over one minute) passed over it. Each storm is moved in straight lines between its 3-hourly fixes and checked every 10 minutes, using the wind reach given for its northeast, southeast, southwest and northwest quarters. Those wind sizes are forecasters' best estimates and ignore hills and buildings. The years are 2004 to 2024: earlier typhoons have no wind sizes, and 2025 and 2026 had none in the copy used.
+- **Copy used:** NOAA's file `ibtracs.WP.list.v04r01.csv`, read from a public GitHub copy with data to 27 October 2026, because NOAA's own site couldn't be reached while building this.
+- **Faults:** the straight-line distance to the nearest mapped line, on a local flat plane. Lines are simplified to about 200 metres, and not every fault is known or mapped.
+- **Volcanoes:** the distance to the position PHIVOLCS gives for each of its 24 active volcanoes.
+- **Provinces:** a site's province comes from its written address where it has one, and from the outline around it otherwise. Chartered cities, such as Davao City, are counted with the province around them. Maguindanao, Davao del Sur and Surigao del Norte include the provinces split from them.
+- **Not included:** floods, landslides and storm surge. [Project NOAH's maps](https://noah.up.edu.ph/) are openly licensed (ODbL) but too large for this page, so it links to them instead.
+
+Run `scripts/build_hazards.py` again after changing plants, projects, off-grid sites or substations. `scripts/check_data.py` reports any site that has no hazard row.
 
 ## About the carbon estimate
 
