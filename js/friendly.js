@@ -103,15 +103,30 @@ live('g4', (el) => { const r = at('offgrid_isle'); el.textContent = r ? f0(r.ins
 live('g5', (el) => { const o = rows('owners').filter((r) => r.isle === state.isle && r.running > 0), t = d3.greatest(o, (r) => r.running); el.textContent = t ? f0(o.length) + ' company groups own existing plants ' + where() + '. ' + t.group + ' has the most.' : ''; });
 
 // ---- the map's key also filters it
-SHOW.push('mapkey'); dash.draw('mapkey', (el) => {
+// MW of each type on the layer being shown: DOE's totals, or the mapped plants for the small islands
+const typeMW = () => {
+  const o = {}, add = (f, v) => { o[f] = (o[f] || 0) + v; };
+  if (planLayer()) rows('planned_types').filter((r) => r.status === state.layer).forEach((r) => add(r.fuel, r[state.isle]));
+  else if (state.layer === 'offgrid') rows('offgrid_plants').filter((r) => state.isle === 'all' || r.grid === state.isle).forEach((r) => add(r.fuel, r.mw));
+  else rows('isle_cap').filter((r) => r.isle === state.isle).forEach((r) => add(r.fuel, r.mw));
+  return o;
+};
+SHOW.push('mapkey'); LIVE.push('mapkey'); dash.draw('mapkey', (el) => {
+  const now = [state.layer, state.isle, state.fuel, state.kv, d3.sum(Object.values(typeMW()))].join(); if (el.dataset.now === now) return; el.dataset.now = now; // it is called at every tick of the clock
   const had = el.contains(document.activeElement) ? [...el.children].indexOf(document.activeElement) : -1;
   el.setAttribute('aria-label', state.layer === 'wires' ? 'Show only one voltage' : 'Show only one energy type');
   if (state.layer === 'wires') el.replaceChildren(...['500', '350', '230', '138', '69', 'local', 'none'].map((k) => { const b = make('button'), i = make('i', 'wire'); b.type = 'button'; b.dataset.kv = k; b.setAttribute('aria-pressed', String(state.kv === k)); i.style.cssText = '--c:' + WIRES[k][1] + ';--w:' + Math.max(2, WIRES[k][2]) + 'px'; b.append(i, WIRES[k][0]); b.addEventListener('click', () => { state.kv = state.kv === k ? null : k; refilter(); }); return b; }));
-  else el.replaceChildren(...Object.keys(TYPES).map((f) => { const b = make('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(state.fuel === f)); const m = mark(f); m.removeAttribute('role'); m.removeAttribute('aria-label'); m.setAttribute('aria-hidden', 'true'); b.append(m, f); b.addEventListener('click', () => { state.fuel = state.fuel === f ? null : f; refilter(); }); return b; })); if (had >= 0 && el.children[had]) el.children[had].focus();
+  else {
+    const mw = typeMW(), top = d3.max(Object.values(mw)) || 1;
+    el.replaceChildren(...Object.keys(TYPES).map((f) => {
+      const b = make('button'), m = mark(f), i = make('i', 'bar'); b.type = 'button'; b.setAttribute('aria-pressed', String(state.fuel === f)); m.removeAttribute('role'); m.removeAttribute('aria-label'); m.setAttribute('aria-hidden', 'true');
+      i.style.cssText = '--v:' + (mw[f] || 0) / top + ';--k:' + typeColor(f); b.append(m, make('span', '', f), ' ', make('b', '', mw[f] ? bigMW(mw[f]) : 'none'), i); b.addEventListener('click', () => { state.fuel = state.fuel === f ? null : f; refilter(); }); return b;
+    }));
+  } if (had >= 0 && el.children[had]) el.children[had].focus();
 });
 // ---- a wide table gets a shadow at its edge while there is more to swipe to
 const wide = new ResizeObserver((all) => all.forEach(({target}) => { const t = target.closest('.pg-tw'); t.classList.toggle('swipe', t.scrollWidth > t.clientWidth + 8); }));
 document.querySelectorAll('.pg-tw').forEach((t) => { wide.observe(t); wide.observe(t.firstElementChild); });
 const levels = () => { const a = GRIDS.map(spare); return a.every(Boolean) ? a : null; };
-return {reveal, open, levels, WORDS};
+return {reveal, open, levels, WORDS, typeMW};
 })();
