@@ -7,8 +7,8 @@
 <meta name="description" content="Estimated hourly demand (not real time), power plants, planned projects, transmission lines and undersea cables for Luzon, Visayas and Mindanao, from DOE and NGCP figures.">
 <meta name="theme-color" content="#061a1e">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/styles.css?v=2027-01-01h">
-<link rel="stylesheet" href="css/kuryente.css?v=2027-01-01h">
+<link rel="stylesheet" href="css/styles.css?v=2027-01-02a">
+<link rel="stylesheet" href="css/kuryente.css?v=2027-01-02a">
 </head>
 <body>
 <p id="load-error" hidden>The data files didn’t load. Open this page through a web server, not by double-clicking the file. See the README.</p>
@@ -89,17 +89,17 @@
     <p class="wl-cap" id="year-say"></p>
    </div>
    <div class="wl-pick" id="pick" data-draw="pick" role="region" aria-label="Details of the picked site" aria-live="polite" hidden></div>
-   <p class="wl-tip">Tap a mark for details. Pinch or press + to zoom in.<span data-layer-note="wires" hidden> Solid lines are mapped routes. Dashed lines are drawn straight.</span></p>
+   <p class="wl-tip">Tap a mark or name for details. Pinch or press + to zoom in.<span data-layer-note="wires" hidden> Solid lines are mapped routes. Dashed lines are drawn straight.</span></p>
    <div class="wl-key2" data-draw="mapkey" role="group" aria-label="Show only one energy type"></div>
    <p class="wl-wind" id="wind-note" hidden><span id="wind-say"></span><button type="button" id="wind" aria-pressed="true">Stop the wind</button></p>
    <details class="wl-how"><summary>About this map</summary>
    <div class="wl-lines"><span><i style="--w:3px;--c:#f3eedd"></i>500 kV</span><span><i style="--w:2px;--c:#a9c4be"></i>230 kV</span><span><i style="--w:1px;--c:#8fb0ab"></i>138 and 115 kV</span><span><i style="--w:2px;--c:var(--cable)"></i>350 kV DC</span><span><i style="--w:4px;--c:var(--cable);--s:dashed"></i>Undersea cable</span></div>
-   <p class="wl-cap" data-layer-note="running">Existing plants of about 10 MW or more, plus the main off-grid ones, sized by capacity. The map doesn’t show which are generating right now. White hexagons are gas, LNG and oil sites. Tap any mark or cable for details.</p>
-   <p class="wl-cap" data-layer-note="committed" hidden>Committed projects of 40 MW or more, placed by town. Tap a mark for the company and target year.</p>
+   <p class="wl-cap" data-layer-note="running">Existing plants of about 10 MW or more, plus the main off-grid ones, sized by capacity. Names mark the largest of each type. The map doesn’t show which are generating right now. White hexagons are gas, LNG and oil sites.</p>
+   <p class="wl-cap" data-layer-note="committed" hidden>Committed projects of 40 MW or more, placed by town. Dotted lines are planned undersea links.</p>
    <p class="wl-cap" data-layer-note="indicative" hidden>Hollow marks are indicative projects: 100 MW or more in Luzon, 40 MW or more elsewhere. Offshore wind sites are only roughly placed.</p>
    <p class="wl-cap" data-layer-note="offgrid" hidden>Islands in purple run on their own small grids. Large marks are their main plants. Small marks are microgrids; hollow ones are being built or awarded. Some very small islands aren’t drawn.</p>
    <p class="wl-cap" data-layer-note="wires" hidden>Squares are substations. Tap one for its voltage, who runs it and its position. Few 69 kV and local lines have been mapped, so an empty area doesn’t mean there’s no line.</p>
-   <p class="wl-cap">Solid lines follow the real routes, as mapped by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> up to April 2019. Dashed lines are newer or not yet mapped there, so they’re drawn straight between substations.<span data-layer-note="running"> Grey islands run on their own small grids: tap “Off-grid”.</span></p>
+   <p class="wl-cap">Solid lines follow the real routes, as mapped by <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> up to April 2019. Dashed lines are newer or not yet mapped there, so they’re drawn straight between substations.<span data-layer-note="running"> Striped islands run on their own small grids.</span></p>
    </details>
   </section>
   </div>
@@ -643,22 +643,23 @@
  </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
-<script src="js/geo.js?v=2027-01-01h"></script>
-<script src="js/dash.js?v=2027-01-01h"></script>
-<script src="js/app.js?v=2027-01-01h"></script>
-<script src="js/map.js?v=2027-01-01h"></script>
-<script src="js/explore.js?v=2027-01-01h"></script>
-<script src="js/signals.js?v=2027-01-01h"></script>
-<script src="js/co2.js?v=2027-01-01h"></script>
-<script src="js/avail.js?v=2027-01-01h"></script>
-<script src="js/hazard.js?v=2027-01-01h"></script>
-<script src="js/area.js?v=2027-01-01h"></script>
-<script src="js/future.js?v=2027-01-01h"></script>
-<script src="js/wall.js?v=2027-01-01h"></script>
-<script src="js/weather.js?v=2027-01-01h"></script>
-<script src="js/friendly.js?v=2027-01-01h"></script>
-<script src="js/kultura.js?v=2027-01-01h"></script>
-<script src="js/kuryente.js?v=2027-01-01h"></script>
-<script src="js/chat.js?v=2027-01-01h"></script>
+<script src="js/geo.js?v=2027-01-02a"></script>
+<script src="js/dash.js?v=2027-01-02a"></script>
+<script src="js/app.js?v=2027-01-02a"></script>
+<script src="js/map.js?v=2027-01-02a"></script>
+<script src="js/explore.js?v=2027-01-02a"></script>
+<script src="js/signals.js?v=2027-01-02a"></script>
+<script src="js/co2.js?v=2027-01-02a"></script>
+<script src="js/avail.js?v=2027-01-02a"></script>
+<script src="js/hazard.js?v=2027-01-02a"></script>
+<script src="js/area.js?v=2027-01-02a"></script>
+<script src="js/future.js?v=2027-01-02a"></script>
+<script src="js/wall.js?v=2027-01-02a"></script>
+<script src="js/weather.js?v=2027-01-02a"></script>
+<script src="js/friendly.js?v=2027-01-02a"></script>
+<script src="js/poster.js?v=2027-01-02a"></script>
+<script src="js/kultura.js?v=2027-01-02a"></script>
+<script src="js/kuryente.js?v=2027-01-02a"></script>
+<script src="js/chat.js?v=2027-01-02a"></script>
 </body>
 </html>
