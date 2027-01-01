@@ -35,7 +35,7 @@ dash.draw('ln-map', (el) => {
   const W = el.clientWidth; el.replaceChildren(); if (!W) return;
   const p = d3.geoMercator().center([124, 10.6]).scale(1).translate([0, 0]), a = p([121.6, 13.6]), b = p([126.5, 7.7]), k = W / (b[0] - a[0]), H = Math.round((b[1] - a[1]) * k); p.scale(k).translate([-a[0] * k, -a[1] * k]);
   const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Map: cables from Luzon in the north and Mindanao in the south meet in Visayas');
-  svg.append('g').selectAll('path').data(window.PHGEO || []).join('path').attr('d', ([, c]) => { let s = ''; for (let i = 0; i < c.length; i += 2) { const q = p([c[i], c[i + 1]]); s += (i ? 'L' : 'M') + q[0].toFixed(1) + ',' + q[1].toFixed(1); } return s + 'Z'; }).style('fill', ([g]) => ({V: '#2f6f6d', L: '#256470', M: '#2f6f7c'})[g] || '#1b4c57');
+  svg.append('g').selectAll('path').data(window.PHGEO || []).join('path').attr('d', ([, c]) => { let s = ''; for (let i = 0; i < c.length; i += 2) { const q = p([c[i], c[i + 1]]); s += (i ? 'L' : 'M') + q[0].toFixed(1) + ',' + q[1].toFixed(1); } return s + 'Z'; }).style('fill', ([g]) => ({V: '#2f6f6d', L: '#256470', M: '#2f6f7c'})[g] || '#406973');
   rows('cables').filter((c) => c.flow).forEach((c) => {
     const vis = c.flow === 'luz_to_vis' ? c.b : c.a, out = c.flow === 'luz_to_vis' ? c.a : c.b, A = p(out), B = p(vis), n = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / n, (B[1] - A[1]) / n], far = [A[0] - u[0] * 16, A[1] - u[1] * 16], tip = [B[0] + u[0] * 16, B[1] + u[1] * 16];
     svg.append('path').attr('d', `M${far}L${tip}`).style('stroke', 'var(--flow)').style('stroke-width', 9).style('stroke-linecap', 'round').style('opacity', .22);
