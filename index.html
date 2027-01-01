@@ -7,8 +7,8 @@
 <meta name="description" content="Estimated hourly demand (not real time), power plants, planned projects, transmission lines and undersea cables for Luzon, Visayas and Mindanao, from DOE and NGCP figures.">
 <meta name="theme-color" content="#082c35">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/styles.css?v=2027-01-01f">
-<link rel="stylesheet" href="css/kuryente.css?v=2027-01-01f">
+<link rel="stylesheet" href="css/styles.css?v=2027-01-01g">
+<link rel="stylesheet" href="css/kuryente.css?v=2027-01-01g">
 </head>
 <body>
 <p id="load-error" hidden>The data files didn’t load. Open this page through a web server, not by double-clicking the file. See the README.</p>
@@ -17,10 +17,11 @@
  <nav class="wl-bar" id="bar" aria-label="Sections of this page" hidden>
   <select id="bar-isle" data-draw="bar-isle" aria-label="Island group"><option value="all">All</option><option value="luz">Luzon</option><option value="vis">Visayas</option><option value="min">Mindanao</option></select>
   <div class="wl-bar-chips" id="bar-chips"></div>
+  <button type="button" id="bar-ask">Ask</button>
  </nav>
  <header class="wl-top" id="top">
   <h1 class="wl-h1"><svg class="parol" id="parol" viewBox="0 0 40 46" width="34" height="39" aria-hidden="true" hidden><circle cx="20" cy="18" r="16.5" fill="none" stroke="#f3eedd" stroke-width="1.6"/><path d="M20 1.5 24.9 12.6 36.6 13.3 27.7 21 30.6 32.6 20 26.3 9.4 32.6 12.3 21 3.4 13.3 15.1 12.6Z" fill="#ffcf4a"/><path d="M20 1.5V26.3L15.1 12.6ZM36.6 13.3 20 18 27.7 21ZM9.4 32.6 20 18 12.3 21ZM3.4 13.3 20 18 15.1 12.6ZM30.6 32.6 20 18 20 26.3Z" fill="#e0483f"/><path d="M9.4 33 6.5 45M10.6 33 10.5 45M30.6 33 33.5 45M29.4 33 29.5 45" stroke="#ff9d3c" stroke-width="1.8" stroke-linecap="round"/></svg>Philippine Grid</h1>
-  <div class="tools"><button type="button" id="help-btn" aria-expanded="false" aria-controls="help">Help</button><button type="button" id="big" aria-pressed="false">Larger text</button></div>
+  <div class="tools"><button type="button" class="ch-open" id="chat-open" aria-expanded="false" aria-controls="chat" aria-label="Ask about this page" hidden><span class="full">Ask about this page</span><span class="mini">Ask</span></button><button type="button" id="help-btn" aria-expanded="false" aria-controls="help">Help</button><button type="button" id="big" aria-pressed="false">Larger text</button></div>
   <p class="bati" data-draw="bati" lang="fil"></p>
   <div class="wl-date"><span class="hd-lab" data-view="now">Estimate for</span> <b class="wl-clock" data-draw="clock"></b> <span class="hd-day"><span data-draw="clock-date">—</span>, Manila<span data-draw="sun"></span></span></div>
   <div class="wl-name">
@@ -28,7 +29,7 @@
    <span class="wl-chip" data-view="replay" hidden>Dispatch schedule, <span data-draw="chip-day" data-source="rtd">—</span></span>
    <p class="wl-by">Designed by Aldrich Fenix and assisted by Claude Code</p>
   </div>
-  <div class="street"><div class="poste" data-draw="poste"></div><div class="habi" data-draw="habi" aria-hidden="true"><i class="h-luz"></i><i class="h-vis"></i><i class="h-min"></i></div><p class="ky-say"></p></div>
+  <div class="street"><div class="poste" data-draw="poste"></div><div class="habi" data-draw="habi" aria-hidden="true"><i class="h-luz"></i><i class="h-vis"></i><i class="h-min"></i></div></div>
  </header>
  <div class="hello" id="hello" hidden><p>New here?</p><button type="button" id="hello-show">Show me</button><button type="button" id="hello-no">Skip</button></div>
  <section class="help" id="help" aria-labelledby="help-title" hidden>
@@ -58,9 +59,9 @@
   <p data-draw="plain" data-source="week estimate" aria-live="polite"></p>
   <p class="say-from">Our estimate, from DOE’s outlook for <span data-draw="plain-week" data-source="week"></span>. Only NGCP declares alerts: <a href="https://www.ngcp.ph/operations" target="_blank" rel="noopener">see its outlook for today</a>.</p>
  </div>
- <div class="tick" id="tick" role="region" aria-label="Short notes"><b id="tick-tag"></b><p id="tick-text"></p><button type="button" id="tick-next" aria-label="Next note">›</button><button type="button" id="tick-stop" aria-label="Pause the notes">❚❚</button></div>
  <main>
  <div class="wl">
+  <nav class="want" id="want" aria-labelledby="want-h"></nav>
   <div class="wl-side">
   <section class="wl-map" id="map" aria-label="Map of the grid">
    <form class="wl-find" role="search">
@@ -140,6 +141,7 @@
     </details>
     <p class="wl-cap pg-src" style="margin-left:0">Spot price: IEMOP, as reported by <a href="https://context.ph/2026/12/16/lower-power-market-proces-in-november-maybease-december-electricity-bills/" target="_blank" rel="noopener">Context.ph</a>.</p>
    </section>
+   <div class="tick" id="tick" role="region" aria-label="Short notes"><b id="tick-tag"></b><p id="tick-text"></p><button type="button" id="tick-next" aria-label="Next note">›</button><button type="button" id="tick-stop" aria-label="Pause the notes">❚❚</button></div>
    <section class="pg-card wall" id="mix">
     <h2 class="pg-h2">Where the electricity comes from, <span data-draw="isle-6">—</span><span class="fil" lang="fil">Saan galing ang kuryente natin?</span></h2>
     <div class="wl-mix" data-draw="mixbar" data-source="isle_mix" role="img" aria-label="Share of 2025 generation"></div>
@@ -631,7 +633,6 @@
   <details class="wl-how" id="co2-credits"><summary>CO₂ estimates: references and licences</summary><div id="co2-refs"></div></details>
  </footer>
  <div class="word" id="word" role="dialog" aria-labelledby="word-name" hidden><h3 id="word-name"></h3><p id="word-text"></p><button type="button" id="word-close">Close</button></div>
- <button type="button" class="ch-open" id="chat-open" aria-expanded="false" aria-controls="chat" aria-label="Ask about this page" hidden><span class="full">Ask about this page</span><span class="mini">Ask</span></button>
  <section class="ch" id="chat" role="dialog" aria-labelledby="chat-title" hidden>
   <header class="ch-top"><h2 id="chat-title" tabindex="-1">Ask about this page</h2><button type="button" id="chat-close">Close</button></header>
   <div class="ch-log" id="chat-log" role="log" aria-live="polite">
@@ -642,22 +643,22 @@
  </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
-<script src="js/geo.js?v=2027-01-01f"></script>
-<script src="js/dash.js?v=2027-01-01f"></script>
-<script src="js/app.js?v=2027-01-01f"></script>
-<script src="js/map.js?v=2027-01-01f"></script>
-<script src="js/explore.js?v=2027-01-01f"></script>
-<script src="js/signals.js?v=2027-01-01f"></script>
-<script src="js/co2.js?v=2027-01-01f"></script>
-<script src="js/avail.js?v=2027-01-01f"></script>
-<script src="js/hazard.js?v=2027-01-01f"></script>
-<script src="js/area.js?v=2027-01-01f"></script>
-<script src="js/future.js?v=2027-01-01f"></script>
-<script src="js/wall.js?v=2027-01-01f"></script>
-<script src="js/weather.js?v=2027-01-01f"></script>
-<script src="js/friendly.js?v=2027-01-01f"></script>
-<script src="js/kultura.js?v=2027-01-01f"></script>
-<script src="js/kuryente.js?v=2027-01-01f"></script>
-<script src="js/chat.js?v=2027-01-01f"></script>
+<script src="js/geo.js?v=2027-01-01g"></script>
+<script src="js/dash.js?v=2027-01-01g"></script>
+<script src="js/app.js?v=2027-01-01g"></script>
+<script src="js/map.js?v=2027-01-01g"></script>
+<script src="js/explore.js?v=2027-01-01g"></script>
+<script src="js/signals.js?v=2027-01-01g"></script>
+<script src="js/co2.js?v=2027-01-01g"></script>
+<script src="js/avail.js?v=2027-01-01g"></script>
+<script src="js/hazard.js?v=2027-01-01g"></script>
+<script src="js/area.js?v=2027-01-01g"></script>
+<script src="js/future.js?v=2027-01-01g"></script>
+<script src="js/wall.js?v=2027-01-01g"></script>
+<script src="js/weather.js?v=2027-01-01g"></script>
+<script src="js/friendly.js?v=2027-01-01g"></script>
+<script src="js/kultura.js?v=2027-01-01g"></script>
+<script src="js/kuryente.js?v=2027-01-01g"></script>
+<script src="js/chat.js?v=2027-01-01g"></script>
 </body>
 </html>
