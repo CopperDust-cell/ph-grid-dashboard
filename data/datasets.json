@@ -305,5 +305,46 @@
     "title": "People in each island group, 2024",
     "description": "PSA's 2024 Census of Population, added up from its regions. Luzon is the national total of 112,729,484 minus Visayas and Mindanao.",
     "link": "https://ptvnews.ph/ph-population-reaches-1127-m-psa/"
+  },
+  {
+    "id": "exposure",
+    "file": [
+      "exposure/plants.json",
+      "exposure/others.json"
+    ],
+    "title": "How close each mapped site is to a hazard",
+    "description": "For each plant, project, off-grid site and substation (k is its name and latitude, or a substation’s id): province (p), km to the nearest mapped active fault (f, n), km to the nearest active volcano (v, w), and typhoons from 2004 to 2024 whose typhoon-force winds reached it (t is how many, l the latest). Made by scripts/build_hazards.py. CC BY-SA 4.0, because of the fault data.",
+    "link": "https://github.com/GEMScienceTools/gem-global-active-faults"
+  },
+  {
+    "id": "faults",
+    "file": "faults.json",
+    "title": "Mapped active faults",
+    "description": "Philippine faults from the GEM Global Active Faults Database, simplified. Source: Peñarubia and others, 2019. CC BY-SA 4.0.",
+    "link": "https://github.com/GEMScienceTools/gem-global-active-faults"
+  },
+  {
+    "id": "provinces",
+    "file": "provinces.json",
+    "title": "Province outlines and mapped line lengths",
+    "description": "80 areas: outlines from Natural Earth (public domain), simplified and not official, with chartered cities joined to the province around them. km is the length of mapped power lines inside each, from OpenStreetMap (ODbL).",
+    "link": "https://www.naturalearthdata.com/"
+  },
+  {
+    "id": "typhoons",
+    "file": [
+      "typhoons/2004-2013.json",
+      "typhoons/2014-2024.json"
+    ],
+    "title": "Typhoons whose typhoon-force winds reached a mapped site",
+    "description": "58 typhoons from 2004 to 2024. Each fix has hours from the start, latitude, longitude, wind in knots, and how far gale-force (34 knots) and typhoon-force (64 knots) winds reached, in nautical miles to the northeast, southeast, southwest and northwest. From NOAA’s IBTrACS v04r01, using the US Joint Typhoon Warning Center’s columns.",
+    "link": "https://www.ncei.noaa.gov/products/international-best-track-archive"
+  },
+  {
+    "id": "volcanoes",
+    "file": "volcanoes.json",
+    "title": "Active volcanoes",
+    "description": "The 24 volcanoes PHIVOLCS lists as active, with their positions.",
+    "link": "https://www.phivolcs.dost.gov.ph/volcanoes-of-the-philippines/"
   }
 ]

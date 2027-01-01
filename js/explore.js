@@ -45,7 +45,7 @@ function card(focus) {
   if (r.fuel) top.append(mark(r.fuel)); top.append(name, shut); box.append(top);
   const what = [sizeOf(r) + (r.fuel ? ' ' + (r.tech || r.fuel).toLowerCase() : ''), stateOf(r)].filter(Boolean).join(' · '); box.append(make('p', 'wl-pick-size', what));
   const dl = make('dl'), row = (k, v) => { if (v) { dl.append(make('dt', '', k), make('dd', '', v)); } };
-  row('Company', r.company); row(r.cable ? 'Landing points' : 'Place', r.landing || r.place); row('Target year', r.year); row('Run by', r.operator); row('Position', r.sub && f4(r.lat) + '° N, ' + f4(r.lon) + '° E'); row('Voltage', !r.sub && r.kv && (/ DC$/.test(r.kv) ? r.kv.replace(' DC', ' kV DC') : r.kv + ' kV')); row('Under the sea', r.sea_km && r.sea_km + ' km'); row('Homes served', r.homes && f0(r.homes)); row('Battery', r.battery_kwh && f0(r.battery_kwh) + ' kWh'); row('Availability', !r.sub && !r.kind && !r.cable && !r.tech && !r.island && !r.status && avail.note(r.name)); row('Note', r.note); row('Source', r.sub ? 'OpenStreetMap volunteers, April 2019 copy' : r.source);
+  row('Company', r.company); row(r.cable ? 'Landing points' : 'Place', r.landing || r.place); row('Target year', r.year); row('Run by', r.operator); row('Position', r.sub && f4(r.lat) + '° N, ' + f4(r.lon) + '° E'); row('Voltage', !r.sub && r.kv && (/ DC$/.test(r.kv) ? r.kv.replace(' DC', ' kV DC') : r.kv + ' kV')); row('Under the sea', r.sea_km && r.sea_km + ' km'); row('Homes served', r.homes && f0(r.homes)); row('Battery', r.battery_kwh && f0(r.battery_kwh) + ' kWh'); row('Availability', !r.sub && !r.kind && !r.cable && !r.tech && !r.island && !r.status && avail.note(r.name)); row('Hazards', hazard.short(r)); row('Note', r.note); row('Source', r.sub ? 'OpenStreetMap volunteers, April 2019 copy' : r.source);
   box.append(dl);
   const acts = make('div', 'wl-ctl'), add = (text, fn) => { const b = make('button', '', text); b.type = 'button'; b.addEventListener('click', fn); acts.append(b); return b; };
   if (!r.kind && !r.cable) {
@@ -142,7 +142,7 @@ document.querySelector('.wl-find').addEventListener('submit', (e) => { e.prevent
 
 // ---- the section bar, shown once the grid buttons scroll away
 const bar = $('bar'), chips = $('bar-chips'), isle = $('bar-isle');
-const SECTIONS = [['now', 'Demand'], ['map', 'Map'], ['mix', 'Power mix'], ['panel', 'Today'], ['frequency', 'Frequency'], ['g-plants', 'Plants and lines'], ['g-avail', 'Plant availability'], ['g-supply', 'Supply and alerts'], ['g-plans', 'New plants'], ['g-islands', 'Islands'], ['g-owners', 'Owners'], ['g-co2', 'CO₂ estimates'], ['g-2025', '2025'], ['official', 'Sources']];
+const SECTIONS = [['now', 'Demand'], ['map', 'Map'], ['mix', 'Power mix'], ['panel', 'Today'], ['frequency', 'Frequency'], ['g-plants', 'Plants and lines'], ['g-area', 'Your province'], ['g-hazard', 'Hazards'], ['g-avail', 'Plant availability'], ['g-supply', 'Supply and alerts'], ['g-plans', 'New plants'], ['g-islands', 'Islands'], ['g-owners', 'Owners'], ['g-co2', 'CO₂ estimates'], ['g-2025', '2025'], ['official', 'Sources']];
 const jump = SECTIONS.filter(([id]) => $(id)).map(([id, text]) => { const b = make('button', '', text); b.type = 'button'; b.addEventListener('click', () => { const g = $(id); if (g.matches('details')) friendly.open(g); friendly.reveal(g); }); return {id, b}; });
 chips.append(...jump.map((j) => j.b));
 isle.addEventListener('change', () => { state.isle = isle.value; go(); letGo(); });
