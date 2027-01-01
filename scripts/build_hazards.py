@@ -163,6 +163,11 @@ volcanoes = load('volcanoes.json')
 
 
 def province(r):
+    parts = [re.sub(r'^and ', '', t.strip()) for t in (r.get('place') or '').split(',')]
+    both = {TEXT.get(t, t) for t in parts} & set(area)
+    if len(both) > 1:  # a project in two provinces goes with the one its mark is in, or nearest to
+        here = Point(r['lon'], r['lat'])
+        return order.index(min(sorted(both), key=lambda n: area[n].distance(here)))
     text = (r.get('place') or '').split(',')[-1]
     text = next((v for k, v in TEXT.items() if text.strip() == k), text)
     named = [n for n in order if re.search(r'(?<!North )(?<!South )\b' + re.escape(n if n not in NAMES.values() or ' and ' not in n else n.split(' and ')[0]) + r'\b(?! (?:Oriental|Occidental|del|de|Norte|Sur))', text)]

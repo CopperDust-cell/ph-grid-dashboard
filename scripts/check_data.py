@@ -37,7 +37,7 @@ check('indicative nationwide, DOE at 30 November 2025', total(planned, status='i
 
 stations = load('stations.json')
 for r in running:
-    got = sum(s['mw'] for s in stations if (s['grid'], s['fuel']) == (r['grid'], r['fuel']))
+    got = sum(s['mw'] for s in stations if (s['grid'], s['fuel']) == (r['grid'], r['fuel']) and 'since' not in s)  # since: started after DOE's list
     if got > r['mw'] + 1:
         problems.append(f"{r['grid']} {r['fuel']}: mapped plants add up to {got:,.0f} MW, more than DOE's {r['mw']:,.0f}")
 for grid in ('luz', 'vis', 'min'):
