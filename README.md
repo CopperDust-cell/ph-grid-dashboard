@@ -35,7 +35,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `js/map.js` | The map, with zooming and tapping |
 | `js/explore.js` | Search, the details card, the target-year slider and the section bar |
 | `js/signals.js` | Carbon output, grid frequency and power imports, with one live request to PSA’s OpenSTAT API |
-| `js/avail.js` | Plant availability: units NGCP or DOE named as out, on maintenance or on reduced output |
+| `js/avail.js` | Plant availability: a map and list of units NGCP or DOE named as out, on maintenance or on reduced output |
 | `js/hazard.js` | Typhoon replay, active faults and volcanoes over the mapped grid |
 | `js/area.js` | Your province: views for LGU planners, developers, businesses and investors |
 | `js/kuryente.js`, `css/kuryente.css` | The street of power poles, the kontador and the breaker panel |

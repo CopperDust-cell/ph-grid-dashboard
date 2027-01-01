@@ -134,7 +134,7 @@ The record starts in 1990 because no openly licensed source was found that separ
 
 ## About plant availability
 
-`js/avail.js` shows units that NGCP or DOE named in public notices. It is not live status and not a full list.
+`js/avail.js` shows units that NGCP or DOE named in public notices. It is not live status and not a full list. On its map, each unit sits at its plant's position in `data/stations.json`, moved slightly where marks would overlap. A small dot is a plant with no report found, which doesn't mean it is running.
 
 - **`data/availability.json`:** one row for each unit, holding only the last report found. `state` is `reduced` (derated), `planned` (planned outage), `forced` (forced outage) or `back` (back in service). `reported` is the date of the report, not today's status. `since` is the first report of its current state. `due` is when DOE expected the unit back. `scripts/add_updates.py` replaces a unit's row when a newer report is found.
 - **`data/outage_totals.json`:** NGCP's Visayas totals on alert days found in news reports. A missing count means the report didn't give it. The 22 plants on forced outage for 2 December are the sum of the counts by month in that report.
