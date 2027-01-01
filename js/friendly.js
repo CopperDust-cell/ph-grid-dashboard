@@ -70,6 +70,11 @@ $('hello-show').addEventListener('click', () => helpBtn.click()); $('hello-no').
 helpBtn.addEventListener('click', () => { known(); showHelp(help.hidden); if (!help.hidden) { help.scrollIntoView({behavior: calmly() ? 'auto' : 'smooth', block: 'nearest'}); $('help-title').focus({preventScroll: true}); } });
 $('help-ok').addEventListener('click', () => { showHelp(false); helpBtn.focus({preventScroll: true}); });
 
+// ---- what do you want to know: a short way to each section, under the main number on a phone and above the map on a computer
+const want = $('want'), wanted = make('div', 'want-go'), ask_ = make('h2', '', 'What do you want to know?'), fil_ = make('span', 'fil', 'Ano po ang gusto ninyong malaman?'); ask_.id = 'want-h'; fil_.lang = 'fil'; ask_.append(fil_);
+[['g-area', 'My province'], ['map', 'Find a power plant'], ['g-avail', 'Plants reported out'], ['g-hazard', 'Typhoons and faults'], ['g-future', 'Future demand'], ['g-plans', 'New plants'], ['g-owners', 'Who owns them'], ['g-co2', 'CO₂ estimates']].filter(([id]) => $(id)).forEach(([id, t]) => { const b = make('button', '', t); b.type = 'button'; b.dataset.to = id; b.addEventListener('click', () => { const g = $(id); if (g.matches('details')) open(g); reveal(g); }); wanted.append(b); });
+want.append(ask_, wanted, hello); const roomy = matchMedia('(min-width:900px)'), place = () => { if (roomy.matches) document.querySelector('.wl').prepend(want); else document.querySelector('.fig-a').after(want); }; place(); roomy.addEventListener('change', place);
+
 // ---- larger text
 const size = (on) => { document.documentElement.classList.toggle('big', on); $('big').setAttribute('aria-pressed', String(on)); $('big').textContent = on ? 'A−' : 'A+'; $('big').setAttribute('aria-label', on ? 'Normal text size' : 'Larger text'); $('big').title = on ? 'Normal text size' : 'Larger text'; };
 size(keep('ph-grid-big') === '1'); $('big').addEventListener('click', () => { const on = !document.documentElement.classList.contains('big'); size(on); keep('ph-grid-big', on ? '1' : '0'); dispatchEvent(new Event('resize')); });
