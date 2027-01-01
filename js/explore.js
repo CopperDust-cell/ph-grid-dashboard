@@ -8,9 +8,9 @@ const redraw = () => { go(); refilter(); };
 
 // ---- what a record is
 const f4 = (v) => v.toFixed(4);
-const layerOf = (r) => r.sub ? 'wires' : r.kind || r.cable ? 'running' : r.tech || r.island ? 'offgrid' : r.status === 'committed' || r.status === 'indicative' ? r.status : 'running';
-const sizeOf = (r) => r.sub ? kvText(r) : r.kind ? r.kind : r.cable ? f0(r.mw) + ' MW' : r.tech ? (r.kw == null ? 'Size not stated' : kwText(r.kw) + ' kW') : mwText(r.mw) + ' MW';
-const stateOf = (r) => r.sub ? 'Substation' : r.cable ? 'Undersea cable' : r.kind ? '' : r.tech ? {running: 'Existing microgrid', building: 'Microgrid being built', awarded: 'Microgrid awarded, not built'}[r.status] : r.island ? 'Existing, off-grid' : r.status === 'committed' ? 'Firm plan (DOE: committed)' : r.status === 'indicative' ? 'Early plan (DOE: indicative)' : 'Existing';
+const layerOf = (r) => r.sub || (r.cable && r.year) ? 'wires' : r.kind || r.cable ? 'running' : r.tech || r.island ? 'offgrid' : r.status === 'committed' || r.status === 'indicative' ? r.status : 'running';
+const sizeOf = (r) => r.sub ? kvText(r) : r.kind ? r.kind : r.cable ? linkSize(r) : r.tech ? (r.kw == null ? 'Size not stated' : kwText(r.kw) + ' kW') : mwText(r.mw) + ' MW';
+const stateOf = (r) => r.sub ? 'Substation' : r.cable ? (r.year ? 'Planned undersea link, not built' : 'Undersea cable') : r.kind ? '' : r.tech ? {running: 'Existing microgrid', building: 'Microgrid being built', awarded: 'Microgrid awarded, not built'}[r.status] : r.island ? 'Existing, off-grid' : r.status === 'committed' ? 'Firm plan (DOE: committed)' : r.status === 'indicative' ? 'Early plan (DOE: indicative)' : 'Existing';
 
 // ---- moving the page to something
 function show(r, scroll = true) {
@@ -41,12 +41,14 @@ function whatIf(r) {
 let asked = false;
 function card(focus) {
   const box = $('pick'), r = state.pick; box.hidden = !r; box.replaceChildren(); if (!r) return;
-  const top = make('div', 'wl-pick-top'), name = make('h3', '', r.cable ? r.cable + ' cable' : r.name), shut = make('button', '', 'Close'); name.tabIndex = -1; shut.type = 'button'; shut.addEventListener('click', () => { pick(null); $('find').focus({preventScroll: true}); });
+  const top = make('div', 'wl-pick-top'), name = make('h3', '', r.cable ? linkName(r) : r.name), shut = make('button', '', 'Close'); name.tabIndex = -1; shut.type = 'button'; shut.addEventListener('click', () => { pick(null); $('find').focus({preventScroll: true}); });
   if (r.fuel) top.append(mark(r.fuel)); top.append(name, shut); box.append(top);
   const what = [sizeOf(r) + (r.fuel ? ' ' + (r.tech || r.fuel).toLowerCase() : ''), stateOf(r)].filter(Boolean).join(' · '); box.append(make('p', 'wl-pick-size', what));
   const dl = make('dl'), row = (k, v) => { if (v) { dl.append(make('dt', '', k), make('dd', '', v)); } };
-  row('Company', r.company); row(r.cable ? 'Landing points' : 'Place', r.landing || r.place); row('Target year', r.year); row('Run by', r.operator); row('Position', r.sub && f4(r.lat) + '° N, ' + f4(r.lon) + '° E'); row('Voltage', !r.sub && r.kv && (/ DC$/.test(r.kv) ? r.kv.replace(' DC', ' kV DC') : r.kv + ' kV')); row('Under the sea', r.sea_km && r.sea_km + ' km'); row('Homes served', r.homes && f0(r.homes)); row('Battery', r.battery_kwh && f0(r.battery_kwh) + ' kWh'); row('Availability', !r.sub && !r.kind && !r.cable && !r.tech && !r.island && !r.status && avail.note(r.name)); row('Hazards', hazard.short(r)); row('Note', r.note); row('Source', r.sub ? 'OpenStreetMap volunteers, April 2019 copy' : r.source);
+  row('Company', r.company); row(r.cable ? 'Landing points' : 'Place', r.landing || r.place); row('Target year', r.year); row('Run by', r.operator); row('Position', r.sub && f4(r.lat) + '° N, ' + f4(r.lon) + '° E'); row('Voltage', !r.sub && r.kv && (/ DC$/.test(r.kv) ? r.kv.replace(' DC', ' kV DC') : r.kv + ' kV')); row('Under the sea', r.sea_km && r.sea_km + ' km'); row('Homes served', r.homes && f0(r.homes)); row('Source', (r.status || r.since || r.year) && !r.tech && r.source);row('Battery', r.battery_kwh && f0(r.battery_kwh) + ' kWh'); row('Availability', !r.sub && !r.kind && !r.cable && !r.tech && !r.island && !r.status && avail.note(r.name)); row('Hazards', hazard.short(r)); row('Note', r.note); row('Source', r.sub ? 'OpenStreetMap volunteers, April 2019 copy' : r.source);
   box.append(dl);
+  const news = r.news || r.note || (overdue(r) ? 'Its ' + dueBy(r) + ' target has passed. DOE’s newest list that we could open gives no later date.' : '');
+  if (news && !r.tech) { const p = make('p', 'wl-latest', news), link = r.news_url || r.url; if (link) { const a = make('a', '', 'Source'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; p.append(' ', a); } box.append(p); }
   const acts = make('div', 'wl-ctl'), add = (text, fn) => { const b = make('button', '', text); b.type = 'button'; b.addEventListener('click', fn); acts.append(b); return b; };
   if (!r.kind && !r.cable) {
     if (mapView.t.k < 3) add('Zoom in', () => mapView.fly(r));
@@ -84,10 +86,10 @@ const endYears = () => { clearInterval(yearTimer); yearTimer = null; $('year-pla
 SHOW.push('years'); LIVE.push('years');
 dash.draw('years', () => {
   const on = planLayer(); $('years').hidden = !on; if (!on) { endYears(); return; }
-  const top = lastYear(), i = $('year'), mine = rows('sites').filter((r) => r.status === state.layer && shown(r) && (state.isle === 'all' || r.grid === state.isle)), due = mine.filter(onMap), g = (a) => f1(d3.sum(a, (r) => r.mw) / 1000);
+  const top = lastYear(), i = $('year'), mine = rows('sites').filter((r) => r.status === state.layer && shown(r) && (state.isle === 'all' || r.grid === state.isle)), due = mine.filter(onMap), late = mine.filter(overdue), g = (a) => f1(d3.sum(a, (r) => r.mw) / 1000);
   i.min = FIRST; i.max = top + 1; i.value = state.year == null ? top + 1 : state.year;
   const name = state.year == null ? 'all years' : 'up to ' + state.year; $('year-name').textContent = name; i.setAttribute('aria-valuetext', name);
-  $('year-say').textContent = state.year == null ? f0(mine.length) + ' mapped sites, ' + g(mine) + ' GW, with or without a date.' : f0(due.length) + ' of ' + f0(mine.length) + ' mapped sites, ' + g(due) + ' of ' + g(mine) + ' GW.';
+  $('year-say').textContent = state.year == null ? f0(mine.length) + ' mapped sites, ' + g(mine) + ' GW, with or without a date.' + (late.length ? ' ' + f0(late.length) + ' of them (' + g(late) + ' GW) had a target that has passed.' : '') : f0(due.length) + ' of ' + f0(mine.length) + ' mapped sites, ' + g(due) + ' of ' + g(mine) + ' GW.';
 });
 const setYear = (y) => { state.year = y > lastYear() ? null : y; dash.draw('map'); dash.draw('years'); };
 $('year').addEventListener('input', () => { endYears(); setYear(Number($('year').value)); });
@@ -108,7 +110,7 @@ function build() {
   const near = recs.map((x) => [' ' + norm(x.rec.place) + ' ', x.rec]);
   const places = PROVINCES.map((p) => { const k = ' ' + norm(p) + ' ', list = near.filter(([w]) => w.includes(k) && !(p === 'Quezon' && w.includes(' quezon city '))).map(([, r]) => r); return {type: 'place', name: p, recs: list, n: ' ' + norm(p), key: ' ' + norm(p), sub: list.length + (list.length === 1 ? ' site' : ' plants and projects')}; }).filter((p) => p.recs.length);
   const firms = rows('owners').filter((o) => o.isle === 'all').map((o) => ({type: 'company', name: o.group, n: ' ' + norm(o.group), key: ' ' + norm(o.group), sub: 'Company group · ' + f0(o.running) + ' MW existing'}));
-  const cables = rows('cables').map((c) => ({type: 'plant', name: c.cable + ' cable', rec: c, mw: c.mw, n: ' ' + norm(c.cable + ' cable'), key: ' ' + norm(c.cable + ' undersea cable'), sub: 'Undersea cable · ' + f0(c.mw) + ' MW'}));
+  const cables = [...rows('cables'), ...rows('planned_cables')].map((c) => ({type: 'plant', name: linkName(c), rec: c, mw: c.mw || 0, n: ' ' + norm(linkName(c)), key: ' ' + norm(c.cable + ' undersea cable link ' + (c.landing || '')), sub: (c.year ? 'Planned undersea link · ' + c.year : 'Undersea cable · ' + linkSize(c))}));
   if (rows('stations').length) { index = [...firms, ...places, ...recs, ...cables, ...subs]; from = rows('stations'); }
   return index || [];
 }
