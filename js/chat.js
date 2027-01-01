@@ -87,7 +87,7 @@ function tally(found) {
   return c.length < 2 ? '' : ' (' + c.map(([k, t]) => k + ' ' + t + (t === 'microgrid' && k > 1 ? 's' : '')).join(', ') + ')';
 }
 function sayFound({found}) {
-  if (found.length === 1) { const r = found[0]; return {recs: found, say: [stop(oneLine(r)), ...(r.source ? ['Source: ' + r.source + '.'] : [])], go: r.micro || r.island ? 'offgrid' : r.infra ? 'infra' : r.status === 'committed' || r.status === 'indicative' ? 'planned' : 'map'}; }
+  if (found.length === 1) { const r = found[0]; return {recs: found, say: [stop(oneLine(r)), ...(r.news ? [r.news] : overdue(r) ? ['Its ' + dueBy(r) + ' target has passed, and this page has no newer date.'] : []), ...(r.source ? ['Source: ' + r.source + '.'] : [])], go: r.micro || r.island ? 'offgrid' : r.infra ? 'infra' : r.status === 'committed' || r.status === 'indicative' ? 'planned' : 'map'}; }
   const big = found.filter((r) => !r.infra), say = [found.length + ' matches on this page' + tally(found) + ':'];
   return {say, recs: found.slice(0, 6), items: found.slice(0, 6).map(oneLine), more: found.length > 6 ? 'And ' + (found.length - 6) + ' more. Add a place, company or energy type to narrow it down.' : '', go: big.length && big.every((r) => r.island || r.micro) ? 'offgrid' : 'map'};
 }
@@ -143,7 +143,7 @@ function sayOffgrid(q, g) {
 }
 function sayIsland(q) {
   const r = rows('offgrid_list').find((x) => clean(x.island).split(' ').some((w) => w.length > 4 && !['islands', 'zamboanga'].includes(w) && q.includes(w)));
-  return r ? {say: [(/ and |, /.test(r.island) ? r.island + ' run on small grids of their own' : r.island + ' runs on its own small grid') + '. Plants found: ' + r.plants.map((p) => p.name + ' (' + mws(p.mw) + ')').join(', ') + '.', stop('Run by: ' + r.companies), ...(r.note ? [r.note] : []), 'This isn’t every plant, so the island’s real total is likely higher.'], act: ['Show it on the map', () => explore.island(r)], next: ['Off-grid islands', 'What is a microgrid?'], go: 'offgrid'} : null;
+  return r ? {say: [(/ and |, /.test(r.island) ? r.island + ' run on small grids of their own' : r.island + ' runs on its own small grid') + '. Plants found: ' + r.plants.map((p) => p.name + ' (' + mws(p.mw) + ')').join(', ') + '.', stop('Run by: ' + r.companies), ...(r.note ? [r.note] : []), ...soonTo(r.island.toLowerCase()).map((c) => 'No undersea link to a main grid yet. NGCP plans one, ' + c.cable + ', with a ' + c.year + ' target.'), 'This isn’t every plant, so the island’s real total is likely higher.'], act: ['Show it on the map', () => explore.island(r)], next: ['Off-grid islands', 'What is a microgrid?'], go: 'offgrid'} : null;
 }
 function saySub(q) {
   const k = q.replace(/\b(where|is|a|an|the|what|who|runs?|owns?|operates?|show|me|nasaan|saan|ang|sa|find|locate|location|of|map|substations?|sub)\b/g, ' ').replace(/ +/g, ' ').trim(); if (!k) return null;
@@ -156,7 +156,11 @@ function sayGrid(g) {
   const r = rows('gridsize').filter(inGrid(g));
   return {say: ['NGCP’s transmission grid in ' + where(g) + ' at December 2025: ' + f0(sum(r, (x) => x.line_ckm)) + ' circuit km of lines, ' + f0(sum(r, (x) => x.substations)) + ' substations and ' + f0(sum(r, (x) => x.mva)) + ' MVA of capacity.', 'NGCP is a private company that runs the lines. The government still owns them, through TransCo.', 'The map can show the routes of the main lines and ' + f0(rows('subs').length) + ' substations, including ones run by local utilities.'], act: ['Show the lines on the map', () => explore.wires(null, g)], next: ['Where are the 69 kV lines?', 'Undersea cables'], go: 'wires'};
 }
-function sayCables(q) { const named = rows('cables').filter((c) => c.cable.replace(/,.*/, '').split(' to ').every((n) => q.includes(n.toLowerCase()))); return {say: ['Undersea power cables, and the most each can carry in NGCP’s 2026 plan:'], items: (named.length ? named : rows('cables')).map((c) => c.cable + ': ' + f0(c.mw) + ' MW' + (c.sea_km ? ', about ' + c.sea_km + ' km under the sea' : '') + ' (' + c.landing + ')'), act: named.length === 1 ? ['Show it on the map', () => explore.show(named[0])] : null, next: ['How much can the Luzon to Visayas cable carry?', 'Who runs the grid?'], go: 'cables'}; }
+const soonTo = (q) => rows('planned_cables').filter((c) => c.cable.split(' to ').some((n) => !/Luzon|Visayas/.test(n) && q.includes(n.toLowerCase())));
+function sayCables(q) {
+  const soon = soonTo(q);
+  if (soon.length || /\b(planned|future|new|upcoming|second)\b/.test(q)) return {say: ['Undersea links in NGCP’s plan that aren’t built yet:'], items: (soon.length ? soon : rows('planned_cables')).map((c) => c.cable + ': target ' + c.year + (c.mw ? ', ' + f0(c.mw) + ' MW' : '') + ' (' + c.landing + '). ' + c.note), go: 'cables'};
+  const named = rows('cables').filter((c) => c.cable.replace(/,.*/, '').split(' to ').every((n) => q.includes(n.toLowerCase()))); return {say: ['Undersea power cables, and the most each can carry in NGCP’s 2026 plan:'], items: (named.length ? named : rows('cables')).map((c) => c.cable + ': ' + f0(c.mw) + ' MW' + (c.sea_km ? ', about ' + c.sea_km + ' km under the sea' : '') + ' (' + c.landing + ')'), act: named.length === 1 ? ['Show it on the map', () => explore.show(named[0])] : null, next: ['How much can the Luzon to Visayas cable carry?', 'Who runs the grid?'], go: 'cables'}; }
 function saySupply(g) {
   const w = rows('week').filter((r) => !g || r.key === g), r = estAt(clockSlot()); if (!w.length || !r) return null;
   const s = sum(w, (x) => x.supply_low), d = estMw(r, g);
@@ -312,6 +316,7 @@ function lookUp(q, g, fuel, status, run) {
   const spot = load && !g ? findPlants(q.replace(/\b(demand|load|consum\w*|konsumo|electricity|power|kuryente|peak|record|highest|lowest|now|today|ngayon)\b/g, ' ').replace(/ +/g, ' ').trim(), null, null, null) : null;
   if (load && !g && (co || spot)) return {say: ['This page estimates demand for Luzon, Visayas and Mindanao only, not for one company, province or city.', ...sayDemand(q, null).say.slice(0, 1)], go: 'now'};
   if (co && (!hits || hits.want.every((w) => co.includes(w)))) { r = sayCompany(COMPANY[co], g, fuel, status); if (r) return r; }
+  if (/\b(cables?|undersea|submarine|links?|interconnect\w*)\b/.test(q) && soonTo(q).length) return sayCables(q);
   const island = !fuel && !co && !/\bmicro ?grids?\b/.test(q) && (!hits || hits.want.length === 1) && sayIsland(q); if (island) return island;
   if (hits && !hits.want.every((w) => /^(ngcp|transco|meralco|peak|demand|record)$/.test(w))) { const soft = LATER.some(([p]) => p.test(q)) && hits.want.some((w) => !hits.found.some((x) => x.key.includes(w))); if (!soft) return sayFound(hits); }
   return run(LATER) || (hits ? sayFound(hits) : null) || (g || fuel ? sayCapacity(q, g, fuel) : null);
