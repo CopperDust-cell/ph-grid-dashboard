@@ -369,9 +369,10 @@ function hint() {
   sug.replaceChildren(...[...new Set(list)].map((t) => btn(t, () => { box.value = ''; ask(t); }))); sug.hidden = !list.length;
 }
 box.addEventListener('input', hint);
-function open() { panel.hidden = false; opener.setAttribute('aria-expanded', 'true'); opener.hidden = true; if (innerWidth >= 900) box.focus(); else $('chat-title').focus(); }
-function close() { panel.hidden = true; opener.hidden = false; opener.setAttribute('aria-expanded', 'false'); opener.focus({preventScroll: true}); }
-opener.addEventListener('click', open); $('chat-close').addEventListener('click', close);
+let from = opener; const barAsk = $('bar-ask');
+function open(e) { from = e && e.currentTarget === barAsk ? barAsk : opener; panel.hidden = false; opener.setAttribute('aria-expanded', 'true'); if (innerWidth >= 900) box.focus(); else $('chat-title').focus(); }
+function close() { panel.hidden = true; opener.setAttribute('aria-expanded', 'false'); (from.offsetParent ? from : opener).focus({preventScroll: true}); }
+[opener, barAsk].forEach((b) => b.addEventListener('click', (e) => panel.hidden ? open(e) : close())); $('chat-close').addEventListener('click', close);
 panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 $('chat-form').addEventListener('submit', (e) => { e.preventDefault(); const t = box.value; box.value = ''; ask(t); });
 panel.querySelectorAll('[data-ask]').forEach((b) => b.addEventListener('click', () => ask(b.textContent)));
