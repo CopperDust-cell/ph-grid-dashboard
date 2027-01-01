@@ -74,6 +74,10 @@ for st in('committed','indicative'):
         r=[s for s in sites if s['status']==st and s['grid']==g]; print(st,g,len(r),round(sum(s['mw'] for s in r)))
 print('running',{g:(len([r for r in run if r['grid']==g]),round(sum(r['mw'] for r in run if r['grid']==g))) for g in('luz','vis','min')})
 dup=[k for k,v in Counter((s['name'],s['status']) for s in sites).items() if v>1]; print('dup',dup)
+# Corrections and plants newer than DOE's list
+UP=json.loads((pathlib.Path(__file__).parent/'site_updates.json').read_text(encoding='utf-8')); named={r['name']:r for r in [*sites,*run]}
+for name,fields in UP['change'].items(): named[name].update(fields)
+for x in UP['add']: run.insert(1+[r['name'] for r in run].index(x['after']),x['site'])
 write('sites/committed.json', [s for s in sites if s['status'] == 'committed'])
 write('sites/indicative-luzon.json', [s for s in sites if s['status'] == 'indicative' and s['grid'] == 'luz'])
 write('sites/indicative-visayas-mindanao.json', [s for s in sites if s['status'] == 'indicative' and s['grid'] != 'luz'])

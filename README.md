@@ -32,7 +32,8 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `index.html` | The page |
 | `css/styles.css` | All styles |
 | `js/app.js` | Derived tables, charts and controls |
-| `js/map.js` | The map, with zooming and tapping |
+| `js/map.js` | The map: the sea chart, compass and names, with zooming and tapping |
+| `js/poster.js` | The frame around the map: its title, the type list, the islands with their own power and the undersea links |
 | `js/explore.js` | Search, the details card, the target-year slider and the section bar |
 | `js/signals.js` | Carbon output, grid frequency and power imports, with one live request to PSA’s OpenSTAT API |
 | `js/avail.js` | Plant availability: a map and list of units NGCP or DOE named as out, on maintenance or on reduced output |
@@ -53,6 +54,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `data/sites/` | Planned project sites, split into three files |
 | `data/routes/` | Mapped power line routes, one file per island group |
 | `scripts/project_sites.py` | Project, plant and company lists, edited by hand |
+| `scripts/site_updates.json` | Later corrections to those lists, with sources |
 | `scripts/offgrid_lists.py` | Off-grid islands, their plants and microgrids, edited by hand |
 | `scripts/build_sites.py` | Turns those lists into `data/sites/`, `stations.json`, `infra.json` and the off-grid files |
 | `scripts/build_hazards.py` | Builds the hazard and province files from three open downloads |
@@ -69,7 +71,7 @@ A scheduled Claude task looks for new DOE weekly outlooks, NGCP daily outlooks a
 
 - **New plant availability report by hand:** add it under `units` (one unit) or `totals` (a Visayas alert day) in the same file as below, and run the same script.
 - **New DOE or NGCP outlook by hand:** put the figures in a file in the form shown at the top of `scripts/add_updates.py`, then run `python scripts/add_updates.py updates.json`. It checks each row, skips ones already saved, and adds the rest to `data/doe_weeks.json` and `data/readings.json`. The page uses the newest `week_start`. Readings typed into the page itself are saved in that browser only.
-- **Projects or plants:** edit `scripts/project_sites.py` or `scripts/offgrid_lists.py`, then run:
+- **Projects or plants:** edit `scripts/project_sites.py`, `scripts/site_updates.json` (later corrections) or `scripts/offgrid_lists.py`, then run:
 
   ```bash
   pip install -r scripts/requirements.txt
@@ -113,7 +115,7 @@ If you have permission, save the file as `data/market/rtd.json` and the replay s
 - Off-grid plants are not a full list. They cover about 40% of DOE's off-grid MW in Luzon, and about half in Visayas and Mindanao. The off-grid totals are DOE's own.
 - Committed and indicative projects come from lists with different dates, so a project can be in both. Don't add the two together.
 - The split of committed solar, wind, hydro and biomass between Luzon and Visayas was worked out from DOE's July 2026 Luzon list, and could be off by a few hundred MW.
-- Mapped sites cover 88% of committed MW in Luzon, 56% in Visayas and 52% in Mindanao. For indicative projects it is 83%, 91% and 90%.
+- Mapped sites cover 85% of committed MW in Luzon, 56% in Visayas and 52% in Mindanao. The Luzon share leaves out the first 600 MW of Terra Solar, which now counts as an existing plant. For indicative projects it is 83%, 91% and 90%.
 - Site positions are approximate: most are placed by town, and offshore wind farms by hand.
 - The future demand section is this page's own projection of past growth, not a DOE forecast. Tested on past years, its 10-year estimates were 3 to 13% too low.
 - The hazard layers show what is near a fault, a volcano or a past typhoon's path. They don't predict damage, and floods, landslides and storm surge aren't included.

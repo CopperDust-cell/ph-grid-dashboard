@@ -1,0 +1,127 @@
+{
+ "about": "Corrections checked on 2 January 2027. build_sites.py applies them after reading project_sites.py. Keys under change are the names in that file.",
+ "change": {
+  "BacMan": {
+   "place": "Manito, Albay, and Sorsogon City, Sorsogon"
+  },
+  "MakBan": {
+   "place": "Santo Tomas, Batangas, and Bay and Calauan, Laguna"
+  },
+  "Tubig": {
+   "place": "Taft, Eastern Samar, and Hinabangan, Samar"
+  },
+  "Masinloc, units 4 and 5": {
+   "year": "2026–2027",
+   "news": "DOE, March 2026: unit 4 was built and being tested. Unit 5 was 65% done and aimed to connect in early 2027.",
+   "news_url": "https://prod-cms.doe.gov.ph/documents/d/guest/01-luzon_committed_power_projects_as_of_march_2026-pdf"
+  },
+  "Bugallon Solar": {
+   "company": "3 Barracuda Energy Corp. (530.4 MW) and Bugallon Green Energy Corporation (18.6 MW)",
+   "news": "DOE said in June 2026 that the larger part was being tested. Its list for July gave October 2026 as the target.",
+   "news_url": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/Luzon_Committed_Power_Projects_as_of_July_2026.pdf?prefix=dev%2Fmedia"
+  },
+  "Isabela Solar, seven phases": {
+   "place": "Diadi, Nueva Vizcaya, and Cordon, Isabela"
+  },
+  "Sapang Balen Solar 2": {
+   "place": "Concepcion, Tarlac, and Mabalacat and Magalang, Pampanga"
+  },
+  "Terra Solar, all phases": {
+   "name": "Terra Solar, remaining phases",
+   "place": "San Miguel and Doña Remedios Trinidad, Bulacan, and Gapan, General Tinio and Peñaranda, Nueva Ecija",
+   "mw": 1900.0,
+   "year": "2026–2027",
+   "news": "DOE listed 2,500 MW in all. 600 MW began commercial operation on 3 September 2026 and is now on the existing plants map. In July 2026, 1,373 MW of panels were connected. Phase 2 is due in early 2027.",
+   "news_url": "https://www.philstar.com/headlines/2026/07/15/2542250/mterra-solar-boost-philippines-energy-sector-marcos"
+  },
+  "Bataan-Zambales CW Wind": {
+   "place": "Subic, Zambales, and Dinalupihan and Hermosa, Bataan"
+  },
+  "Kalayaan 2 Wind": {
+   "place": "Mauban, Quezon, and Kalayaan and Paete, Laguna"
+  },
+  "Quezon North Wind": {
+   "place": "Real and Mauban, Quezon, and Pangil, Paete and Pakil, Laguna"
+  },
+  "Quezon Wind, two phases": {
+   "place": "Tanay, Rizal, and Real and General Nakar, Quezon"
+  },
+  "Sembrano Wind": {
+   "place": "Mabitac and Pakil, Laguna, and Pililla, Rizal"
+  },
+  "Gemini Wind": {
+   "place": "Calbayog, Samar, and San Isidro, Northern Samar"
+  },
+  "Panda Wind": {
+   "place": "Mabitac and Pangil, Laguna, and Pililla and Jala-Jala, Rizal"
+  },
+  "Koala Wind": {
+   "place": "Jala-Jala, Rizal, and Pakil, Laguna"
+  },
+  "Prieto Diaz Wind": {
+   "place": "Prieto Diaz, Sorsogon City and Gubat, Sorsogon"
+  },
+  "Kalayaan 4 Wind": {
+   "place": "Real, Quezon, and Famy, Siniloan and Pangil, Laguna"
+  },
+  "Bulalacao One Wind": {
+   "place": "Magsaysay, Occidental Mindoro, and Bulalacao, Oriental Mindoro"
+  },
+  "Mindoro Wind": {
+   "place": "San Jose, Occidental Mindoro, and Bulalacao, Mansalay and Bongabong, Oriental Mindoro"
+  },
+  "Laguna-Quezon Wind": {
+   "place": "Sampaloc and Mauban, Quezon, and Lumban and Cavinti, Laguna"
+  },
+  "Laguna Wind": {
+   "place": "Mauban, Quezon, and Kalayaan and Lumban, Laguna"
+  },
+  "Ombra Wind": {
+   "place": "Dingalan, Aurora, and Laur, Gabaldon and General Tinio, Nueva Ecija"
+  },
+  "Quezon-Camarines Norte Wind": {
+   "place": "Santa Elena and Labo, Camarines Norte, and Guinayangan and Tagkawayan, Quezon"
+  },
+  "Pangasinan-Zambales Wind": {
+   "place": "Santa Cruz, Zambales, and Aguilar, Bugallon and Infanta, Pangasinan"
+  },
+  "Iloilo Onshore Wind": {
+   "place": "Sibalom, Antique, and Alimodian, Leon and Igbaras, Iloilo"
+  },
+  "Kabankalan Wind": {
+   "place": "Ayungon, Negros Oriental, and Kabankalan, Negros Occidental"
+  },
+  "Negros Wind": {
+   "place": "Himamaylan and Binalbagan, Negros Occidental, and La Libertad and Ayungon, Negros Oriental"
+  },
+  "Leyte Wind": {
+   "place": "Leyte and Capoocan, Leyte"
+  },
+  "Bluefin Solar": {
+   "place": "General Santos City, and Maasim, Sarangani"
+  },
+  "Lake Mainit Wind": {
+   "place": "Jabonga, Agusan del Norte, and Malimono and Mainit, Surigao del Norte"
+  }
+ },
+ "add": [
+  {
+   "after": "Raslag Solar",
+   "site": {
+    "name": "Terra Solar, phase 1",
+    "fuel": "Solar",
+    "mw": 600.0,
+    "lat": 15.28,
+    "lon": 121.02,
+    "grid": "luz",
+    "company": "Terra Solar Philippines, Inc.",
+    "place": "San Miguel and Doña Remedios Trinidad, Bulacan, and Gapan, General Tinio and Peñaranda, Nueva Ecija",
+    "groups": "Meralco PowerGen",
+    "source": "SP New Energy, September 2026",
+    "since": "2026-09-03",
+    "news": "In commercial operation since 3 September 2026 for 600 MW under its Meralco contract. It isn’t in DOE’s list for that month yet.",
+    "news_url": "https://spnec.ph/home-rev-2/"
+   }
+  }
+ ]
+}
