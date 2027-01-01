@@ -7,7 +7,8 @@
 <meta name="description" content="Estimated hourly demand (not real time), power plants, planned projects, transmission lines and undersea cables for Luzon, Visayas and Mindanao, from DOE and NGCP figures.">
 <meta name="theme-color" content="#082c35">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/styles.css?v=2027-01-01c">
+<link rel="stylesheet" href="css/styles.css?v=2027-01-01d">
+<link rel="stylesheet" href="css/kuryente.css?v=2027-01-01d">
 </head>
 <body>
 <p id="load-error" hidden>The data files didn’t load. Open this page through a web server, not by double-clicking the file. See the README.</p>
@@ -27,7 +28,7 @@
    <span class="wl-chip" data-view="replay" hidden>Dispatch schedule, <span data-draw="chip-day" data-source="rtd">—</span></span>
    <p class="wl-by">Designed by Aldrich Fenix and assisted by Claude Code</p>
   </div>
-  <div class="habi" data-draw="habi" aria-hidden="true"><i class="h-luz"></i><i class="h-vis"></i><i class="h-min"></i></div>
+  <div class="street"><div class="poste" data-draw="poste"></div><div class="habi" data-draw="habi" aria-hidden="true"><i class="h-luz"></i><i class="h-vis"></i><i class="h-min"></i></div><p class="ky-say"></p></div>
  </header>
  <div class="hello" id="hello" hidden><p>New here?</p><button type="button" id="hello-show">Show me</button><button type="button" id="hello-no">Skip</button></div>
  <section class="help" id="help" aria-labelledby="help-title" hidden>
@@ -110,6 +111,7 @@
       <div class="fig-big"><span class="wl-big" data-draw="r-total" data-source="estimate rtd" data-field="total">—</span><span><button type="button" class="term" data-term="gw">GW</button></span></div>
       <div class="fig-note" data-view="now">Likely <b data-draw="r-range" data-source="estimate">—</b> GW. <span data-draw="fig-peak"></span></div>
       <p class="bawat" data-draw="bawat-isa" data-source="estimate population" hidden></p>
+      <div class="kontador" data-draw="kontador" hidden></div>
      </div>
      <div class="fig-b" data-view="now">
       <div class="wl-lab"><button type="button" class="term" data-term="spare">Spare power</button>, roughly</div>
@@ -218,7 +220,8 @@
    </div>
   </div>
  </div>
- <div class="grp-top"><h2>More details<span class="fil" lang="fil">Marami pang detalye</span></h2><button type="button" id="grp-all">Open all</button></div>
+ <div class="board">
+ <div class="grp-top"><h2>More details<span class="fil" lang="fil">Marami pang detalye</span></h2><div class="board-main"><span id="board-say"></span><button type="button" id="grp-all">Open all</button></div></div>
  <details class="grp" id="g-plants">
   <summary><h2>Power plants, lines and cables<span class="fil" lang="fil">Mga planta, linya at kable</span></h2><span class="grp-say"><span data-draw="g1"></span></span></summary>
   <div class="grp-in">
@@ -282,6 +285,14 @@
    </section>
    </div>
   </div>
+ </details>
+ <details class="grp" id="g-area">
+  <summary><h2>Your province<span class="fil" lang="fil">Ang inyong lalawigan</span></h2><span class="grp-say"><span data-draw="g8"></span></span></summary>
+  <div class="grp-in one"><section class="pg-card" id="area"></section></div>
+ </details>
+ <details class="grp" id="g-hazard">
+  <summary><h2>Typhoons, faults and volcanoes<span class="fil" lang="fil">Bagyo, fault at bulkan</span></h2><span class="grp-say"><span data-draw="g9"></span></span></summary>
+  <div class="grp-in one"><section class="pg-card" id="hazards"></section></div>
  </details>
  <details class="grp" id="g-avail">
   <summary><h2>Plant availability<span class="fil" lang="fil">Mga plantang may naiulat na aberya o maintenance</span></h2><span class="grp-say"><span data-draw="g7"></span></span></summary>
@@ -567,6 +578,7 @@
   </section>
   </div>
  </details>
+ </div>
  <section class="pg-card" id="official">
   <h2 class="pg-h2">Go to the official sources<span class="fil" lang="fil">Mga opisyal na pinagkunan</span></h2>
   <div class="wl-src">
@@ -626,18 +638,21 @@
  </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
-<script src="js/geo.js?v=2027-01-01c"></script>
-<script src="js/dash.js?v=2027-01-01c"></script>
-<script src="js/app.js?v=2027-01-01c"></script>
-<script src="js/map.js?v=2027-01-01c"></script>
-<script src="js/explore.js?v=2027-01-01c"></script>
-<script src="js/signals.js?v=2027-01-01c"></script>
-<script src="js/co2.js?v=2027-01-01c"></script>
-<script src="js/avail.js?v=2027-01-01c"></script>
-<script src="js/wall.js?v=2027-01-01c"></script>
-<script src="js/weather.js?v=2027-01-01c"></script>
-<script src="js/friendly.js?v=2027-01-01c"></script>
-<script src="js/kultura.js?v=2027-01-01c"></script>
-<script src="js/chat.js?v=2027-01-01c"></script>
+<script src="js/geo.js?v=2027-01-01d"></script>
+<script src="js/dash.js?v=2027-01-01d"></script>
+<script src="js/app.js?v=2027-01-01d"></script>
+<script src="js/map.js?v=2027-01-01d"></script>
+<script src="js/explore.js?v=2027-01-01d"></script>
+<script src="js/signals.js?v=2027-01-01d"></script>
+<script src="js/co2.js?v=2027-01-01d"></script>
+<script src="js/avail.js?v=2027-01-01d"></script>
+<script src="js/hazard.js?v=2027-01-01d"></script>
+<script src="js/area.js?v=2027-01-01d"></script>
+<script src="js/wall.js?v=2027-01-01d"></script>
+<script src="js/weather.js?v=2027-01-01d"></script>
+<script src="js/friendly.js?v=2027-01-01d"></script>
+<script src="js/kultura.js?v=2027-01-01d"></script>
+<script src="js/kuryente.js?v=2027-01-01d"></script>
+<script src="js/chat.js?v=2027-01-01d"></script>
 </body>
 </html>
