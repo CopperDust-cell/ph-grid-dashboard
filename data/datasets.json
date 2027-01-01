@@ -346,5 +346,33 @@
     "title": "Active volcanoes",
     "description": "The 24 volcanoes PHIVOLCS lists as active, with their positions.",
     "link": "https://www.phivolcs.dost.gov.ph/volcanoes-of-the-philippines/"
+  },
+  {
+    "id": "energy_use",
+    "file": "energy_use.json",
+    "title": "Electricity use by kind of user, 2003 to 2025",
+    "description": "DOE Power Statistics, in GWh: homes, commercial, industry, others, total sales, and total consumption with own use and losses. Read from the indexed text of DOE’s file, and each year’s parts add up to DOE’s printed sales total. Figures not captured are null. people is the yearly population from the World Bank’s open data (CC BY 4.0).",
+    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/annex-1_summary-electric-consumption-system-demand-gross-generation-installed-and-dependable-capacity-2003-2025-pdf"
+  },
+  {
+    "id": "population_outlook",
+    "file": "population_outlook.json",
+    "title": "Population projections, 2020 to 2040",
+    "description": "PSA’s 2020 Census-Based National Population Projections at 1 July, in thousands: low is Scenario 3, middle is Scenario 2, which PSA recommends for planning, and high is Scenario 1.",
+    "link": "https://psa.gov.ph/sites/default/files/dhsd/Statistical%20Tables%20CBPP_0.pdf"
+  },
+  {
+    "id": "build_times",
+    "file": "build_times.json",
+    "title": "Years to build a power plant, by type",
+    "description": "Lead times in Table 3 of the US Energy Information Administration’s Assumptions to the Annual Energy Outlook 2026. US government work, public domain. Coal is left out because the table has it only with carbon capture.",
+    "link": "https://www.eia.gov/Outlooks/Aeo/assumptions/pdf/EMM_Assumptions.pdf"
+  },
+  {
+    "id": "peak_outlook",
+    "file": "peak_outlook.json",
+    "title": "Past peaks and DOE’s long-term forecast",
+    "description": "Sum of the three grids’ separate peaks in MW. record rows happened. plan rows are DOE’s forecast in its Power Development Plan 2023-2050; 2030 and 2040 are as quoted by the Climate Investment Funds. Each row names its source.",
+    "link": "https://legacy.doe.gov.ph/node/27881"
   }
 ]
