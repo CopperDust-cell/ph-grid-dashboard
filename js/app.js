@@ -649,7 +649,7 @@ dash.draw('site-rows', (tb) => {
   tb.replaceChildren(...siteRows().slice(0, state.more ? 400 : 8).map((r) => {
     const tr = document.createElement('tr'); tr.dataset.key = r.id;
     const box = document.createElement('div'), d = document.createElement('span'), s = document.createElement('small'), p = document.createElement('small');
-    s.textContent = r.company; p.textContent = r.place + ' · ' + r.year; d.append(goBtn(r.name, () => explore.show(r)), s, p); box.append(mark(r.fuel), d); cell(tr, '').append(box);
+    s.textContent = r.company; p.textContent = r.place + ' · ' + r.year + (overdue(r) ? ' (target has passed)' : ''); d.append(goBtn(r.name, () => explore.show(r)), s, p); box.append(mark(r.fuel), d); cell(tr, '').append(box);
     cell(tr, f0(r.mw));
     return tr;
   }));
