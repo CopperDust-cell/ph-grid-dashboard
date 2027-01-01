@@ -19,7 +19,7 @@ const late = (r) => r.due ? ' ' + r.said_by + ' expected it back on ' + day(r.du
 const line = (r) => r.name + ': ' + STATE[r.state][0].toLowerCase() + ', reported ' + day(r.reported);
 const note = (plant) => { const a = rows('availability').filter((r) => r.plant === plant); return a.length ? 'Not live. ' + a.map((r) => (r.unit ? r.unit + ': ' : '') + STATE[r.state][0].toLowerCase() + ', reported ' + day(r.reported)).map((t) => t[0].toUpperCase() + t.slice(1)).join('. ') + '.' : ''; };
 const find = (q) => rows('availability').filter((r) => r.words.split('|').some((w) => (' ' + q + ' ').includes(' ' + w + ' ')));
-const shape = (v, s) => { v.append('path').attr('d', STATE[s][3]).attr('fill', s === 'reduced' ? '#06242c' : STATE[s][2]).attr('stroke', STATE[s][2]).attr('stroke-width', 1.5); if (s === 'reduced') v.append('path').attr('d', 'M0-6A6 6 0 0 0 0 6Z').attr('fill', STATE[s][2]); return v; };
+const shape = (v, s) => { v.append('path').attr('d', STATE[s][3]).style('fill', s === 'reduced' ? 'var(--n06242c)' : STATE[s][2]).attr('stroke', STATE[s][2]).attr('stroke-width', 1.5); if (s === 'reduced') v.append('path').attr('d', 'M0-6A6 6 0 0 0 0 6Z').attr('fill', STATE[s][2]); return v; };
 const icon = (s) => shape(d3.create('svg').attr('viewBox', '-8 -8 16 16').attr('width', 16).attr('height', 16).attr('aria-hidden', 'true'), s).node();
 
 // ---- the section

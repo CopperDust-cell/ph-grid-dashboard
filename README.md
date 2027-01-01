@@ -43,7 +43,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `js/co2.js` | CO₂ from coal and gas plants each year since 1990 |
 | `js/wall.js` | Headline figures, the flick-through panel, and the strip of short notes |
 | `js/weather.js` | Live wind and cloud on the map, from Open-Meteo |
-| `js/friendly.js` | The plain answer at the top, the “What do you want to know?” menu, word explanations, help, larger text, and the folding groups |
+| `js/friendly.js` | The plain answer at the top, the “What do you want to know?” menu, word explanations, help, larger text, the darker and lighter looks, and the folding groups |
 | `js/kultura.js` | The Filipino greeting and answer, everyday comparisons, and the weave pattern for each island group |
 | `js/chat.js` | “Ask about this page”: looks answers up in the page’s data, without AI |
 | `js/dash.js` | Loads the data files and redraws the page |

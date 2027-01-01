@@ -1,6 +1,6 @@
 /* The map: islands, lines, undersea cables, plants and project sites, with zoom. Needs app.js.
    explore.js sets mapView.onPick and uses mapView.fly, fit, by and reset. */
-const TINT = {L: '#2a6f63', V: '#2f8068', M: '#3d7a5c', O: '#1d4650', X: '#7a5f9e'}, LAND = {luz: 'L', vis: 'V', min: 'M'};
+const TINT = {L: '#2a6f63', V: '#2f8068', M: '#3d7a5c', O: '#406973', X: '#7a5f9e'}, LAND = {luz: 'L', vis: 'V', min: 'M'};
 const VIEW = {all: [[116.9, 4.9], [127.0, 19.2]], luz: [[119.4, 12.2], [124.6, 19.2]], vis: [[121.6, 8.75], [126.0, 12.8]], min: [[121.6, 5.3], [126.8, 10.05]]};
 const OFFVIEW = {all: [[116.9, 4.45], [127.0, 20.95]], luz: [[116.9, 7.7], [126.0, 20.95]], vis: [[121.1, 8.75], [126.0, 12.8]], min: [[118.1, 4.45], [126.9, 10.05]]};
 const OFFPLACES = [['Batanes', 122.2, 20.35, 0], ['Polillo', 122.2, 14.75, 0], ['Catanduanes', 123.9, 14.4, 0], ['Marinduque', 122.02, 13.6, 0], ['Mindoro', 120.2, 13.0, 1], ['Romblon', 122.75, 12.62, 0], ['Masbate', 124.1, 12.35, 0], ['Coron', 119.75, 12.2, 1], ['Palawan', 119.15, 9.2, 0], ['Siquijor', 123.75, 9.0, 0], ['Basilan', 122.4, 6.45, 0], ['Sulu', 121.5, 5.85, 0], ['Tawi-Tawi', 120.2, 4.95, 0]];
@@ -32,7 +32,7 @@ function buildMap(el, old) {
   const geo = svg.append('g').attr('class', 'wl-geo');
   geo.append('g').selectAll('path').data(window.PHGEO || []).join('path').attr('d', ([, c]) => {
     let s = ''; for (let i = 0; i < c.length; i += 2) { const p = proj([c[i], c[i + 1]]); s += (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); } return s + 'Z';
-  }).style('fill', ([g]) => off ? (g === 'O' ? TINT.X : TINT.O) : all || g === LAND[isle] ? TINT[g] : TINT.O).style('stroke', '#052229').style('stroke-width', .6);
+  }).style('fill', ([g]) => off ? (g === 'O' ? TINT.X : TINT.O) : all || g === LAND[isle] ? TINT[g] : TINT.O).style('stroke', 'var(--n052229)').style('stroke-width', .6);
   const get = (id) => { const g = dash.data(id); return g.status === 'ok' ? g.data : []; };
   const path = d3.line().x((p) => proj(p)[0]).y((p) => proj(p)[1]);
   // Mapped routes are drawn solid. A listed line without one is dashed, straight between its substations.
@@ -44,7 +44,7 @@ function buildMap(el, old) {
   const wireSeen = (r) => (off ? .2 : mine(r.grid) ? (r.dash ? .75 : .95) : .25) * (wires && state.kv && r.band !== state.kv ? .12 : 1);
   const cables = get('cables'), on = (c) => all || c.grids.split(' ').includes(isle), wide = (c) => (all ? 2.2 : 3) + c.mw / (all ? 700 : 400);
   const cb = geo.append('g').selectAll('g').data(cables).join('g').style('opacity', (c) => off ? .25 : on(c) ? 1 : .3);
-  cb.append('path').attr('d', (c) => path([c.a, c.b])).style('stroke', '#052229').style('stroke-width', (c) => wide(c) + 4).style('stroke-linecap', 'round');
+  cb.append('path').attr('d', (c) => path([c.a, c.b])).style('stroke', 'var(--n052229)').style('stroke-width', (c) => wide(c) + 4).style('stroke-linecap', 'round');
   cb.append('path').attr('d', (c) => path([c.a, c.b])).style('stroke', 'var(--cable)').style('stroke-opacity', .2).style('stroke-width', (c) => wide(c) + 7).style('stroke-linecap', 'round');
   cb.append('path').attr('class', 'sea').attr('d', (c) => path([c.a, c.b])).style('stroke', 'var(--cable)').style('stroke-width', wide).style('stroke-dasharray', all ? '3 2' : '6 4');
   const running = state.layer === 'running', open = state.layer === 'indicative';
@@ -53,11 +53,11 @@ function buildMap(el, old) {
   const ink = (d) => d.sub ? WIRES[bandOf(d)][1] : typeColor(d.fuel), shape = (d) => d.sub ? d3.symbol(d3.symbolSquare, area(d))() : typeShape(d.fuel, area(d));
   const area = (d) => (wires ? {500: 110, 230: 64, 138: 42, 69: 34}[bandOf(d)] * (all ? .62 : 1.3) || (all ? 11 : 26) : off ? (d.tech ? (all ? 16 : 34) : (all ? 42 : 80) + d.mw * (all ? 3 : 6)) : running ? (all ? 26 : 60) + d.mw * (all ? .1 : .2) : open ? (all ? 16 : 46) + d.mw * (all ? .05 : .11) : (all ? 24 : 60) + d.mw * (all ? .09 : .18)) * u * u;
   const marks = svg.append('g').selectAll('path').data(st).join('path').attr('d', shape)
-    .style('fill', (d) => hollow(d) ? '#0a323c' : ink(d)).style('fill-opacity', (d) => hollow(d) ? .55 : 1).style('stroke', (d) => hollow(d) ? ink(d) : '#052229').style('stroke-width', (d) => hollow(d) ? (all ? 1.1 : 1.6) : all ? .9 : 1.2);
+    .style('fill', (d) => hollow(d) ? 'var(--n0a323c)' : ink(d)).style('fill-opacity', (d) => hollow(d) ? .55 : 1).style('stroke', (d) => hollow(d) ? ink(d) : 'var(--n052229)').style('stroke-width', (d) => hollow(d) ? (all ? 1.1 : 1.6) : all ? .9 : 1.2);
   const fuelAt = running ? get('infra').filter((d) => d.lat) : [], hexR = (all ? 4.6 : 7) * u;
   const hex = svg.append('g').selectAll('path').data(fuelAt).join('path').attr('d', 'M' + d3.range(6).map((i) => [Math.sin(i * Math.PI / 3) * hexR, -Math.cos(i * Math.PI / 3) * hexR].map((v) => v.toFixed(1)).join(',')).join('L') + 'Z')
-    .style('fill', '#0a323c').style('stroke', '#ffffff').style('stroke-width', all ? 1.3 : 1.8);
-  const halo = (t, w) => t.style('paint-order', 'stroke').style('stroke', '#052229').style('stroke-width', w).style('stroke-linejoin', 'round').style('font-variant-numeric', 'tabular-nums');
+    .style('fill', 'var(--n0a323c)').style('stroke', '#ffffff').style('stroke-width', all ? 1.3 : 1.8);
+  const halo = (t, w) => t.style('paint-order', 'stroke').style('stroke', 'var(--n052229)').style('stroke-width', w).style('stroke-linejoin', 'round').style('font-variant-numeric', 'tabular-nums');
   const named = off ? [] : cables.filter((c) => all ? c.flow : on(c));
   const lab = halo(svg.append('g').selectAll('text').data(named).join('text'), 4).style('fill', 'var(--cable)').style('font-size', (all ? 12 : 12.5) * u + 'px').each(function (c) {
     const [dx, dy] = LABEL[c.cable] || [1, 0], gap = 12 * u;
