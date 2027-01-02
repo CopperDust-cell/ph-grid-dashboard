@@ -179,5 +179,19 @@ for year in range(2024, 2018 + n_years):
     count[year] = sum(sum(n for u, n in who(a) if has(u)) >= a['people'] / 2 for a in served_by)
 print(f"     prices: rates through {rates_info['through']}; {sum(same)} of {len(same)} utilities match between PSA and DOE for 2024; provinces with an estimate: {count}")
 
+steps, cited = load('response_steps.json'), {s['id']: s for s in load('response_sources.json')}
+if any(not s['text'] or not s['sources'] or any(i not in cited for i in s['sources']) or s['when'] not in ('before', 'during', 'after') for s in steps):
+    problems.append('response_steps.json: a step has no source, or names one that is missing')
+if any(not s['link'].startswith('https://') or s['from'] not in ('ph', 'intl') or not s['terms'] for s in cited.values()):
+    problems.append('response_sources.json: a source has no link or terms')
+if {(s['hazard'], s['for'], s['when']) for s in steps} != {(h, f, w) for h in ('storm', 'flood', 'quake', 'ash', 'supply') for f in ('grid', 'home') for w in ('before', 'during', 'after')}:
+    problems.append('response_steps.json: a hazard has no steps for before, during or after')
+if any((s['for'] == 'grid') != bool(s['who']) for s in steps) or set(cited) - {i for s in steps for i in s['sources']} - {'pagasa-signal', 'dilg-911', 'ra-10121', 'sendai'}:
+    problems.append('response_steps.json: a grid step names nobody, or a source is never used')
+winds = load('wind_signals.json')
+if [w['signal'] for w in winds] != [1, 2, 3, 4, 5] or any(a['to_kmh'] + 1 != b['from_kmh'] for a, b in zip(winds, winds[1:])):
+    problems.append('wind_signals.json: the signals leave a gap')
+print(f"     disaster response: {len(steps)} steps from {len(cited)} sources")
+
 print('\n'.join(['', 'Problems:'] + problems) if problems else '\nAll checks passed.')
 sys.exit(bool(problems))
