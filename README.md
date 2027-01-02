@@ -2,9 +2,9 @@
 
 **Website:** https://copperdust-cell.github.io/ph-grid-dashboard/
 
-A dark, map-first dashboard of the Luzon, Visayas and Mindanao power grids: estimated demand hour by hour, supply outlook, power plants by energy type, off-grid islands and microgrids, planned projects and their sites, transmission lines, undersea cables, and the companies behind them.
+A dark, map-first dashboard of the Luzon, Visayas and Mindanao power grids: estimated demand hour by hour, supply outlook, power plants by energy type, off-grid islands and microgrids, planned projects and their sites, transmission lines, undersea cables, and the companies behind them. “Brownouts near you” lists outage notices by town and utility, read live from [Beacon](https://github.com/jmrec/beacon) by Juan Miguel Recondo.
 
-Designed by Aldrich Fenix and assisted by Claude Code.
+Designed by Aldrich Fenix with Juan Miguel Recondo and assisted by Claude.
 
 > This is an independent project. It is not a publication of DOE, NGCP or IEMOP, and nothing on it is a live meter reading.
 
@@ -43,6 +43,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `js/kuryente.js`, `css/kuryente.css` | The street of power poles, the kontador and the breaker panel |
 | `js/co2.js` | CO₂ from coal and gas plants each year since 1990 |
 | `js/wall.js` | Headline figures, the flick-through panel, and the strip of short notes |
+| `js/brownout.js` | “Brownouts near you”: outage notices by town, read live from Beacon. Adapted from Beacon, MIT |
 | `js/weather.js` | Live wind and cloud on the map, from Open-Meteo |
 | `js/friendly.js` | The plain answer at the top, the “What do you want to know?” menu, word explanations, help, larger text, the darker and lighter looks, and the folding groups |
 | `js/kultura.js` | The Filipino greeting and answer, everyday comparisons, and the weave pattern for each island group |
@@ -52,11 +53,14 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `data/datasets.json` | Every data file, with its title, description and source link |
 | `data/*.json` | The data, one row per line |
 | `data/sites/` | Planned project sites, split into three files |
+| `data/outages/` | Town shapes and the utility that serves each town. No outage notices are saved |
 | `data/routes/` | Mapped power line routes, one file per island group |
 | `scripts/project_sites.py` | Project, plant and company lists, edited by hand |
 | `scripts/site_updates.json` | Later corrections to those lists, with sources |
 | `scripts/offgrid_lists.py` | Off-grid islands, their plants and microgrids, edited by hand |
 | `scripts/build_sites.py` | Turns those lists into `data/sites/`, `stations.json`, `infra.json` and the off-grid files |
+| `scripts/build_outage_areas.py` | Builds `data/outages/` from Beacon and an open set of town boundaries |
+| `licenses/` | Licences of the two projects that the brownout map builds on |
 | `scripts/build_hazards.py` | Builds the hazard and province files from three open downloads |
 | `scripts/add_updates.py` | Checks and adds new DOE and NGCP outlooks and plant availability reports |
 | `scripts/build_day_pattern.py` | Turns NGCP's hourly demand file into `data/day_pattern.json`, `data/day_fit.json` and `data/demand_year.json` |

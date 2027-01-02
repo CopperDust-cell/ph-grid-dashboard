@@ -66,6 +66,7 @@ Figures from DOE, NGCP and IEMOP belong to those agencies. Some were read from D
 | `data/offgrid_areas.json` | Main off-grid islands. Island names with DOE's June 2026 supply and demand figures where it gave them. | [Link](https://doe.gov.ph/news/press-releases/3530103--doe-secures-more-reliable-power-supply-in-off-grid-areas-additional-capacities-to-benefit-island-communities) |
 | `data/offgrid_plants.json` | Off-grid power plants. Main plants on off-grid islands. Not a full list: DOE's March 2026 list was read in part through its indexed text, with gaps filled from ERC and DOE endorsement lists and DMCI's website. Each row names its source. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/6-list-of-existing-power-plants-off-grid-as-of-31-march-2026-pdf) |
 | `data/offgrid_totals.json` | Off-grid capacity totals. DOE's installed and dependable MW for off-grid Luzon, Visayas and Mindanao at 31 March 2026. | [Link](https://prod-cms.doe.gov.ph/documents/d/guest/6-list-of-existing-power-plants-off-grid-as-of-31-march-2026-pdf) |
+| `data/outages/` | Towns and their electric utilities. Simplified shapes of 1,641 towns and cities from James Faeldon's maps (MIT) of NAMRIA and PSA boundaries shared by OCHA (CC BY-IGO), and the utilities that serve each one from Beacon (MIT). It holds no outage notices. | [Link](https://github.com/faeldon/philippines-json-maps) |
 | `data/outlook.json` | DOE outlook for 2027. DOE projected available capacity and peak demand, from its 23 December 2026 release. | [Link](https://doe.gov.ph/doe-steps-up-preparations-to-ensure-reliable-power-supply-in-2027) |
 | `data/peak_outlook.json` | Past peaks and DOE’s long-term forecast. Sum of the three grids’ separate peaks in MW. record rows happened. plan rows are DOE’s forecast in its Power Development Plan 2023-2050; 2030 and 2040 are as quoted by the Climate Investment Funds. Each row names its source. | [Link](https://legacy.doe.gov.ph/node/27881) |
 | `data/peaks.json` | Highest demand in 2026. Year-to-date peaks from DOE and NGCP as of mid-July 2026, reported by BusinessMirror, Inquirer and Edge Davao. | [Link](https://businessmirror.com.ph/2026/07/13/visayas-grid-remains-under-yellow-alert-on-july-13-as-doe-cites-ongoing-plant-outages-transmission-updates/) |
@@ -171,6 +172,17 @@ Each project's year is a target printed in a DOE list, not a promise. The page s
 - **Masinloc units 4 and 5 and Bugallon Solar:** no report was found that either is in commercial operation.
 - **Towns in two provinces:** DOE's lists print the town names only. Each place now names both provinces.
 - Corrections are in `scripts/site_updates.json`.
+
+## About brownouts
+
+`js/brownout.js` shows outage notices by town. It is not a live view of who has power.
+
+- **Where notices come from:** the visitor's browser asks [Beacon](https://beacon.jmrecondo.com)'s Open Data API (`/api/v1/outages`) for the utilities in the picked area only, and keeps the answer for five minutes. Nothing is asked until an area is picked. Dates are limited to what that API offers: today, this week and last week.
+- **National tab:** Beacon's own map in a frame. It loads only when that tab is opened.
+- **Nothing is saved:** no notice is stored in this repository. Beacon reads 132 of its 133 utilities from [brownoutba.com](https://brownoutba.com/) and one from BENECO. Beacon's NOTICE gives brownoutba.com's data as CC BY 4.0, but [brownoutba.com's terms](https://brownoutba.com/terms), read on 2 January 2027, name no licence and ask people to get in touch before reusing its data at scale. Ask them before storing or republishing it.
+- **Limits:** notices can be late, missing or placed in the wrong town. No notice doesn't mean there is no brownout. Utilities differ in how much they post, so counts don't rank them.
+- **Design:** the layout, colours, labels and map rules are adapted from Beacon, copyright 2026 Juan Miguel Recondo, under the MIT License in `licenses/beacon.txt`.
+- **Town codes:** Beacon uses the PSGC of mid-2024 and the shapes use the third quarter of 2026. Sulu's codes are converted, and Manila's districts share one shape. One listed code has no shape.
 
 ## About frequency
 
