@@ -153,5 +153,10 @@ if [s['start'] for s in storms] != sorted(s['start'] for s in storms) or any(a[0
     problems.append('typhoons: storms or fixes are out of order')
 print(f"     hazards: {len(near):,} mapped sites against {len(cracks)} fault lines, {len(peaks)} volcanoes and {len(storms)} typhoons")
 
+outage_towns, served = [t for k in range(1, 7) for t in load(f'outages/towns-{k}.json')], load('outages/utilities.json')
+if len({t[0] for t in outage_towns}) != len(outage_towns) or any(i >= len(served) for t in outage_towns for i in t[3]) or {i for t in outage_towns for i in t[3]} != set(range(len(served))):
+    problems.append('outages: a town is repeated, or a utility has no town')
+print(f"     brownouts: {len(outage_towns):,} towns and {len(served)} utilities; {sum(not t[3] for t in outage_towns)} towns have no tracked utility")
+
 print('\n'.join(['', 'Problems:'] + problems) if problems else '\nAll checks passed.')
 sys.exit(bool(problems))
