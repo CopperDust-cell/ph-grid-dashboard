@@ -381,5 +381,19 @@
     "title": "Planned undersea links",
     "description": "New island links in NGCP’s Transmission Development Plan 2026 to 2050 (October 2026 report), with target years. Batangas to Mindoro uses NGCP’s date as reported by BusinessWorld in March 2026. Positions are approximate.",
     "link": "https://www.ngcp.ph/Attachment-Uploads/TDP%202026-2050%20Report%201-2026-10-08-13-20-44.pdf"
+  },
+  {
+    "id": "prices",
+    "file": "prices.json",
+    "title": "Average electricity price of each utility, 2016 to 2024",
+    "description": "PSA’s Table 5.7 in the Compendium of Philippine Environment Statistics, from DOE’s Electric Power Industry Management Bureau. Pesos per kWh, one average a year for each cooperative and private utility. null means PSA prints no figure. psa is the name PSA uses. CC BY 4.0.",
+    "link": "https://psa.gov.ph/content/number-registered-electric-vehicles-reached-27767-2025"
+  },
+  {
+    "id": "price_areas",
+    "file": "price_areas.json",
+    "title": "People served by each utility, by province",
+    "description": "Used only to estimate a price for each province. People in the towns each utility serves, from PSA’s 2020 Census (CC BY, through HDX). A town with two utilities is split evenly. Davao del Norte uses its 2024 utilities.",
+    "link": "https://data.humdata.org/dataset/popn-single-year-age-sex-and-barangay-census-2020"
   }
 ]
