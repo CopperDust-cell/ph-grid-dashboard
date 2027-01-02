@@ -10,5 +10,5 @@
 {"month": "2025-09", "sales_mwh": 8960041, "system_loss_mwh": 797987},
 {"month": "2025-10", "sales_mwh": 8720736, "system_loss_mwh": 886007},
 {"month": "2025-11", "sales_mwh": 8898148, "system_loss_mwh": 818700},
-{"month": "2025-12", "sales_mwh": null, "system_loss_mwh": 825140}
+{"month": "2025-12", "sales_mwh": 8632066, "system_loss_mwh": 825140}
 ]
