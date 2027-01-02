@@ -46,7 +46,7 @@
     "file": "co2_history.json",
     "title": "Coal and gas power, 1990 to 2026",
     "description": "What the CO2 history is worked out from. 1990 to 2002: coal and gas shares of power from the World Bank (CC BY 4.0, IEA data), times DOE's totals. 2003 to 2025: DOE Power Statistics. 2026: Ember (CC BY 4.0), 12 months to September 2026.",
-    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/annex-1_summary-electric-consumption-system-demand-gross-generation-installed-and-dependable-capacity-2003-2025-pdf"
+    "link": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/1%20%20Summary%20Electricity%20Consumption%20System%20Demand%20Generation%20Installed%20and%20Dependable%20Capacity%202003%202025.pdf?prefix=dev%2Fmedia"
   },
   {
     "id": "day_fit",
@@ -101,7 +101,7 @@
     "file": "generation.json",
     "title": "Monthly generation, 2025",
     "description": "DOE 2025 Power Statistics: gross generation in MWh, nationwide, with natural gas from the Luzon table.",
-    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/01_2025-monthly-grid-off-grid-gross-generation-per-technology-pdf"
+    "link": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/7%2001%202025%20Monthly%20Combined%20Grid%20Off%20Grid%20Gross%20Generation%20per%20Technology.pdf?prefix=dev%2Fmedia"
   },
   {
     "id": "grid_factors",
@@ -150,7 +150,7 @@
     "file": "isle_gen.json",
     "title": "2025 generation by island",
     "description": "DOE 2025 Power Statistics in MWh. The Visayas and Mindanao splits were worked out by subtracting from the national totals.",
-    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/01_2025-monthly-grid-off-grid-gross-generation-per-technology-pdf"
+    "link": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/7%2001%202025%20Monthly%20Combined%20Grid%20Off%20Grid%20Gross%20Generation%20per%20Technology.pdf?prefix=dev%2Fmedia"
   },
   {
     "id": "lastcheck",
@@ -195,7 +195,7 @@
     "file": "luzon_use.json",
     "title": "Luzon electricity use, 2025",
     "description": "DOE 2025 Power Statistics: Luzon consumption by type of user in MWh.",
-    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/annex-9_2025-monthly-electricity-sales-and-power-consumption-data-pdf"
+    "link": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/4.2%202025%20Monthly%20Electricity%20Sales%20and%20Power%20Consumption%20Data.pdf?prefix=dev%2Fmedia"
   },
   {
     "id": "microgrids",
@@ -279,7 +279,7 @@
     "file": "sales.json",
     "title": "Monthly electricity sales, 2025",
     "description": "DOE 2025 Power Statistics: nationwide electricity sales and system losses in MWh. December sales weren't captured.",
-    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/annex-9_2025-monthly-electricity-sales-and-power-consumption-data-pdf"
+    "link": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/4.2%202025%20Monthly%20Electricity%20Sales%20and%20Power%20Consumption%20Data.pdf?prefix=dev%2Fmedia"
   },
   {
     "id": "sites",
@@ -351,8 +351,8 @@
     "id": "energy_use",
     "file": "energy_use.json",
     "title": "Electricity use by kind of user, 2003 to 2025",
-    "description": "DOE Power Statistics, in GWh: homes, commercial, industry, others, total sales, and total consumption with own use and losses. Read from the indexed text of DOE’s file, and each year’s parts add up to DOE’s printed sales total. Figures not captured are null. people is the yearly population from the World Bank’s open data (CC BY 4.0).",
-    "link": "https://prod-cms.doe.gov.ph/documents/d/guest/annex-1_summary-electric-consumption-system-demand-gross-generation-installed-and-dependable-capacity-2003-2025-pdf"
+    "description": "DOE Power Statistics, in GWh: homes, commercial, industry, others, total sales, and total consumption with own use and losses. Read from the indexed text of DOE’s file, except 2025’s others, total sales and total consumption, which were read from DOE’s PDF on 2 January 2027. Each year’s parts add up to DOE’s printed sales total, within 1 GWh. Figures not captured are null. people is the yearly population from the World Bank’s open data (CC BY 4.0).",
+    "link": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/1%20%20Summary%20Electricity%20Consumption%20System%20Demand%20Generation%20Installed%20and%20Dependable%20Capacity%202003%202025.pdf?prefix=dev%2Fmedia"
   },
   {
     "id": "population_outlook",
