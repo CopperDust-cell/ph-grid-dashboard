@@ -26,6 +26,7 @@ const icon = (s) => shape(d3.create('svg').attr('viewBox', '-8 -8 16 16').attr('
 const box = $('availability'), warn = make('div', 'tantiya'), head = make('h2', '', 'Not live'), fil = make('span', 'fil', 'Hindi ito live');
 fil.lang = 'fil'; head.append(fil);
 warn.append(head, make('p', '', 'NGCP or DOE named these units in public notices. The date shows when. A unit may be back, or out again, since then.'), make('p', '', 'No public list was found of every plant’s daily status, or of the plants held in reserve.'));
+const checked = make('p', 'av-checked', 'Checked every morning for new reports. Last check: '), when_ = make('b', '', '—'); when_.dataset.draw = 'last-check'; when_.dataset.source = 'lastcheck'; checked.append(when_, '. If nothing new is published, the dates below stay the same.'); warn.append(checked);
 const title = make('h3', 'pg-h2'); title.dataset.draw = 'av-title';
 const where = make('div', 'av-where'), mapBox = make('div', 'av-map'), key = make('ul', 'av-key'), read = make('div', 'av-read'); let seen = null;
 mapBox.dataset.draw = 'av-map'; mapBox.dataset.source = 'availability'; key.dataset.draw = 'av-key'; read.dataset.draw = 'av-read'; read.setAttribute('role', 'status'); where.append(mapBox, key, read);
@@ -37,7 +38,7 @@ const more = make('details', 'wl-how'), table = make('table', 'pg-tbl'), body = 
 const heads = make('tr'); [['date', 'Date and report'], ['forced', 'Plants out'], ['derated', 'Reduced'], ['mw', 'MW']].forEach(([f, t]) => { const th = make('th', '', t); th.dataset.field = f; heads.append(th); });
 const thead = make('thead'); thead.append(heads); table.append(thead, body); more.append(make('summary', '', 'See the counts for each day'), table, make('p', 'wl-cap', 'A dash means the report didn’t give that count.'));
 total.append(make('h3', 'pg-h2', 'Visayas: power NGCP called unavailable on alert days'), make('p', 'pg-sub', 'In MW, from plants out or on reduced output. Only alert days with a total in a news report are here, so many are missing. The chart shows up to 20, the newest last.'), chart, more);
-both.append(where, units); box.append(warn, title, both, plan, total, make('p', 'wl-cap', 'From NGCP advisories and DOE briefings, as reported on the linked pages. Only facts are used. The news reports aren’t openly licensed. New reports are looked for each morning.'));
+both.append(where, units); box.append(warn, title, both, plan, total, make('p', 'wl-cap', 'From NGCP advisories and DOE briefings, as reported on the linked pages. Only facts are used. The news reports aren’t openly licensed.'));
 
 const draw = (name, fn) => { LIVE.push(name); dash.draw(name, fn); };
 draw('g7', (el) => { const a = list(); el.textContent = a.length ? f0(a.length) + (a.length === 1 ? ' unit' : ' units') + ' named by NGCP or DOE since October 2026. Newest report: ' + day(a[0].reported) + '.' : ''; });
