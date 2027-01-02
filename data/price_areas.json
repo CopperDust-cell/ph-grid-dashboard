@@ -27,7 +27,7 @@
 {"name":"Cotabato","people":1275185,"served":[["cotelco",876232],["cotelco-ppalma",346209]]},
 {"name":"Davao Oriental","people":576343,"served":[["doreco",576343]]},
 {"name":"Davao de Oro","people":767547,"served":[["nordeco",767547]]},
-{"name":"Davao del Norte","people":1125057,"served":[["nordeco",669413],["dlpc",455644]],"served_2026":[["dlpc",790350],["nordeco",334706]]},
+{"name":"Davao del Norte","people":1125057,"served":[["nordeco",669413],["dlpc",455644]],"served_2026":[["dlpc",790350],["nordeco",334706]],"served_2027":[["dlpc",1125057]]},
 {"name":"Davao del Sur and Davao Occidental","people":2774589,"served":[["dlpc",1776949],["dasureco",997640]]},
 {"name":"Eastern Samar","people":477168,"served":[["esamelco",477168]]},
 {"name":"Guimaras","people":187842,"served":[["guimelco",187842]]},

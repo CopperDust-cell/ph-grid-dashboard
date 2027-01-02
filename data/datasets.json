@@ -392,15 +392,22 @@
   {
     "id": "home_rates",
     "file": "home_rates.json",
-    "title": "Average home electricity rate of each utility, 2018 to 2026",
-    "description": "Yearly averages of DOE’s monthly residential rates, in pesos per kWh, with the number of months in each and the latest month. 2026 runs to November. Averaged from ph-energy-data by Kim Williame Lee (ODC-BY 1.0), which copied DOE’s sheet on 4 December 2026. DOE’s page says its content is in the public domain unless stated otherwise.",
+    "title": "Average home electricity rate of each utility since 2018",
+    "description": "Yearly averages of DOE’s monthly residential rates, in pesos per kWh, with the number of months in each and the latest month. doe is the name in DOE’s sheet. Updated by scripts/update_home_rates.py. DOE’s page says its content is in the public domain unless stated otherwise.",
+    "link": "https://doe.gov.ph/data-and-prices/electricity"
+  },
+  {
+    "id": "rates_info",
+    "file": "rates_info.json",
+    "title": "How far the home rates go",
+    "description": "The last month counted in the yearly averages, when DOE’s sheet was read, and how many utilities had a rate for that month, against the fullest recent month.",
     "link": "https://doe.gov.ph/data-and-prices/electricity"
   },
   {
     "id": "price_areas",
     "file": "price_areas.json",
     "title": "People served by each utility, by province",
-    "description": "Used only to estimate a price for each province. People in the towns each utility serves, from PSA’s 2020 Census (CC BY, through HDX). A town with two utilities is split evenly. served_2026 splits the seven towns of Davao del Norte that changed utility in 2026.",
+    "description": "Used only to estimate a price for each province. People in the towns each utility serves, from PSA’s 2020 Census (CC BY, through HDX). A town with two utilities is split evenly. served_2026 and served_2027 follow the seven towns of Davao del Norte that changed utility in 2026.",
     "link": "https://data.humdata.org/dataset/popn-single-year-age-sex-and-barangay-census-2020"
   }
 ]
