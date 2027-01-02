@@ -44,7 +44,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `js/co2.js` | CO₂ from coal and gas plants each year since 1990 |
 | `js/wall.js` | Headline figures, the flick-through panel, and the strip of short notes |
 | `js/brownout.js` | “Brownouts near you”: outage notices by town, read live from Beacon. Adapted from Beacon, MIT |
-| `js/prices.js` | Electricity prices by province: estimates for 2024, 2025 and 2026 to November, from PSA’s and DOE’s rates for each utility |
+| `js/prices.js` | Electricity prices by province: estimates for each year since 2024, from PSA’s and DOE’s rates for each utility |
 | `js/weather.js` | Live wind and cloud on the map, from Open-Meteo |
 | `js/friendly.js` | The plain answer at the top, the “What do you want to know?” menu, word explanations, help, larger text, the darker and lighter looks, and the folding groups |
 | `js/kultura.js` | The Filipino greeting and answer, everyday comparisons, and the weave pattern for each island group |
@@ -61,7 +61,8 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `scripts/offgrid_lists.py` | Off-grid islands, their plants and microgrids, edited by hand |
 | `scripts/build_sites.py` | Turns those lists into `data/sites/`, `stations.json`, `infra.json` and the off-grid files |
 | `scripts/build_outage_areas.py` | Builds `data/outages/` from Beacon and an open set of town boundaries |
-| `scripts/build_prices.py` | Builds `data/prices.json`, `data/home_rates.json` and `data/price_areas.json` from PSA’s price table and census and DOE’s monthly rates |
+| `scripts/build_prices.py` | Builds `data/prices.json` and `data/price_areas.json` from PSA’s price table and census |
+| `scripts/update_home_rates.py` | Updates `data/home_rates.json` and `data/rates_info.json` from DOE’s monthly sheet |
 | `licenses/` | Licences of the two projects that the brownout map builds on |
 | `scripts/build_hazards.py` | Builds the hazard and province files from three open downloads |
 | `scripts/add_updates.py` | Checks and adds new DOE and NGCP outlooks and plant availability reports |
@@ -73,7 +74,7 @@ After changing a script or the styles, change the `?v=` tag on its line in `inde
 
 ## Update the data
 
-A scheduled Claude task looks for new DOE weekly outlooks, NGCP daily outlooks and plant availability reports each morning around 8:19 AM Manila time and commits what it finds. Most mornings only the "last checked" time changes.
+A scheduled Claude task looks for new DOE weekly outlooks, NGCP daily outlooks, plant availability reports and DOE’s monthly electricity rates each morning around 8:19 AM Manila time and commits what it finds. Most mornings only the "last checked" time changes.
 
 - **New plant availability report by hand:** add it under `units` (one unit) or `totals` (a Visayas alert day) in the same file as below, and run the same script.
 - **New DOE or NGCP outlook by hand:** put the figures in a file in the form shown at the top of `scripts/add_updates.py`, then run `python scripts/add_updates.py updates.json`. It checks each row, skips ones already saved, and adds the rest to `data/doe_weeks.json` and `data/readings.json`. The page uses the newest `week_start`. Readings typed into the page itself are saved in that browser only.
