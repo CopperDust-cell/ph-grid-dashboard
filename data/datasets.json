@@ -278,7 +278,7 @@
     "id": "sales",
     "file": "sales.json",
     "title": "Monthly electricity sales, 2025",
-    "description": "DOE 2025 Power Statistics: nationwide electricity sales and system losses in MWh. December sales weren't captured.",
+    "description": "DOE 2025 Power Statistics: nationwide electricity sales and system losses in MWh. December sales were added from DOE’s PDF on 2 January 2027, and the 12 months match its yearly total.",
     "link": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/4.2%202025%20Monthly%20Electricity%20Sales%20and%20Power%20Consumption%20Data.pdf?prefix=dev%2Fmedia"
   },
   {
