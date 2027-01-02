@@ -80,7 +80,8 @@ function pick(n, scroll) { if (!rows('provinces').some((p) => p.name === n)) ret
 dash.draw('ar-facts', (el) => {
   options(); if (!hazard.places().length || !rows('provinces').length) { frame(el, 'provinces'); return; }
   select.value = name; tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === lens)));
-  el.replaceChildren(...VIEW_[lens](about()).filter(Boolean).flatMap(([t, v]) => { const dd = make('dd'); dd.append(v); return [make('dt', '', t), dd]; }));
+  const facts_ = VIEW_[lens](about()), cost = make('p'); cost.append(prices.line(name) + ' ', button('See its utilities', () => prices.pick(name, true), 'av-name')); facts_.splice(lens === 'biz' ? 0 : 1, 0, ['Electricity price (estimate)', cost]);
+  el.replaceChildren(...facts_.filter(Boolean).flatMap(([t, v]) => { const dd = make('dd'); dd.append(v); return [make('dt', '', t), dd]; }));
 });
 dash.draw('ar-map', (el) => {
   const prov = rows('provinces').find((p) => p.name === name); if (!prov || !hazard.places().length) { el.replaceChildren(); return; }
