@@ -21,5 +21,5 @@
 {"year": 2022, "homes_gwh": 35324, "commercial_gwh": 24294, "industry_gwh": 28844, "others_gwh": 2871, "sales_gwh": 91333, "total_gwh": null, "people": 113964338},
 {"year": 2023, "homes_gwh": 36968, "commercial_gwh": 26236, "industry_gwh": 29493, "others_gwh": 3112, "sales_gwh": 95808, "total_gwh": null, "people": 114891199},
 {"year": 2024, "homes_gwh": 41205, "commercial_gwh": 28033, "industry_gwh": 31074, "others_gwh": 3596, "sales_gwh": 103908, "total_gwh": null, "people": 115843670},
-{"year": 2025, "homes_gwh": 41920, "commercial_gwh": 28750, "industry_gwh": 31375, "others_gwh": null, "sales_gwh": null, "total_gwh": null, "people": 116786962}
+{"year": 2025, "homes_gwh": 41920, "commercial_gwh": 28750, "industry_gwh": 31375, "others_gwh": 3697, "sales_gwh": 105741, "total_gwh": 126378, "people": 116786962}
 ]
