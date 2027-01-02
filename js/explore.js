@@ -144,7 +144,7 @@ document.querySelector('.wl-find').addEventListener('submit', (e) => { e.prevent
 
 // ---- the section bar, shown once the grid buttons scroll away
 const bar = $('bar'), chips = $('bar-chips'), isle = $('bar-isle');
-const SECTIONS = [['now', 'Demand'], ['map', 'Map'], ['mix', 'Power mix'], ['panel', 'Today'], ['frequency', 'Frequency'], ['why', 'Why it matters'], ['g-brownout', 'Brownouts'], ['g-price', 'Prices'], ['g-plants', 'Plants and lines'], ['g-area', 'Your province'], ['g-hazard', 'Hazards'], ['g-avail', 'Plant availability'], ['g-supply', 'Supply and alerts'], ['g-future', 'Future demand'], ['g-plans', 'New plants'], ['g-islands', 'Islands'], ['g-owners', 'Owners'], ['g-co2', 'CO₂ estimates'], ['g-2025', '2025'], ['official', 'Sources']];
+const SECTIONS = [['now', 'Demand'], ['map', 'Map'], ['mix', 'Power mix'], ['panel', 'Today'], ['frequency', 'Frequency'], ['why', 'Why it matters'], ['g-brownout', 'Brownouts'], ['g-price', 'Prices'], ['g-plants', 'Plants and lines'], ['g-area', 'Your province'], ['g-hazard', 'Disaster response'], ['g-avail', 'Plant availability'], ['g-supply', 'Supply and alerts'], ['g-future', 'Future demand'], ['g-plans', 'New plants'], ['g-islands', 'Islands'], ['g-owners', 'Owners'], ['g-co2', 'CO₂ estimates'], ['g-2025', '2025'], ['official', 'Sources']];
 const jump = SECTIONS.filter(([id]) => $(id)).map(([id, text]) => { const b = make('button', '', text); b.type = 'button'; b.addEventListener('click', () => { const g = $(id); if (g.matches('details')) friendly.open(g); friendly.reveal(g); }); return {id, b}; });
 chips.append(...jump.map((j) => j.b));
 isle.addEventListener('change', () => { state.isle = isle.value; go(); letGo(); });
