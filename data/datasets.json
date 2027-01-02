@@ -390,10 +390,17 @@
     "link": "https://psa.gov.ph/content/number-registered-electric-vehicles-reached-27767-2025"
   },
   {
+    "id": "home_rates",
+    "file": "home_rates.json",
+    "title": "Average home electricity rate of each utility, 2018 to 2026",
+    "description": "Yearly averages of DOE’s monthly residential rates, in pesos per kWh, with the number of months in each and the latest month. 2026 runs to November. Averaged from ph-energy-data by Kim Williame Lee (ODC-BY 1.0), which copied DOE’s sheet on 4 December 2026. DOE’s page says its content is in the public domain unless stated otherwise.",
+    "link": "https://doe.gov.ph/data-and-prices/electricity"
+  },
+  {
     "id": "price_areas",
     "file": "price_areas.json",
     "title": "People served by each utility, by province",
-    "description": "Used only to estimate a price for each province. People in the towns each utility serves, from PSA’s 2020 Census (CC BY, through HDX). A town with two utilities is split evenly. Davao del Norte uses its 2024 utilities.",
+    "description": "Used only to estimate a price for each province. People in the towns each utility serves, from PSA’s 2020 Census (CC BY, through HDX). A town with two utilities is split evenly. served_2026 splits the seven towns of Davao del Norte that changed utility in 2026.",
     "link": "https://data.humdata.org/dataset/popn-single-year-age-sex-and-barangay-census-2020"
   }
 ]
