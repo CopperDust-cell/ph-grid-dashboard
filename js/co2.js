@@ -73,7 +73,7 @@ $('co2-refs').innerHTML = `
   <h3>Philippine government</h3>
   <p>The law gives ${a('https://ndvlaw.com/does-copyright-subsist-in-works-of-the-government/', 'no copyright to government works')}, but using them for profit needs the agency’s approval.</p>
   <ul>
-  <li>DOE, ${a('https://prod-cms.doe.gov.ph/documents/d/guest/annex-1_summary-electric-consumption-system-demand-gross-generation-installed-and-dependable-capacity-2003-2025-pdf', 'Power Statistics, 2003 to 2025')}. Power from coal and gas.</li>
+  <li>DOE, ${a('https://d24qbtp4vooyzi.cloudfront.net/api/media/file/1%20%20Summary%20Electricity%20Consumption%20System%20Demand%20Generation%20Installed%20and%20Dependable%20Capacity%202003%202025.pdf?prefix=dev%2Fmedia', 'Power Statistics, 2003 to 2025')}. Power from coal and gas.</li>
   <li>DENR’s Environmental Management Bureau, ${a('https://climate.emb.gov.ph/wp-content/uploads/2016/06/GHG-Manual.pdf', 'Tracking Greenhouse Gases: An Inventory Manual')}. How much CO₂ coal and gas give off.</li>
   <li>DOE, Philippine Energy Plan 2023–2050, ${a('https://prod-cms.doe.gov.ph/documents/d/eppb/pep_2023-2050_-28volume_i-29-pdf', 'Volume I')} and ${a('https://legacy.doe.gov.ph/sites/default/files/pdf/pep/PEP%202023-2050%20Vol.%20III_0.pdf', 'Volume III')}. Used to compare, and for the high end on the Carbon tab.</li>
   <li>DOE, ${a('https://doe.gov.ph/national-grid-emission-factor', 'National Grid Emission Factor')}. Used on the Carbon tab.</li>
