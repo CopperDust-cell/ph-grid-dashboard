@@ -1,19 +1,22 @@
-"""Build the electricity price data from PSA's table.
+"""Build the electricity price data from PSA's table and DOE's monthly rates.
 
     pip install openpyxl
     git clone --depth 1 https://github.com/iyanski/placecheck
-    python scripts/build_prices.py "Table 5.7 Rates of Electricity by Region, 2016 to 2024.xlsx" placecheck/public/data/pop2020
+    git clone --depth 1 https://github.com/kimileeee/ph-energy-data
+    python scripts/build_prices.py "Table 5.7 Rates of Electricity by Region, 2016 to 2024.xlsx" placecheck/public/data/pop2020 ph-energy-data/data/rates.csv
 
 PSA's Table 5.7 (CC BY 4.0, from DOE's Electric Power Industry Management Bureau) gives one average price a year for each
-electric utility. It has no price for a province. To estimate one, this script counts the people in the towns each utility
+electric utility, up to 2024. DOE's sheet has each utility's home rate every month from 2018, here through Kim Williame Lee's
+ph-energy-data (ODC-BY 1.0). PSA's 2024 figure is the average of those months, so 2025 and 2026 are averaged the same way.
+Neither has a price for a province. To estimate one, this script counts the people in the towns each utility
 serves: PSA's 2020 Census (CC BY, through HDX and PlaceCheck's copy) and the town list in data/outages (from Beacon, MIT).
 The page then averages the utilities' prices, weighted by those people. Nothing here is a rate for today.
 """
-import json, pathlib, sys
+import csv, json, pathlib, sys
 from collections import defaultdict
 import openpyxl
 
-TABLE, CENSUS = sys.argv[1], pathlib.Path(sys.argv[2])
+TABLE, CENSUS, MONTHLY = sys.argv[1], pathlib.Path(sys.argv[2]), sys.argv[3]
 DATA = pathlib.Path(__file__).parent.parent / 'data'
 YEARS = list(range(2016, 2025))
 
@@ -48,6 +51,10 @@ ADD = {'Cabanatuan City': ['CELCOR'], 'Olongapo City': ['OEDC'], 'Bauan': ['Firs
        'San Fernando City|La Union': ['LUECO'], 'Bauang': ['LUECO'], 'San Juan|La Union': ['LUECO'], 'Tarlac City': ['TEI']}
 # Davao Light took these over from NORDECO in 2026 (Republic Act 12144). In 2024, the year of the prices, they were NORDECO's
 IN_2024 = {t + '|Davao del Norte': ['nordeco'] for t in ('Tagum City', 'Island Garden Samal', 'Asuncion', 'Kapalong', 'New Corella', 'Sawata', 'Talaingod')}
+# This page's id: DOE's row in ph-energy-data, where the two differ
+DOE_ID = {'dagupan-electric': 'decorp', 'neeco-ii-area-1': 'neeco-ii-area-i', 'neeco-ii-area-2': 'neeco-ii-area-ii', 'casureco-i': 'casureco1', 'casureco-ii': 'casureco2', 'casureco-iii': 'casureco3', 'casureco-iv': 'casureco4',
+          'soreco-i': 'soreco1', 'soreco-ii': 'soreco2', 'nepc': 'ceneco-nepc', 'dorelco': 'leyeco-1-dorelco', 'nordeco': 'daneco-nordeco', 'cotelco-ppalma': 'ppalma', 'iec': 'ieec', 'First Bay Power': 'fbpc', 'Bohol Light': 'blci',
+          'Cotabato Light': 'clpc', 'Clark Electric': 'cedc', 'MORE Power': 'more-power'}
 JOIN = {'Davao del Sur': 'Davao del Sur and Davao Occidental', 'Davao Occidental': 'Davao del Sur and Davao Occidental', 'Maguindanao del Norte': 'Maguindanao del Norte and del Sur', 'Maguindanao del Sur': 'Maguindanao del Norte and del Sur',
         'Surigao del Norte': 'Surigao del Norte and Dinagat Islands', 'Dinagat Islands': 'Surigao del Norte and Dinagat Islands', 'Zamboanga del Sur': 'Zamboanga del Sur and Zamboanga City'}
 
@@ -117,11 +124,36 @@ assert set(areas) - {'Special Geographic Area'} == set(names), set(areas) ^ set(
 rows = [{'name': n, 'people': areas[n][0], 'served': [[u, round(v)] for u, v in sorted(areas[n][1].items(), key=lambda x: -x[1])]} for n in names]
 
 
+for r in rows:
+    if r['name'] == 'Davao del Norte':  # the towns that changed hands during 2026 are split evenly for that year
+        now = dict(r['served'])
+        moved = now['nordeco'] / 2
+        r['served_2026'] = [['dlpc', round(now['dlpc'] + moved)], ['nordeco', round(moved)]]
+
+months = defaultdict(dict)
+with open(MONTHLY, encoding='utf-8') as f:
+    for r in csv.DictReader(f):
+        if r['customer_class'] == 'residential' and r['rate_php_per_kwh'] and 1 <= float(r['rate_php_per_kwh']) <= 40:
+            months[r['utility_id']][r['month']] = float(r['rate_php_per_kwh'])
+homes = []
+for p in prices:
+    key = DOE_ID.get(p['id'], p['id'].lower())
+    if key not in months:
+        print('not in DOE\'s sheet:', p['id'])
+        continue
+    by = {y: [v for m, v in months[key].items() if m.startswith(str(y))] for y in range(2018, 2027)}
+    last = max(months[key])
+    homes.append({'id': p['id'], 'php_kwh': [round(sum(v) / len(v) + 1e-9, 2) if v else None for v in by.values()], 'months': [len(v) for v in by.values()], 'last': [last, months[key][last]]})
+both = [(p['php_kwh'][-1], h['php_kwh'][6]) for h in homes for p in prices if p['id'] == h['id'] and p['php_kwh'][-1] and h['months'][6] > 5]
+print(sum(abs(a - b) < .011 for a, b in both), 'of', len(both), "utilities: PSA's 2024 figure is the average of DOE's months")
+
+
 def write(path, items):
     path.write_text('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in items) + '\n]\n', encoding='utf-8')
     print(path.name, len(items), 'rows', path.stat().st_size, 'bytes')
 
 
 write(DATA / 'prices.json', prices)
+write(DATA / 'home_rates.json', homes)
 write(DATA / 'price_areas.json', rows)
 print(len(unknown), 'towns with no utility listed;', f'{sum(a[0] for a in areas.values()):,} people')
