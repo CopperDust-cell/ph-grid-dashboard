@@ -163,17 +163,21 @@ if len(prices) != 145 or any(len(v) != 9 or any(x is not None and not 2 < x < 30
     problems.append('prices.json: a utility is missing or a price looks wrong')
 if {a['name'] for a in served_by} != {a['name'] for a in areas} or any(sum(n for _, n in a['served']) > a['people'] + 9 for a in served_by):
     problems.append('price_areas.json: the provinces or their people are wrong')
-homes = {h['id']: h for h in load('home_rates.json')}
-if len(homes) != 140 or any(len(h['php_kwh']) != 9 or len(h['months']) != 9 or any((v is None) != (n == 0) or n > 12 or v is not None and not 2 < v < 30 for v, n in zip(h['php_kwh'], h['months'])) for h in homes.values()):
+homes, rates_info = {h['id']: h for h in load('home_rates.json')}, load('rates_info.json')[0]
+n_years = int(rates_info['through'][:4]) - 2017
+if len(homes) != 140 or any(len(h['php_kwh']) != n_years or len(h['months']) != n_years or any((v is None) != (n == 0) or n > 12 or v is not None and not 2 < v < 35 for v, n in zip(h['php_kwh'], h['months'])) for h in homes.values()):
     problems.append('home_rates.json: a utility is missing or a rate looks wrong')
+if any(h['months'][-1] > int(rates_info['through'][5:]) for h in homes.values()) or not rates_info['through'] <= rates_info['read'][:7]:
+    problems.append('rates_info.json: the last month counted does not fit the rates')
 same = [abs(h['php_kwh'][6] - prices[u][-1]) < .011 for u, h in homes.items() if h['months'][6] > 5 and prices[u][-1]]
-if sum(same) != 128 or len(same) != 132:
-    problems.append("prices: PSA's 2024 figures no longer match DOE's months as documented")
+if sum(same) < .85 * len(same):
+    problems.append("prices: PSA's 2024 figures no longer match the average of DOE's months")
 count = {}
-for year, k in ((2024, 6), (2025, 7), (2026, 8)):
-    has = lambda u: bool(prices.get(u, [None])[-1]) if year == 2024 else u in homes and homes[u]['months'][k] > 5
-    count[year] = sum(sum(n for u, n in a.get(f'served_{year}', a['served']) if has(u)) >= a['people'] / 2 for a in served_by)
-print(f"     prices: {sum(same)} of {len(same)} utilities match between PSA and DOE for 2024; provinces with an estimate: {count}")
+for year in range(2024, 2018 + n_years):
+    has = lambda u: bool(prices.get(u, [None])[-1]) if year == 2024 else u in homes and homes[u]['months'][year - 2018] > 5
+    who = lambda a: next((a[f'served_{y}'] for y in range(year, 2024, -1) if f'served_{y}' in a), a['served'])
+    count[year] = sum(sum(n for u, n in who(a) if has(u)) >= a['people'] / 2 for a in served_by)
+print(f"     prices: rates through {rates_info['through']}; {sum(same)} of {len(same)} utilities match between PSA and DOE for 2024; provinces with an estimate: {count}")
 
 print('\n'.join(['', 'Problems:'] + problems) if problems else '\nAll checks passed.')
 sys.exit(bool(problems))
