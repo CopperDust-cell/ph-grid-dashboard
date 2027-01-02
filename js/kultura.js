@@ -21,8 +21,8 @@ const clock = (slot) => { const h = Math.floor(slot / 12), m = slot % 12 * 5, n 
 const RESERVE = {plenty: ['malaki', 'Malaki'], little: ['manipis', 'Manipis'], tight: ['napakanipis', 'Napakanipis']}, reserve = (l) => RESERVE[l][1] + (l === 'tight' ? ' ng' : ' ang') + ' reserba'; // napaka- takes “ng”
 live('sagot', (el) => {
   const all = friendly.levels(), now = state.slot === clockSlot(), one = state.isle !== 'all' && all && all.find((s) => s.k === state.isle); if (!all) { el.textContent = ''; return; }
-  const short = (one ? [one] : all).filter((s) => s.level === 'short').map((s) => NAMES[s.k]), lead = (now ? 'Batay' : clock(state.slot) + ': batay') + ' sa outlook ng DOE, ';
-  el.textContent = lead + (short.length ? 'baka kapusin ng kuryente ang ' + at(short) : 'mukhang sapat ang kuryente' + (one ? ' sa ' + NAMES[one.k] : '')) + '.';
+  const short = (one ? [one] : all).filter((s) => s.level === 'short').map((s) => NAMES[s.k]), lead = (now ? 'Sa' : clock(state.slot) + ': sa') + ' tantiya namin, '; // the page's own reading, so DOE isn't named here
+  el.textContent = lead + (short.length ? 'baka kapusin ng kuryente ang ' + at(short) : 'mukhang sapat ang kuryente' + (one ? ' sa ' + NAMES[one.k] : '')) + (friendly.oldDays() ? ', pero luma na ang datos' : '') + '.';
 });
 live('sagot-2', (el) => {
   const all = friendly.levels(), one = state.isle !== 'all' && all && all.find((s) => s.k === state.isle); el.textContent = ''; if (!all) return;

@@ -10,21 +10,23 @@ const and = (a) => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and
 const LEVELS = [[.2, 'plenty', 'Plenty spare'], [.1, 'little', 'Little spare'], [0, 'tight', 'Very little'], [-9, 'short', 'May be short']];
 const spare = (k) => { const w = rows('week').find((x) => x.key === k), r = isNow() ? cur() : null; if (!w || !r) return null; const s = (w.supply_low - r[k]) / w.supply_low, l = LEVELS.find(([m]) => s >= m); return {k, share: s, level: l[1], text: l[2]}; };
 const GRIDS = ['luz', 'vis', 'min'];
+// Days since the week in DOE's newest outlook ended. 0 while that week is still running.
+const oldDays = () => { const w = rows('week')[0], end = w ? Date.parse(w.week_end) : NaN, [d, m, y] = manila({day: '2-digit', month: '2-digit', year: 'numeric'}).split('/').map(Number), n = Math.round((Date.UTC(y, m - 1, d) - end) / 864e5); return n > 0 ? n : 0; };
 document.querySelectorAll('[data-isle-pick]').forEach((b) => { const s = make('small'); s.dataset.level = b.dataset.islePick; s.dataset.draw = 'level'; b.append(s); });
 live('level', (el) => { const k = el.dataset.level, s = k === 'all' ? null : spare(k); el.textContent = k === 'all' ? 'nationwide' : s ? s.text : ''; el.className = s ? 'lv ' + s.level : 'lv'; });
 dash.draw('plain-week', (el) => { const w = rows('week'); el.textContent = w.length ? span(w) : '—'; });
 live('plain', (el) => {
   const box = $('say');
-  const all = GRIDS.map(spare), when = state.slot === clockSlot() ? '' : ' at ' + hhmm(state.slot), from = 'Based on DOE’s outlook, '; box.className = 'say'; box.hidden = all.some((s) => !s); if (box.hidden) return;
+  const all = GRIDS.map(spare), when = state.slot === clockSlot() ? '' : ' at ' + hhmm(state.slot), from = 'We estimate ', n = oldDays(), old = n ? ' But the data is old: DOE’s outlook ended ' + (n === 1 ? 'yesterday' : n + ' days ago') + '.' : ''; box.className = 'say'; box.hidden = all.some((s) => !s); if (box.hidden) return;
   const phrase = {plenty: 'plenty to spare', little: 'little to spare', tight: 'very little to spare'}, name = (s) => NAMES[s.k];
   if (state.isle !== 'all') {
     const s = spare(state.isle); box.classList.add(s.level);
-    el.textContent = from + name(s) + (s.level === 'short' ? ' may be short of power' + when + '.' : ' should have enough power' + when + ', with ' + phrase[s.level] + '.'); return;
+    el.textContent = from + name(s) + (s.level === 'short' ? ' may be short of power' + when + '.' : ' should have enough power' + when + ', with ' + phrase[s.level] + '.') + old; return;
   }
   const worst = LEVELS.map((l) => l[1]).filter((l) => all.some((s) => s.level === l)).at(-1), low_ = all.filter((s) => s.level === 'short'); box.classList.add(worst);
-  if (low_.length) { el.textContent = from + and(low_.map(name)) + ' may be short of power' + when + '.'; return; }
+  if (low_.length) { el.textContent = from + and(low_.map(name)) + ' may be short of power' + when + '.' + old; return; }
   const by = ['tight', 'little', 'plenty'].map((l) => [l, all.filter((s) => s.level === l)]).filter(([, a]) => a.length);
-  el.textContent = from + 'there should be enough power' + when + '. ' + (by.length === 1 ? 'Every grid should have ' + phrase[by[0][0]] + '.' : by.map(([l, a], i) => and(a.map(name)) + ' should have ' + (i && l === 'plenty' ? 'plenty' : phrase[l])).join('; ') + '.');
+  el.textContent = from + 'there should be enough power' + when + '. ' + (by.length === 1 ? 'Every grid should have ' + phrase[by[0][0]] + '.' : by.map(([l, a], i) => and(a.map(name)) + ' should have ' + (i && l === 'plenty' ? 'plenty' : phrase[l])).join('; ') + '.') + old;
 });
 
 // ---- words
@@ -134,5 +136,5 @@ SHOW.push('mapkey'); LIVE.push('mapkey'); dash.draw('mapkey', (el) => {
 const wide = new ResizeObserver((all) => all.forEach(({target}) => { const t = target.closest('.pg-tw'); t.classList.toggle('swipe', t.scrollWidth > t.clientWidth + 8); }));
 document.querySelectorAll('.pg-tw').forEach((t) => { wide.observe(t); wide.observe(t.firstElementChild); });
 const levels = () => { const a = GRIDS.map(spare); return a.every(Boolean) ? a : null; };
-return {reveal, open, levels, WORDS, typeMW};
+return {reveal, open, levels, oldDays, WORDS, typeMW};
 })();
