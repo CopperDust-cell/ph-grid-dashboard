@@ -45,6 +45,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `js/wall.js` | Headline figures, the flick-through panel, and the strip of short notes |
 | `js/brownout.js` | “Brownouts near you”: outage notices by town, read live from Beacon. Adapted from Beacon, MIT |
 | `js/prices.js` | Electricity prices by province: estimates for each year since 2024, from PSA’s and DOE’s rates for each utility |
+| `js/why.js` | “Why is this dashboard important to the common people?”: messages from the two developers |
 | `js/weather.js` | Live wind and cloud on the map, from Open-Meteo |
 | `js/friendly.js` | The plain answer at the top, the “What do you want to know?” menu, word explanations, help, larger text, the darker and lighter looks, and the folding groups |
 | `js/kultura.js` | The Filipino greeting and answer, everyday comparisons, and the weave pattern for each island group |
