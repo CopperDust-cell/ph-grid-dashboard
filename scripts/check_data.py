@@ -158,5 +158,13 @@ if len({t[0] for t in outage_towns}) != len(outage_towns) or any(i >= len(served
     problems.append('outages: a town is repeated, or a utility has no town')
 print(f"     brownouts: {len(outage_towns):,} towns and {len(served)} utilities; {sum(not t[3] for t in outage_towns)} towns have no tracked utility")
 
+prices, served_by = {p['id']: p['php_kwh'] for p in load('prices.json')}, load('price_areas.json')
+if len(prices) != 145 or any(len(v) != 9 or any(x is not None and not 2 < x < 30 for x in v) for v in prices.values()) or prices['meralco'][-1] != 11.44:
+    problems.append('prices.json: a utility is missing or a price looks wrong')
+if {a['name'] for a in served_by} != {a['name'] for a in areas} or any(sum(n for _, n in a['served']) > a['people'] + 9 for a in served_by):
+    problems.append('price_areas.json: the provinces or their people are wrong')
+known = [sum(n for u, n in a['served'] if prices.get(u, [None])[-1]) / a['people'] for a in served_by]
+print(f"     prices: {len(prices)} utilities; {sum(k >= .5 for k in known)} of {len(known)} provinces have enough figures for an estimate")
+
 print('\n'.join(['', 'Problems:'] + problems) if problems else '\nAll checks passed.')
 sys.exit(bool(problems))
