@@ -129,6 +129,15 @@ if [r['year'] for r in use] != list(range(2003, 2026)):
 for r in use:
     if r['sales_gwh'] and abs(r['homes_gwh'] + r['commercial_gwh'] + r['industry_gwh'] + r['others_gwh'] - r['sales_gwh']) > 2:
         problems.append(f"energy_use.json: {r['year']} doesn't add up to DOE's sales")
+old = load('use_history.json')
+if [r['year'] for r in old] != [*range(1980, 2003), 2026] or any(r['basis'] not in ('eia', 'doe', 'estimate') or not 200 < r['sales_gwh'] * 1e6 / r['people'] < 1100 for r in old):
+    problems.append('use_history.json: a year is missing or looks wrong')
+if any(not r['total_gwh'] or not .7 < r['sales_gwh'] / r['total_gwh'] < .9 for r in use):
+    problems.append("energy_use.json: a year's sales don't fit the power made")
+years = {r['year']: r['sales_gwh'] for r in old + use}
+if any(not .9 < years[y] / years[y - 1] < 1.2 for y in range(1981, 2027)):
+    problems.append('yearly power use: a jump between two years looks wrong')
+print(f"     power used: {years[1980] / 1000:.1f} TWh in 1980, {years[2025] / 1000:.1f} in 2025 and about {years[2026] / 1000:.0f} in 2026")
 luz = {r['use']: r['mwh'] / 1000 for r in load('luzon_use.json')}
 if not luz['Homes'] < use[-1]['homes_gwh'] or not luz['Industry'] < use[-1]['industry_gwh'] or not luz['Commercial'] < use[-1]['commercial_gwh']:
     problems.append('energy_use.json: the whole country uses less than Luzon')

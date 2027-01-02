@@ -40,6 +40,7 @@ After a minute or two, this repository's page appears at https://copperdust-cell
 | `js/hazard.js` | Typhoon replay, active faults and volcanoes over the mapped grid |
 | `js/respond.js` | “When disaster hits the power”: how the grid, electric companies and homes prepare, respond and recover, with a source for every step |
 | `js/area.js` | Your province: views for LGU planners, developers, businesses and investors |
+| `js/use.js` | Power used each year, 1980 to 2026, from DOE and US EIA figures, with estimates for 1980 and 2026 |
 | `js/future.js` | How much power will we need? An estimate to 2040, and when building would have to start |
 | `js/kuryente.js`, `css/kuryente.css` | The street of power poles, the kontador and the breaker panel |
 | `js/co2.js` | CO₂ from coal and gas plants each year since 1990 |
@@ -129,6 +130,7 @@ If you have permission, save the file as `data/market/rtd.json` and the replay s
 - The future demand section is this page's own projection of past growth, not a DOE forecast. Tested on past years, its 10-year estimates were 3 to 13% too low.
 - The hazard layers show what is near a fault, a volcano or a past typhoon's path. They don't predict damage, and floods, landslides and storm surge aren't included.
 - The disaster response section puts official rules and advice in this page's own words. It is not a warning service or a manual for crews. International guidance may not be required in the Philippines. Follow your local government, PAGASA and PHIVOLCS first.
+- Yearly power use is DOE's for 1991 to 2025. The 1980s are US government figures and could be off by up to about 8%. 1980 and 2026 are this page's estimates.
 - Plant availability shows only units named in public notices, with the date of the last report. It is not live status.
 - CO₂ from coal and gas plants is estimated from power made, not measured. Every year uses open data or Philippine government figures, but the likely range uses IPCC's guidelines, which have no open licence. See [DATA_SOURCES.md](DATA_SOURCES.md) for each step.
 - Power line routes and substations are from OpenStreetMap as of April 2019, so newer ones are missing. 49 of the 115 listed NGCP lines have no mapped route and are drawn straight and dashed.

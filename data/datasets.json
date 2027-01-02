@@ -351,7 +351,7 @@
     "id": "energy_use",
     "file": "energy_use.json",
     "title": "Electricity use by kind of user, 2003 to 2025",
-    "description": "DOE Power Statistics, in GWh: homes, commercial, industry, others, total sales, and total consumption with own use and losses. Read from the indexed text of DOE’s file, except 2025’s others, total sales and total consumption, which were read from DOE’s PDF on 2 January 2027. Each year’s parts add up to DOE’s printed sales total, within 1 GWh. Figures not captured are null. people is the yearly population from the World Bank’s open data (CC BY 4.0).",
+    "description": "DOE Power Statistics, in GWh: homes, commercial, industry, others, total sales, and total consumption with own use and losses. Read from the indexed text of DOE’s file, except 2025’s others, total sales and total consumption, and the total consumption for 2020 to 2024, which were read from DOE’s PDF on 2 January 2027. Each year’s parts add up to DOE’s printed sales total, within 1 GWh. people is the yearly population from the World Bank’s open data (CC BY 4.0).",
     "link": "https://d24qbtp4vooyzi.cloudfront.net/api/media/file/1%20%20Summary%20Electricity%20Consumption%20System%20Demand%20Generation%20Installed%20and%20Dependable%20Capacity%202003%202025.pdf?prefix=dev%2Fmedia"
   },
   {
@@ -430,5 +430,12 @@
     "title": "PAGASA’s wind signals and what each can do to power",
     "description": "Wind speeds in km/h, how many hours ahead PAGASA expects them, and the effect on electricity, in this page’s own words.",
     "link": "https://pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"
+  },
+  {
+    "id": "use_history",
+    "file": "use_history.json",
+    "title": "Electricity used by customers, 1980 to 2002 and 2026",
+    "description": "In GWh, after line losses and the power plants’ own use. basis is eia for figures of the US Energy Information Administration, doe for DOE’s, and estimate for this page’s own. 2003 to 2025 are in energy_use.json. people is the yearly population from the United Nations through Our World in Data (CC BY 4.0).",
+    "link": "https://www.eia.gov/international/analysis/country/PHL"
   }
 ]
