@@ -409,5 +409,26 @@
     "title": "People served by each utility, by province",
     "description": "Used only to estimate a price for each province. People in the towns each utility serves, from PSA’s 2020 Census (CC BY, through HDX). A town with two utilities is split evenly. served_2026 and served_2027 follow the seven towns of Davao del Norte that changed utility in 2026.",
     "link": "https://data.humdata.org/dataset/popn-single-year-age-sex-and-barangay-census-2020"
+  },
+  {
+    "id": "response_steps",
+    "file": "response_steps.json",
+    "title": "How the grid, electric companies and homes respond to a disaster",
+    "description": "Steps before, during and after a typhoon, flood, earthquake, volcanic ash, and a blackout or short supply, in this page’s own words. for is grid or home, and who is the group that takes the step. sources lists the pages each step came from, by id in response_sources.json.",
+    "link": "https://openknowledge.worldbank.org/handle/10986/31910"
+  },
+  {
+    "id": "response_sources",
+    "file": "response_sources.json",
+    "title": "Where the disaster response steps come from",
+    "description": "The agency, page, link and terms of each source. label is the short name shown under a step. from is ph for the Philippines and intl for international guidance. read is page if the page or document was read, or passage if only the part used was.",
+    "link": "https://www.napocor.gov.ph/"
+  },
+  {
+    "id": "wind_signals",
+    "file": "wind_signals.json",
+    "title": "PAGASA’s wind signals and what each can do to power",
+    "description": "Wind speeds in km/h, how many hours ahead PAGASA expects them, and the effect on electricity, in this page’s own words.",
+    "link": "https://pagasa.dost.gov.ph/learning-tools/tropical-cyclone-wind-signal"
   }
 ]

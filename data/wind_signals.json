@@ -1,0 +1,7 @@
+[
+{"signal": 1, "from_kmh": 39, "to_kmh": 61, "lead_hours": 36, "power": "No effect listed.", "source": "pagasa-signal"},
+{"signal": 2, "from_kmh": 62, "to_kmh": 88, "lead_hours": 24, "power": "Some power lines may fall, with local outages.", "source": "pagasa-signal"},
+{"signal": 3, "from_kmh": 89, "to_kmh": 117, "lead_hours": 18, "power": "Many areas may lose power. Many lines and posts may fall.", "source": "pagasa-signal"},
+{"signal": 4, "from_kmh": 118, "to_kmh": 184, "lead_hours": 12, "power": "Almost all power and phone signal may be lost.", "source": "pagasa-signal"},
+{"signal": 5, "from_kmh": 185, "to_kmh": null, "lead_hours": 12, "power": "No power, water or phone signal for a long time.", "source": "pagasa-signal"}
+]
