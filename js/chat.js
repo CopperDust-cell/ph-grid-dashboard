@@ -275,7 +275,7 @@ const RULES = [
   [/\b(what is|whats|what does|what are|meaning|mean|define|ano ang|ano yung|ibig sabihin)\b/, (q, g, fuel) => { if (/\b(demand|price in|largest|biggest|total|capacity (in|of))\b/.test(q) || (fuel && !/\bmean/.test(q))) return null; const e = GLOSSARY.find(([p]) => p.test(q)); return e ? {say: [e[1]]} : null; }]
 ];
 const LATER = [
-  [/\b(brown ?outs?|black ?outs?|outages?|power interruption|walang kuryente)\b/, () => ({say: ['This page can’t see brownouts. Please check your electric utility, such as Meralco, Visayan Electric or Davao Light, or NGCP’s advisories.', 'For power plants reported out, ask “Which plants are on forced outage?”'], go: 'alerts'})],
+  [/\b(brown ?outs?|black ?outs?|outages?|power interruption|walang kuryente)\b/, (q) => ({say: ['“Brownouts near you” lists outage notices by town and utility, read from Beacon. I can open it on the place you named. They’re unofficial and can be late, so check your electric utility’s own page too.', 'For power plants reported out, ask “Which plants are on forced outage?”'], act: ['Check brownout notices', () => brownout.check(q)]})],
   [/\balerts?\b/, () => ({say: ['NGCP counted ' + list(rows('alerts').map((r) => r.count + ' ' + r.alert.toLowerCase())) + ' alerts in Visayas from January to November 2026.', GLOSSARY.find(([p]) => p.test('yellow alert'))[1]], go: 'alerts'})],
   [/\b(price|cost|rate|magkano|mahal|expensive|presyo|bill|spot|wesm|peso|pesos|per kwh)\b/, (q, g) => sayPrice(g)],
   [/\b(cables?|undersea|submarine|hvdc|interconnect\w*|under the sea)\b/, (q) => sayCables(q)],
